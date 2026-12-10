@@ -1,0 +1,14 @@
+.board{display:grid;grid-template-columns:minmax(0,2.65fr) minmax(250px,1fr);background:#22362b;border:1px solid #637565;border-radius:5px;overflow:hidden}.world,.viewport{min-width:0}.viewport{position:relative}#world{display:block;width:100%;height:clamp(340px,34vw,510px);cursor:grab}.views,#frameLabel,#err{position:absolute;left:12px;background:#253a2fe8;color:#f2f0e2;border-radius:4px}.views{top:12px;display:flex;padding:3px;gap:3px}.views button{border:0;color:inherit;font-size:11px;padding:4px 7px}.views button[aria-pressed=true]{background:#dfebd2;color:#273e30}#frameLabel{bottom:10px;padding:4px 8px;font-size:12px}#err{top:40%;padding:8px}.board aside{display:flex;flex-direction:column;padding:12px;color:#e4eddb;min-width:0}.board .paneltitle span{font-size:11px}.board .decision{min-height:90px}#map{width:100%;min-height:140px;height:100px;flex:1}.mapLegend{font-size:10px;color:#d5e0ce;margin:4px 0}.transport{font-size:12px}#scrub{min-width:25px;flex:1;accent-color:#c5dca8}#clock{font-family:monospace}.metrics{display:grid;grid-template-columns:1fr 1fr 1.2fr 1.2fr 2fr;background:#e3e6d8;padding:10px 5px}.metrics>div{padding:0 10px;border-right:1px solid var(--rule)}.metrics small{display:block;color:#566959;font-size:10px}.metrics b{font-size:13px}.settingsPanel{grid-template-columns:repeat(6,minmax(0,1fr))}#rules div,#result div{border-bottom:1px dotted var(--rule);padding:5px;font-size:13px}.actionrow select,#parking button{padding:5px}#events button{grid-template-columns:55px 65px 1fr}#parking{padding:12px;background:#d8e8c9}#parking span{margin:0 8px}#parking button{margin:3px}details{margin-top:16px}summary{cursor:pointer}details a{text-decoration:underline}#mapSource{color:#cad5c5}.chapter>p,details p{color:#536457}#memory,#netStatus{font-size:12px}@media(max-width:950px){.settingsPanel{grid-template-columns:repeat(4,1fr)}.board{grid-template-columns:2fr 1fr}}@media(max-width:700px){.board{grid-template-columns:1fr}#world{height:320px}#map{height:210px;flex:none}.metrics{grid-template-columns:repeat(3,1fr);gap:6px}.settingsPanel{grid-template-columns:repeat(2,1fr)}.views{left:5px;top:5px}#events button{grid-template-columns:42px 54px 1fr}}
+.actionrow label:has(#chapters) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+#chapters {
+  min-width: 0;
+  max-width: 100%;
+}

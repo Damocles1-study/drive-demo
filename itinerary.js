@@ -1,0 +1,208 @@
+const Trip=(()=>{
+ const N=Network,dt=.2,clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+ const defaults={start:'garage',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'school',stop:'none',bay:'auto'};
+ const climates={soft:['柔和日照',85,1,0],glare:['低角度强光',27,.97,0],drizzle:['小雨',62,.83,1],storm:['暴雨',24,.58,3],fog:['浓雾',17,.72,0],night:['夜间',32,.86,0]};
+ const bays=[{id:'A',width:2.45,walk:8},{id:'B',width:2.95,walk:16},{id:'C',width:2.7,walk:11}];
+ function record(s,who,msg){s.events.push({t:s.t,road:s.id,who,msg})}
+ function once(s,key,who,msg){if(!s.flags[key]){s.flags[key]=true;record(s,who,msg)}}
+ function create(input={},learn={}){
+   const cfg={...defaults,...input},s={cfg,learn,autoDest:cfg.dest==='auto',t:0,id:null,d:0,lat:0,v:0,km:0,energy:cfg.energy==='low'?8.2:74,flags:{},events:[],ban:[],history:[],waits:{},costs:{...learn},path:[],actors:[],tracks:[],rules:[],marks:[],violations:[],dock:null,done:false,dir:1,mode:'准备出发',lamp:'',gear:'D',eta:0};
+   if(cfg.route==='rural'||cfg.trip==='closure'){s.costs.cross=(s.costs.cross||0)+110;s.costs.join=(s.costs.join||0)+95}
+   next(s,cfg.start);return s;
+ }
+ function next(s,node){
+   const c=s.cfg;
+   if(s.autoDest){
+     const candidates=['lot','market'].map(id=>({id,cost:N.plan(node,id,s.ban,s.costs).cost+(id==='market'?20:0)}));
+     if(c.trip==='jam'&&node==='village')s.flags.lotFull=true;
+     const best=candidates.filter(v=>!s.flags.lotFull||v.id!=='lot').sort((a,b)=>a.cost-b.cost)[0];
+     if(c.dest!==best.id){c.dest=best.id;record(s,'目的地选择','按可用停车场、行车与步行时间选定'+N.nodes[c.dest][2])}
+   }
+   if(node==='service'&&s.flags.energy&&!s.flags.served){s.service='补能';s.until=s.t+12;s.energyStart=s.energy;record(s,'能源',c.power==='ev'?'进入充电位，开始压缩时间补电':'进入加油位，开始压缩时间加油')}
+   if(node==='cafe'){s.service=c.stop==='meal'?'用餐停车':'临时靠边停车';s.until=s.t+9;record(s,'行程',s.service)}
+   if(node===c.dest){s.dock={since:s.t,chosen:null,dist:0};s.v=0;s.gear='P';record(s,'泊车','到达候选车位，等待选择 8 秒');return}
+   if(c.trip==='tidal'&&node==='school'&&!s.ban.includes('tidal')){s.ban.push('tidal');record(s,'重规划','现场车道箭头反向，将南堤潮汐车道移出候选')}
+   const reserve=s.energy-(c.body==='suv'?.55:.38);
+   let via=null;
+   if(reserve<8&&!s.flags.served&&N.plan(node,'service',s.ban,s.costs).route.length){via='service';once(s,'energy','能源','预计到达余量低于 8%，插入匹配动力类型的补能站')}
+   else if(c.stop!=='none'&&!s.flags.rested&&N.plan(node,'cafe',s.ban,s.costs).route.length)via='cafe';
+   if(c.stop!=='none'&&node==='service'&&!s.flags.rested){s.flags.rested=true;s.until+=9;record(s,'行程','利用补能停留完成休息')}
+   const first=N.plan(node,via||c.dest,s.ban,s.costs),last=via?N.plan(via,c.dest,s.ban,s.costs):{route:[],cost:0};
+   s.path=first.route.concat(last.route);s.eta=first.cost+last.cost;
+   if(!s.path.length){s.done=true;s.mode='无可用路线，驻车';return}
+   s.prevId=s.id;s.id=s.path[0];s.d=0;s.dir=1;s.startTime=s.t;s.local={};s.marking='中心实线';s.history.push(s.id);s.lat=0;
+   record(s,'导航',N.byId[s.id].name+' · '+(via?'途经'+N.nodes[via][2]:'前往'+N.nodes[c.dest][2]));
+ }
+ function lane(e){return ['express','avenue','ramp'].includes(e.type)?4.9:e.type==='alley'?1.1:1.65}
+ function offset(s,e){
+   return s.lat*Math.min(1,s.d/7,(e.len-s.d)/7);
+ }
+ function pose(s){
+   const e=N.byId[s.id],p=N.sample(e,s.d,offset(s,e));
+   if(!s.dock&&!s.uturn&&s.dir===1){
+     const R=5,nearEnd=s.d>e.len-R&&s.path.length>1,nearStart=s.d<R&&s.prevId&&N.byId[s.prevId].b===e.a;
+     if(nearEnd||nearStart){
+       const a=nearEnd?e:N.byId[s.prevId],b=nearEnd?N.byId[s.path[1]]:e;
+       const i=N.sample(a,a.len-R),j=N.sample(a,a.len),k=N.sample(b,R),u=nearEnd?(s.d-e.len+R)/(2*R):.5+s.d/(2*R);
+       for(const axis of ['x','z','h'])p[axis]=(1-u)**2*i[axis]+2*u*(1-u)*j[axis]+u*u*k[axis];
+       p.ang=Math.atan2((1-u)*(j.z-i.z)+u*(k.z-j.z),(1-u)*(j.x-i.x)+u*(k.x-j.x));
+     }
+   }
+   if(s.dir<0){p.ang+=Math.PI;p.z+=Math.cos(p.ang)*2.25;p.x-=Math.sin(p.ang)*2.25}
+   if(s.uturn){const f=clamp((s.t-s.uturn)/4,0,1),r=1.125,a=p.ang;
+     p.x+=r*(Math.sin(Math.PI*f)*Math.cos(a)+(1-Math.cos(Math.PI*f))*Math.sin(a));
+     p.z+=r*(Math.sin(Math.PI*f)*Math.sin(a)-(1-Math.cos(Math.PI*f))*Math.cos(a));p.ang-=Math.PI*f}
+   if(s.dock?.chosen){const f=s.dock.dist/7,a=p.ang,k=bays.findIndex(b=>b.id===s.dock.chosen);
+     const side=3.2+k*3;p.x-=f*5*Math.cos(a)+side*Math.sin(a)*f*f;p.z-=f*5*Math.sin(a)-side*Math.cos(a)*f*f;
+     p.ang-=Math.atan2(2*side*f,5)}
+   return p;
+ }
+ function step(s){
+   if(s.done)return;const e=N.byId[s.id],c=s.cfg,cl=climates[c.weather],wet=cl[3],suv=c.body==='suv',traction={front:.93,rear:.86,all:1}[c.drive];
+   s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
+   const age=s.t-s.startTime,frac=s.d/e.len;
+   const tunnel=e.type==='express'&&frac>.66&&frac<.93,garage=e.type==='garage'&&frac<.56;
+   s.viewRange=cl[1]*(c.period==='late'?.63:1)*(garage?.48:tunnel?.68:1);s.light=c.period==='late'||garage||tunnel||['night','fog','storm'].includes(c.weather);
+   s.equip=[s.light?'近光灯':'日行灯',wet?wet===3?'高速雨刷':'间歇雨刷':'雨刷关闭',wet?'牵引力控制':'正常牵引'];
+   s.lamp='';s.gear='D';s.cloud='—';s.actual='—';s.feedback='';s.surface='干燥铺装';s.gate=1;
+   function at(key,position){if(s.local[key]===undefined&&s.d>=position)s.local[key]=s.t;return s.local[key]===undefined?-1:s.t-s.local[key]}
+   function obj(id,type,d,z,speed=0,heading=0){
+     const p=N.sample(e,clamp(d,0,e.len),z);s.actors.push({id,type,d,z,speed,heading,x:p.x,y:p.h,pz:p.z,ang:p.ang+heading});
+   }
+   function limit(v,action,cause){s.rules.push({v:Math.max(0,v),action,cause})}
+   const decel=4.6*cl[2]*(suv?.92:1);
+   function stop(line,action,cause){limit(Math.sqrt(2*decel*.58*Math.max(0,line-s.d-.7-s.v*.42)),action,cause)}
+   function segment(name,a,b){if(s.d>=a&&s.d<=b)s.marks.push(name)}
+   const laneGoal=lane(e);let targetLane=laneGoal;
+   if(s.autoDest&&s.t<8&&s.history.length===1){s.gear='P';s.v=0;s.mode='等待出发确认';s.reason='8 仿真秒内可指定目的地，超时使用推荐停车场';return}
+   if(s.service&&s.t<s.until){s.gear='P';s.v=0;s.mode=s.service;s.reason='驻车计时，完成后继续导航';
+     if(s.service==='补能')s.energy=Math.min(65,s.energyStart+(65-s.energyStart)*(1-(s.until-s.t)/(s.cfg.stop==='none'?12:21)));
+     s.rules=[{v:0,action:s.mode,cause:s.reason}];return}
+   if(s.service){if(s.service==='补能'){s.flags.served=true;s.energy=65}else s.flags.rested=true;s.service=null;record(s,'行程','停留完成，恢复行驶')}
+   if(s.dock){
+     const d=s.dock;const minWidth=suv?2.62:2.38;
+     const choices=bays.filter(b=>b.width>=minWidth&&!(b.id==='C'&&c.trip==='school'));
+     s.available=choices.map(b=>b.id);s.gear='P';s.mode='等待选位';s.reason='按车宽、占用情况与步行距离选择';
+     if(!d.chosen&&(s.available.includes(c.bay)||s.t-d.since>=8)){
+       d.chosen=s.available.includes(c.bay)?c.bay:choices.slice().sort((a,b)=>a.walk-b.walk)[0].id;
+       record(s,'泊车',(s.available.includes(c.bay)?'指定':'超时自动选择')+' '+d.chosen+' 位')}
+     if(d.chosen){s.gear='R';s.v=1;s.mode='倒车入位';s.reason='沿倒车弧线进入 '+d.chosen+' 位';const side=3.2+3*bays.findIndex(b=>b.id===d.chosen);const rate=7/Math.hypot(5,2*side*d.dist/7);d.dist=Math.min(7,d.dist+dt*rate);s.km+=dt/1000;
+       if(d.dist>=7){s.done=true;s.gear='P';s.v=0;s.mode='泊车完成';record(s,'到达',d.chosen+' 位 · 驻车锁止')}}
+     return;
+   }
+   if(s.uturn){s.v=0;s.mode='在回转湾调头';s.reason='对向车流已清空，返回上一分岔';if(s.t-s.uturn>=4){s.dir=-1;s.uturn=0}return}
+   if(s.dir<0){s.v=Math.min(4,s.v+dt);const move=Math.min(s.d,s.v*dt);s.d-=move;s.km+=move/1000;s.mode='原路返回';s.reason='封闭路段已从导航图排除';if(s.d<=0){s.v=0;next(s,e.a)}return}
+   limit(e.speed,'沿导航行驶',e.name+'目标车速');limit(Math.sqrt(s.viewRange*decel*.6),'可视距离限速','按可见距离保留制动余量');
+   if(wet)limit(e.speed*(wet===3?.63:.83)*traction,'湿滑限速','路面附着、驱动形式与车重共同约束');
+   if(e.type==='cross'&&c.period==='rush')limit(6,'路口控速','高峰车流，给两侧支路留出观察时间');
+   if(frac>.86)limit(e.type==='park'||['station','meal'].includes(e.id)?1.5:4.2,'减速转向','接近节点，准备转弯或停车');
+   if(e.id==='bay'){s.surface=garage?'车库混凝土':'出口坡道';limit(3.1,'车位驶出','车库明暗过渡，保持低速')}
+   if(e.id==='school'){
+     if(s.d>17&&s.v<3&&s.local.cross===undefined){s.local.cross=s.t;record(s,'行人','儿童看到自车减速，开始过街')}
+     const k=s.local.cross===undefined?-1:s.t-s.local.cross,period=(s.t+4)%24,field=period<11?'红':period<22?'绿':'黄',online=(s.t+13)%24;
+     s.actual=field+' '+Math.ceil((period<11?11:period<22?22:24)-period)+'s';s.cloud=(online<11?'红':online<22?'绿':'黄')+' '+Math.ceil((online<11?11:online<22?22:24)-online)+'s';
+     const line=e.len-14-2.2;
+     const fault=c.trip==='late'&&s.d>line-14;
+     if(fault&&s.local.redAt===undefined)s.local.redAt=s.t;
+     const forcedRed=fault&&s.t-s.local.redAt<12;
+     if(forcedRed)s.actual='红 '+Math.ceil(12-s.t+s.local.redAt)+'s';
+     const seen=forcedRed&&!s.flags.late?'迟报':s.actual[0];
+     obj('玩耍儿童','child',40,k<0?6:Math.max(-5,6-Math.max(0,k-2)*1.1),0,-Math.PI/2);
+     obj('路口电动车','ebike',46,k<0?-5:Math.min(7,-5+Math.max(0,k-3)*1.35),0,Math.PI/2);
+     obj('直行车辆','car',k<0?65:Math.max(1,65-k*4),-1.7,-4,Math.PI);
+     if(k<0||k<12)stop(33,'校门停车让行','儿童、电动车与直行车辆交织，等候横道清空');
+     if(seen!=='绿'&&seen!=='迟报'&&s.d<line)stop(line,'现场灯态优先','地图倒计时 '+s.cloud+'，现场 '+s.actual);
+     if(s.flags.late&&s.actual.startsWith('红')&&s.d<line+3.5)stop(line+3,'越线后安全停车','冲突区仍在前方，保留越线记录并等灯');
+   }
+   if(e.id==='direct'||e.id==='join'){
+     const k=at('meet',9);obj('对向厢货','truck',Math.max(0,e.len-6-Math.max(0,k)*4),-1,-4,Math.PI);
+     if(k>=0&&s.v<3)s.local.cyclistYield=true;
+     if(s.local.cyclistYield){s.local.bikeZ=Math.min(3.45,(s.local.bikeZ||2.45)+dt*.6);s.feedback='骑行者看到自车减速，移到错车湾'}
+     if(18+age*1.4<e.len-3)obj('路肩自行车','bike',18+age*1.4,s.local.bikeZ||2.45,1.4);
+     if(k>=0&&k<(e.len-20)/4)targetLane=2.1;
+     if(k>=0&&k<(e.len-20)/4)stop(22,'窄巷错车','对向大车占用会车空间，停在路宽处');
+   }
+   if(e.id==='ring'){
+     const k=at('circle',39);const theta=Math.max(0,k)*.45;
+     const car={id:'环内车辆',type:'car',x:229+17*Math.cos(theta),pz:-82+17*Math.sin(theta),y:0,ang:theta+Math.PI/2,d:50,z:0,speed:5};
+     if(k<8)s.actors.push(car);
+     if(k>=0&&k<8)stop(46,'环岛入口让行','等待环内车通过交织区');
+     if(k>=8&&k<12){car.x+=4*(k-8);car.pz-=5*(k-8);s.actors.push(car)}if(frac>.7)s.lamp='右转向灯';
+   }
+   if(e.id==='tidal'&&(wet===3||c.trip==='closure')){
+     const line=e.len*.44,k=at('flood',line-28);s.surface='深积水 · 水深不明';s.lamp='危险警示灯';s.feedback='警示后车，等待可安全回转';
+     if(s.d>line-28)stop(line,'停止涉水','疑似深积水，提前停车确认');
+     if(k>=0){stop(line,'停止涉水','现场积水封路，先等对向直行车');obj('对向直行车','car',Math.max(0,line+36-k*4),-1.7,-4,Math.PI);
+       if(k>10&&s.v<.3){s.uturn=s.t;s.ban.push('tidal');record(s,'重规划','现场封路，使用回转湾调头并返回榆巷');s.lamp='左转向灯'}}
+   }
+   if(e.id==='ramp'){
+     const k=at('toll',5);s.gate=k<0?0:clamp((k-7)/2,0,1);if(s.gate<1)stop(15,'收费杆前等候','等待放行并确认杆体抬起');
+     if(frac>.6){s.lamp='左转向灯';const t=at('merge',e.len*.6);const mainCar=e.len*.6-13+t*15;if(t>=0&&mainCar<e.len)obj('主线快车','car',mainCar,1.6,15);if(t>=0&&mainCar-s.d<12)limit(4,'寻找并线间隙','左侧主线车正在超越');else targetLane=1.75}
+   }
+   if(e.id==='express'||e.id==='fast'){
+     const slow=Math.min(e.len+12,29+age*3.8),fast=-15+age*15;
+     if(slow<e.len)obj('慢速货车','truck',slow,4.9,3.8);
+     if(fast>=0&&fast<e.len)obj('后方快车','car',fast,1.7,15);
+     const tail=e.id==='express'&&frac>.2&&frac<.63;
+     if(tail){if(s.local.rearD===undefined){s.local.rearD=s.d-10;s.local.rearV=s.v+2}
+       const rearGap=s.d-s.local.rearD-4.4,target=Math.max(0,s.v+(rearGap-4)*.6-(s.brake?1.6:0));
+       s.local.rearV+=clamp(target-s.local.rearV,-4*dt,2*dt);s.local.rearD+=s.local.rearV*dt;
+       obj('近距跟车','car',s.local.rearD,4.9,s.local.rearV);s.feedback='后车贴近，增加前向缓冲';limit(e.speed*.85,'留出缓冲','避免急刹与连续变道')}
+     const solid=frac<.16||frac>.64;s.marking=solid?'实线':'虚线';
+     if(slow<e.len&&slow>s.d-8&&slow-s.d<25){
+       if(!solid&&frac<.52&&Math.abs(fast-s.d)>16&&s.viewRange>24){targetLane=1.7;s.lamp='左转向灯';
+       if(4.9-s.lat<2.45&&slow>s.d)limit(3.8+Math.max(0,slow-s.d-8)*.55,'先拉开横向间距','车身完整进入相邻车道后再加速');
+       limit(e.speed*.93,'借同向车道超车','虚线、侧后间隙与前方视距均满足')}
+       else if(slow>s.d)limit(Math.max(0,3.8+(slow-s.d-(tail?15:10))*.55),'保持跟车',solid?'实线区禁止跨线':'侧后快车或视距不足，推迟超车');
+     }else if(s.lat<4.35&&!solid)s.lamp='右转向灯';
+     const remaining=e.len*.64-s.d,change=Math.abs(targetLane-s.lat);
+     if(!solid&&change>.08){
+       if(s.lat<2.25&&targetLane>3&&(slow>s.d-8||remaining<(change+1.4)*Math.max(4,s.v)))targetLane=1.7;
+       else limit(Math.max(.5,remaining/(change+1.8)),'实线前完成变道','按剩余虚线长度限制纵向速度');
+     }
+     if(solid&&s.lat>0&&s.d>4)targetLane=s.lat;
+     if(tunnel){s.surface='隧道混凝土';limit(11,'隧道控速','入口暗适应，近光灯开启')}
+   }else s.marking='中心实线';
+   if(e.id==='off'){
+     const k=at('check',18);obj('现场交警','officer',35,3.2);
+     if(s.local.inspection===undefined&&s.d>24&&s.v<.35){s.local.inspection=s.t;record(s,'交警','车辆已停稳，开始现场检查')}
+     if(k>=0&&(s.local.inspection===undefined||s.t-s.local.inspection<5))stop(31,'配合现场检查','停车等候酒驾检查点放行');
+   }
+   if(e.id==='farm'||e.id==='market'){
+     const k=at('animal',7),big=c.trip==='animals'||wet===3;
+     obj(big?'牛':'犬',big?'cow':'dog',31,k<0?5:Math.max(-6,5-Math.max(0,k-2)*(big?.8:1.5)),0,-Math.PI/2);
+     if(k>=0&&k<(big?15:9))stop(24,'避让动物',big?'大型动物缓慢横穿，等待完全离开':'小动物方向不确定，停车观察');
+     obj('晾晒作物','crop',56,-3.6);obj('遮布下箱体','crate',67,2.8);
+     const uncertain=(c.weather==='fog'||c.weather==='glare')&&c.sensor==='camera';
+     if(uncertain&&s.d>42&&s.d<65){const inspect=at('inspect',45);
+       if(inspect<0||inspect<10)stop(53,'等待辨明遮盖物','逆光或低对比，无法确认遮布下高度，先在空地前等候');
+       else once(s,'farmCheck','现场确认','近距观测区分出路外薄层谷物和路内凸起箱体')}
+     if(s.d>40&&s.d<74){s.surface=wet?'浅积水与坑洼':'坑洼与晾晒区';limit(suv?3.6:2.8,'低速绕开硬物','薄层作物位于路外，布下凸起占道，保留侧向间距');targetLane=.55;s.feedback='制动灯提示后车减速'}
+   }
+   if(c.trip==='jam'&&e.id==='cross'){const k=at('jam',5);const queueD=26+Math.max(0,k-10)*6;if(queueD<e.len)obj('排队车','car',queueD,1.7,k<10?0:6);if(k>=10&&queueD<e.len)limit(6+Math.max(0,queueD-s.d-8)*.5,'跟随队尾','队列已启动，保留车距');if(k>=0&&k<10)stop(19,'排队等候','实线区保持车序');
+     if(k>=0&&!s.flags.jam){s.costs.fast=90;once(s,'jam','路况更新','前方大道拥堵，上调通行代价，下个路口重新寻路')}}
+   // A visibility-limited observation stream, with different coverage per sensor kit.
+   const p=pose(s);s.tracks=s.actors.filter(a=>Math.hypot(a.x-p.x,a.pz-p.z)<(c.sensor==='fusion'?Math.max(55,s.viewRange):s.viewRange)).map(a=>({...a,source:Math.hypot(a.x-p.x,a.pz-p.z)<s.viewRange?(c.sensor==='fusion'?'相机＋测距':'相机'):'激光几何'}));
+   if(c.sensor==='camera'&&s.viewRange<35)limit(5.8,'视觉降级','低对比目标距离不确定，缩短停车距离');
+   s.rules.sort((a,b)=>a.v-b.v);const win=s.rules[0];s.mode=win.action;s.reason=win.cause;
+   if(s.mode!==s.lastMode){record(s,'控制',s.mode+' · '+s.reason);s.lastMode=s.mode}
+   const speed=s.v;s.v=Math.max(0,s.v+clamp((win.v-s.v)*1.7,-decel,1.8*traction)*dt);
+   if(s.v<.04&&win.v<.04)s.v=0;
+   if((e.type==='express'||e.type==='avenue')&&s.d<e.speed*dt&&s.lat===0)s.lat=laneGoal;
+   s.lat+=clamp(targetLane-s.lat,-dt,dt);s.brake=s.v<speed-.09;
+   const oldD=s.d;const move=Math.min(e.len-s.d,(speed+s.v)*dt/2);s.d+=move;s.km+=move/1000;s.energy=Math.max(0,s.energy-move*(suv?.00043:.00034));
+   if(e.id==='school'&&oldD+2.2<e.len-14&&s.d+2.2>=e.len-14&&s.actual.startsWith('红')){
+     once(s,'late','规则复核','车头在现场红灯期间越过停止线，记录待复核');
+     s.violations.push('红灯期间越过停止线 · 待复核');
+   }
+   if(e.type==='express'||e.type==='avenue'){
+     const onSolid=s.marking==='实线'&&Math.abs(s.lat-3.5)<(suv?1.02:.93)&&frac>.04&&frac<.94;
+     s.local.lineTime=onSolid?(s.local.lineTime||0)+dt:0;
+     if(s.local.lineTime>=.4&&!s.local.flaggedLine){s.local.flaggedLine=true;s.violations.push(e.name+' · 车身触及实线待复核');record(s,'规则复核','车身投影持续触及实线，保存位置供复核')}
+   }
+   if(s.d>=e.len-.001){
+     s.waits[e.id]=s.t-s.startTime;next(s,e.b);
+   }
+ }
+ return {defaults,climates,bays,create,step,pose,lane,dt};
+})();
