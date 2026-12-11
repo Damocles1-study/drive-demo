@@ -2,3 +2,42 @@
 .cabApps{display:flex;gap:2px;pointer-events:auto}.cabApps button{border:0;background:#2b4441;color:#cbe4d7;font-size:10px;padding:2px 4px;line-height:1.25}.cabApps button:hover{background:#426d60}#powerChart{display:block;width:100%;height:48px;border-radius:7px;margin-top:4px}#energyTrace small{font-size:11px;color:#547367}#fpsReadout{margin-left:auto}#cab:before,#cab:after{width:14%}#cab.lookRight .glass:before{left:40%;transform:rotate(-13deg)}#cab.lookRight .glass:after{right:1%;transform:rotate(2deg)}#cab.lookRight .dash{left:-27%;width:115%}#cab .console{z-index:2}
 #cab .console{background:linear-gradient(110deg,#22382f,#142b29);border:2px solid #61706b;box-shadow:1px 4px 8px #13211dcc;left:57%;width:32%;min-height:48px;top:7%;padding:6px 8px;transform:perspective(500px) rotateY(-8deg)}.console #cabRoad{font-size:11px;letter-spacing:.02em}.console #cabMode{font-size:13px}.cabApps{border-top:1px solid #526159;padding-top:3px}.cabApps button{flex:1}#cab .windscreenHUD{bottom:26%}.consoleFrame #frameLabel{max-width:45%;opacity:.88}
 #algorithm{display:flex;flex-direction:column;gap:9px}#algorithm>*{flex-shrink:0}#algorithm h3,#algorithm p{margin:0}#algorithm small,#algorithm p{line-height:1.55}#algoNotice:empty{display:none}.algoTools,.algoSlider,.algoRule,.algoFigure figcaption{display:flex;align-items:center;gap:8px}.algoTools button{padding:5px 9px}.algoFigure{margin:0;border:1px solid #c2cec3;border-radius:10px;overflow:hidden;background:#eaf0e8}.algoFigure figcaption{justify-content:space-between;padding:7px 9px;font-weight:650}.algoFigure figcaption span,.algoLegend{font:11px/1.4 system-ui;color:#50635b}.algoLegend{padding:4px 8px 7px}.algoFigure canvas{width:100%;display:block}#algoRoad{height:150px}#algoSpeed{height:70px}.algoSlider{flex-wrap:wrap;font-size:13px;font-weight:600}.algoSlider output{margin-left:auto;font-variant-numeric:tabular-nums}.algoSlider input{width:100%;accent-color:#316d63}.algoRule{position:relative;justify-content:space-between;padding:5px 0;font-size:12px}.algoRule i{position:absolute;bottom:0;height:2px;background:#90a9b8}.algoRule:first-child i{background:#b15324}.algoRule:first-child b{color:#96421b}#algorithm summary{cursor:pointer}
+
+/* A shared reading surface for the road, instruments and replay. */
+:root{--paper:#f2eddf;--ink:#292722;--rule:#ccbfaa;--book-blue:#305e80;--book-orange:#99461f;--book-card:#fcf8ef}
+body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--ink)}
+.consoleFrame{padding-top:clamp(12px,2.1vw,32px)}
+.mast{border-top:2px solid #54473a;padding:14px 1px 18px}
+.wordmark i{background:#9b4724;color:#fff6e2;border-radius:5px;padding:10px 12px}
+.wordmark h1,.instrumentPanel .paneltitle b,.observationBar b,.instrumentPanel h3{font-family:"Songti SC","STSong","Noto Serif SC",serif;letter-spacing:.025em}
+.wordmark span{color:#705e4d}.tripbar #planTrip{background:#98441e;color:#fff8e9;border-color:#8c401d}
+.tripbar #randomize,.tripbar select{background:var(--book-card);border-color:var(--rule);color:#554637}
+.dashNav{background:#302f2b;border-radius:12px 12px 0 0}.dashNav button{color:#e5ddcc}.dashNav button[aria-pressed=true]{background:#f5e5cd;color:#783616}
+.board{background:#302f2b;border-color:#746858;box-shadow:0 5px 16px #5b4a3112}
+.board .instrumentPanel{background:var(--book-card);color:var(--ink);border-color:var(--rule);padding:15px 17px}
+.paneltitle{border-bottom:1px solid #d5c9b6;padding-bottom:7px}
+.board .paneltitle span,.board #mapSource,#tripETA{color:var(--book-blue)}
+.board .decision h2,.instrumentPanel h2,.instrumentPanel h3{color:#4d3828}
+.board .decision small,.board .decision p,.mapLegend,.algoLegend{color:#675d51}
+.board .instrumentPanel button,.board .instrumentPanel select{border-color:#cabda8;background:#f5efe2;color:#473d32}
+.board .instrumentPanel button[aria-pressed=true]{border-color:#a16b47;background:#f0dfca;color:#783c1f}
+.views button,.transport button,.transport select{border-color:#c4b7a3}
+.views button[aria-pressed=true]{background:#f6e4cb;color:#783516}
+.observationBar{margin:13px 0;display:grid;grid-template-columns:minmax(145px,215px) 1fr auto;align-items:center;gap:18px;padding:13px 18px;background:#f9f4e9;border:1px solid var(--rule);border-left:4px solid #a34e26;border-radius:5px}
+.observationBar label{display:grid;gap:4px;font-size:12px;font-weight:650;color:#604d3b}
+.observationBar select,.observationBar button{border:1px solid #c8baa5;border-radius:6px;padding:6px 8px;background:#fffaf0;color:#463a30;max-width:100%}
+.observationBar b{font-weight:700;font-size:17px}.observationBar p{margin:3px 0 0;font-size:12px;color:#5c554b;line-height:1.55}
+.metrics,.pipeline{border-color:#c4b8a4;background:#c4b8a4;border-radius:6px;overflow:hidden}
+.metrics>div{background:#fffaf0}.metrics small{color:#6b6153}.metrics b{color:#332f29}
+.pipeline>div{background:#f3ebdb;color:#40372d;border:0}.pipeline small{color:#88502f}
+.pipeline b{font-size:13px}.readout{border-color:#dbd0be}.readout b{color:#365e77}
+.algoFigure{border-color:#cdbfa9;background:#f2ebdc}.algoFigure figcaption{border-bottom:1px solid #dbceba;color:#483827}
+.targetEntry{display:block;width:100%;text-align:left;padding:7px 9px;margin:3px 0;border:1px solid;border-radius:5px}
+.vehicleBoxes span{border-color:#a5daff}.vehicleBoxes b{background:#213f54e8;color:#eff7ff}
+.vehicleBoxes span[data-face=true]{border-radius:50%}.vehicleBoxes span[data-focus=true]{border:2px solid #ffc588}.vehicleBoxes span[data-focus=true] b{background:#7d3f1ee8;color:#fff4e3}
+#planner{background:#fcf6ea;color:#41362b}#projectLog{border-color:var(--rule);color:#514535}.consoleFrame footer{color:#6b6156}
+@media(max-width:620px){.observationBar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px}.observationBar>div{grid-column:1/-1;grid-row:2}.observationBar>button{grid-column:2;grid-row:1}.board .instrumentPanel{padding:11px 12px}.dashNav nav{row-gap:4px}}
+.pipeline button{display:grid;text-align:left;align-content:center;gap:3px;background:#f4ecdc;color:#392f25;border:0;border-radius:0;padding:11px 14px}.pipeline button:hover,.pipeline button:focus-visible{background:#eddcc3}.pipeline button b{font-size:13px}.pipeline button small{font-size:11px;letter-spacing:.04em;color:#895333}.senseModes{display:flex;gap:5px}.senseModes button{padding:5px 8px}.board #scopeKey{font:11px/1.6 system-ui;color:#685d50}.board #scope{background:#213640}.targetEntry:focus-visible,.observationBar :focus-visible,.pipeline button:focus-visible{outline:2px solid #995024;outline-offset:-2px}
+@media (max-width:620px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline button{padding:8px 10px}}
+.vehicleBoxes span>button{position:absolute;left:-1px;bottom:100%;display:block;pointer-events:auto;cursor:pointer;white-space:nowrap;border:0;background:#213f54eb;color:#eff7ff;font:11px/1.45 system-ui;padding:2px 4px;border-radius:3px}
+.vehicleBoxes span[data-focus=true]>button{background:#7d3f1eeb;color:#fff4e3}.vehicleBoxes span>button:focus-visible{outline:2px solid white}

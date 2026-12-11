@@ -1,5 +1,5 @@
-const version='drive-mainland-20261211-3';
-const files=["algorithm-view.js","atlas-ui.js", "atlas-world.js", "atlas.css", "cockpit.css", "console.css", "dashboard.js", "district.js", "drive-checks.js", "index.html", "itinerary.js", "journey.css", "mainland-roads.js", "mainland.css", "navigation-tiles.js", "network.js", "planner-ui.js", "project-journal.js", "route-planner.js", "shanghai-data.js", "street-kit.js", "street-life.js", "test-worker.js", "traffic-encounters.js", "vehicle-detail.js", "vendor/leaflet.css", "vendor/leaflet.js", "vendor/three.min.js"];
+const version='drive-mainland-20261212-1';
+const files=["scene-sensing.js","observation-view.js","algorithm-view.js","atlas-ui.js", "atlas-world.js", "atlas.css", "cockpit.css", "console.css", "dashboard.js", "district.js", "drive-checks.js", "index.html", "itinerary.js", "journey.css", "mainland-roads.js", "mainland.css", "navigation-tiles.js", "network.js", "planner-ui.js", "project-journal.js", "route-planner.js", "shanghai-data.js", "street-kit.js", "street-life.js", "test-worker.js", "traffic-encounters.js", "vehicle-detail.js", "vendor/leaflet.css", "vendor/leaflet.js", "vendor/three.min.js"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(version);
  await cache.addAll(files.map(path=>new Request(path,{cache:'reload'})));

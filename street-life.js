@@ -96,8 +96,6 @@ const StreetLife=(()=>{
      a.opacity=Math.min(1,(160-Math.abs(d-along))/22);
      if(['car','ambulance'].includes(u.type))a.opacity*=Math.min(1,d/8,(length-d)/8);
      s.life.positions.set(i,a);s.actors.push(a);
-     if(u.type==='ped'&&d>along&&d-along<32&&Math.abs(a.z-lane)<3.2)stop(d-origin-4,'横道让行','横穿行人占用通行空间，停车等待净空');
-     if(u.type==='ebike'&&d>along&&d-along<17)limit(4.5,'混行控速','路缘非机动车与本车并行，留出侧向余量');
      if(u.type==='ambulance'&&Math.abs(d-along)<75){
        const heard=listen(s.t,Math.abs(d-along),i);s.life.history.push(heard.confidence>.65?heard.hz:0);if(s.life.history.length>8)s.life.history.shift();
        s.siren={...heard,identified:s.life.history.includes(500)&&s.life.history.includes(750)};

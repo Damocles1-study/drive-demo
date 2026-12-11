@@ -7,7 +7,7 @@
   }
   panels.forEach(b=>b.onclick=()=>open(b.dataset.panel===panel?'':b.dataset.panel));
   document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>open(b.dataset.app));
-  $('boxes').onclick=()=>{const on=$('world').dataset.detect!=='on';$('world').dataset.detect=on?'on':'off';$('boxes').setAttribute('aria-pressed',on);$('boxes').textContent=on?'隐藏目标标注':'显示目标标注';draw()};
+  $('boxes').onclick=()=>{const on=$('world').dataset.detect!=='on';$('world').dataset.detect=on?'on':'off';$('boxes').setAttribute('aria-pressed',on);$('boxes').textContent=on?'隐藏识别标注':'显示识别标注';draw()};
   $('hearEvent').onclick=()=>{
     let i=frames.findIndex(f=>f.siren?.identified);
     if(i<0){$('trip').value='rescue';build();i=frames.findIndex(f=>f.siren?.identified)}
@@ -22,13 +22,31 @@
   function rows(el,items){
     const frag=document.createDocumentFragment();for(const [label,value] of items){const row=document.createElement('div');row.className='readout';const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=value;row.append(a,b);frag.append(row)}el.replaceChildren(frag);
   }
+  let gridMode=false;
+  for(const [button,grid] of [[$('scopeGrid'),true],[$('scopeField'),false]])button.onclick=()=>{
+    gridMode=grid;$('scopeGrid').setAttribute('aria-pressed',grid);$('scopeField').setAttribute('aria-pressed',!grid);
+    $('scopeKey').textContent=grid?'每格 2 m。浅蓝为射线经过，橙色为命中，深灰为未观测。':'浅蓝扇面为可见区域，蓝点为命中边界，橙色为关注对象。';draw();
+  };
   function scope(s,observed){
     const cv=$('scope'),w=cv.clientWidth,h=cv.clientHeight,pr=Math.min(devicePixelRatio,1.5);
     if(cv.width!==Math.round(w*pr)||cv.height!==Math.round(h*pr)){cv.width=Math.round(w*pr);cv.height=Math.round(h*pr)}
     const g=cv.getContext('2d');g.setTransform(pr,0,0,pr,0,0);g.fillStyle='#182e35';g.fillRect(0,0,w,h);const cx=w/2,cy=h*.68,factor=Math.min(w*.45,h*.64)/48;
     g.save();g.translate(cx,cy);
     for(const d of [10,25,50]){g.strokeStyle='#3c555a';g.beginPath();g.arc(0,0,d*factor,0,2*Math.PI);g.stroke();g.fillStyle='#9aafb1';g.font='9px system-ui';g.fillText(d+' m',3,-d*factor)}
-    g.fillStyle='#77b9ac27';g.beginPath();g.moveTo(0,0);g.arc(0,0,Math.min(80,s.viewRange)*factor,-2.25,-.89);g.closePath();g.fill();
+    const cs=Math.cos(s.p.ang),sn=Math.sin(s.p.ang);
+    if(gridMode&&s.sight){
+      const free=new Set(),occupied=new Set(),origin=s.sight.origin;
+      const cell=(x,z)=>Math.floor((-(x-s.p.x)*sn+(z-s.p.z)*cs)/2)+','+Math.floor(((x-s.p.x)*cs+(z-s.p.z)*sn)/2);
+      for(const ray of s.sight.rays){
+        for(let m=0;m<ray.distance;m++){const t=m/ray.distance;free.add(cell(origin.x+(ray.x-origin.x)*t,origin.z+(ray.z-origin.z)*t))}
+        if(ray.id)occupied.add(cell(ray.x,ray.z));
+      }
+      for(const a of observed)occupied.add(cell(a.x,a.pz));
+      for(const [cells,color] of [[free,'#83a6b9'],[occupied,'#e5985d']]){
+        g.fillStyle=color;for(const key of cells){const [x,z]=key.split(',').map(Number);
+          g.fillRect(x*2*factor,-(z+1)*2*factor,Math.max(1,2*factor-.6),Math.max(1,2*factor-.6))}
+      }
+    }else ObservationView.paint(g,s,(x,z)=>[(-(x-s.p.x)*sn+(z-s.p.z)*cs)*factor,(-(x-s.p.x)*cs-(z-s.p.z)*sn)*factor]);
     for(const a of observed){const dx=a.x-s.p.x,dz=a.pz-s.p.z,x=(-dx*Math.sin(s.p.ang)+dz*Math.cos(s.p.ang))*factor,y=-(dx*Math.cos(s.p.ang)+dz*Math.sin(s.p.ang))*factor;
       g.save();g.translate(x,y);g.rotate(a.ang-s.p.ang);g.fillStyle=['fire','ambulance'].includes(a.type)?'#ff985d':a.type==='ped'||a.type==='child'?'#f1c883':'#85cfd2';g.fillRect(-2,-3,4,['car','truck','fire','ambulance'].includes(a.type)?8:4);g.restore()}
     g.fillStyle='#d8f4db';g.fillRect(-3,-5,6,10);g.restore();
@@ -56,9 +74,13 @@
     if(panel!=='perception'&&panel!=='systems')return;
     const targets=s.tracks.map(a=>({...a,range:Math.hypot(a.x-s.p.x,a.pz-s.p.z)})).sort((a,b)=>a.range-b.range);
     if(panel==='perception'){
-      scope(s,targets);$('senseCount').textContent=targets.length+' 个融合目标';
+      scope(s,targets);$('senseCount').textContent=(s.sight?.faces.length||0)+' 栋建筑 · '+targets.length+' 个交通目标';
       $('acoustic').textContent=s.siren?(s.siren.identified?'识别到交替双音':'采集声场')+' · '+s.siren.hz+' Hz · 双音频带能量占比 '+Math.round(s.siren.confidence*100)+'%':'车外声学 · 未检测到警笛';
-      rows($('trackList'),targets.slice(0,10).map(a=>[a.id+' · '+a.source,a.range.toFixed(1)+' m']));
+      const items=[...(s.sight?.faces||[]).slice(0,3).map(f=>({id:f.id,source:'立面回波',range:f.distance})),...targets.slice(0,8)];
+      $('trackList').replaceChildren(...items.map(a=>{
+        const b=document.createElement('button');b.className='targetEntry';b.textContent=ObservationView.name(a.id)+' · '+a.source+'　'+a.range.toFixed(1)+' m';
+        b.setAttribute('aria-pressed',a.id===ObservationView.focus(s));b.onclick=()=>ObservationView.choose(a.id);return b;
+      }));
     }else{
       const steer=Math.round((s.steer||0)*180/Math.PI),delay=Number($('latency').value),a=4.6*Tp.climates[s.cfg.weather][2]*(s.cfg.body==='suv'?.92:1);
       rows($('hardware'),[['视觉有效视距',s.viewRange.toFixed(1)+' m'],['激光测距上限',s.cfg.sensor==='fusion'?((s.cfg.weather==='storm'?42:s.cfg.weather==='fog'?46:76))+' m':'未装配'],['估算电池功率',s.cfg.power==='ev'?s.kw.toFixed(2)+' kW':'燃油动力'],['感知计算单元',targets.length+' 个目标'],['前轮转角',(steer>0?'右 ':steer<0?'左 ':'')+Math.abs(steer)+'°'],['纵向加速度',(s.accel||0).toFixed(2)+' m/s²'],['制动与挡位',(s.brake?'减速制动':s.v<.1?'保持静止':'驱动')+' · '+s.gear],['灯光与雨刷',s.equip.slice(0,2).join(' / ')],['动力系统',(s.cfg.power==='ev'?'电池':'燃油')+' '+s.energy.toFixed(1)+'%']]);

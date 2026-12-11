@@ -18,7 +18,7 @@ let activeCosts={},arrival={};
 const cfg=()=>{const o=Object.fromEntries(Object.keys(fields).map(k=>[k,$(k).value]));o.seed=Math.min(4294967295,Math.max(1,Number($('seed').value)>>>0));Object.assign(o,arrival);o.comfort=Number($('comfort').value);o.start='osm0';o.dest=N.roads.at(-1).b;return o};
 const group=c=>'cn-v1-'+c.weather+'-'+c.period;
 const time=t=>Math.floor(t/60)+':'+Math.floor(t%60).toString().padStart(2,'0');
-function snapshot(s){const e=N.byId[s.id],a=N.sample(e,s.d-1),b=N.sample(e,s.d+1);const pitch=Math.atan2(b.h-a.h,Math.hypot(b.x-a.x,b.z-a.z));return {preview:s.preview,kw:s.kw||0,pitch,d:s.d,steer:s.steer||0,accel:s.accel||0,siren:s.siren,t:s.t,id:s.id,p:Tp.pose(s),slope:s.encounters.slope,cfg:{...s.cfg},path:s.path,ban:[...s.ban],mode:s.mode,reason:s.reason,actual:s.actual||'—',cloud:s.cloud||'—',gear:s.gear,v:s.v,km:s.km,energy:s.energy,equip:s.equip||[],lamp:s.lamp,feedback:s.feedback,brake:s.brake,marking:s.marking,surface:s.surface||'干燥铺装',viewRange:s.viewRange||80,light:s.light,gate:s.gate??1,tracks:s.tracks,actors:s.actors,rules:s.rules,dock:s.dock?{...s.dock}:null,available:s.available||[],done:s.done}}
+function snapshot(s){const e=N.byId[s.id],a=N.sample(e,s.d-1),b=N.sample(e,s.d+1);const pitch=Math.atan2(b.h-a.h,Math.hypot(b.x-a.x,b.z-a.z));return {sight:s.sight,preview:s.preview,kw:s.kw||0,pitch,d:s.d,steer:s.steer||0,accel:s.accel||0,siren:s.siren,t:s.t,id:s.id,p:Tp.pose(s),slope:s.encounters.slope,cfg:{...s.cfg},path:s.path,ban:[...s.ban],mode:s.mode,reason:s.reason,actual:s.actual||'—',cloud:s.cloud||'—',gear:s.gear,v:s.v,km:s.km,energy:s.energy,equip:s.equip||[],lamp:s.lamp,feedback:s.feedback,brake:s.brake,marking:s.marking,surface:s.surface||'干燥铺装',viewRange:s.viewRange||80,light:s.light,gate:s.gate??1,tracks:s.tracks,actors:s.actors,rules:s.rules,dock:s.dock?{...s.dock}:null,available:s.available||[],done:s.done}}
 function pause(){playing=false;cancelAnimationFrame(raf);carry=0}
 function build(replayCosts=null){
  pause();savedStage=false;const c=cfg();activeCosts={};run=Tp.create(c,activeCosts);frames=[snapshot(run)];
@@ -53,7 +53,8 @@ function map(s){
   const [a,b]=pt(x,z);g.fillStyle='#384d50';g.fillRect(a-1.5,b-1.5,3,3);g.fillText(name,a,b+(id==='south'?14:-6))}
  for(const q of StreetLife.signals){if((q.edge.type==='network')!==net)continue;const [x,y]=pt(q.p.x,q.p.z);g.beginPath();g.arc(x,y,3.2,0,2*Math.PI);g.fillStyle={红:'#c8443c',绿:'#408467',黄:'#cb903e'}[StreetLife.phase(s.t,q.offset).color];g.fill()}
  if(!N.route.source.includes('联网')&&Math.abs(mx)<2500&&Math.abs(mz)<2500)District.labels(g,pt,w,h,scale);
- for(const a of s.actors){const [x,y]=pt(a.x,a.pz);g.beginPath();g.arc(x,y,zoom?3:1.5,0,2*Math.PI);g.fillStyle=a.type==='fire'||a.type==='ambulance'?'#cf433d':'#489196';g.fill()}
+ ObservationView.paint(g,s,pt);
+ for(const a of s.tracks){const [x,y]=pt(a.x,a.pz);g.beginPath();g.arc(x,y,zoom?3:1.5,0,2*Math.PI);g.fillStyle=a.type==='fire'||a.type==='ambulance'?'#cf433d':'#489196';g.fill()}
  const [x,y]=pt(s.p.x,s.p.z);g.save();g.translate(x,y);g.rotate(s.p.ang);g.beginPath();g.moveTo(8,0);g.lineTo(-6,-4.5);g.lineTo(-4,0);g.lineTo(-6,4.5);g.closePath();g.fillStyle='#175cbc';g.fill();g.restore();
  g.font='10px sans-serif';g.textAlign='left';g.fillStyle='#40575c';g.fillText('N ↑',10,17);
  const metres=[5,10,20,50,100,200,500].find(m=>m*scale>=38)||500;
@@ -61,12 +62,13 @@ function map(s){
 }
 function draw(render=true){
  const s=frames[idx];if(!s)return;if(render)scene?.draw(s,view,reconstruct);if(!$('navigation').hidden)map(s);$('scrub').value=idx;
+ ObservationView.update(s);
  window.updateCockpit?.(s);
  $('runTag').textContent='种子 '+s.cfg.seed;
  $('cab').hidden=view!=='driver';$('cab').style.right=reconstruct?'37%':'0';
  $('cabSpeed').textContent=Math.round(s.v*3.6);$('cabGear').textContent=s.gear;$('cabMode').textContent=s.mode;
  $('sensorState').textContent=fields.sensor[1][s.cfg.sensor];
- $('trackState').textContent=s.tracks.length+' 个目标 · '+Math.round(s.viewRange)+' m 视距';
+ $('trackState').textContent=(s.sight?.faces.length||0)+' 栋建筑 · '+s.tracks.length+' 个交通目标';
  $('planState').textContent=s.mode;$('motorState').textContent=s.gear==='P'?'驻车锁止':s.brake?'制动减速':s.gear==='R'?'倒车驱动':s.v<.1?'保持静止':'驱动控制 · '+fields.drive[1][s.cfg.drive];
  $('mapSource').textContent=N.route.source;$('edge').textContent=N.byId[s.id].name+'　'+s.km.toFixed(2)+' km';
  $('decision').textContent=s.mode;$('reason').textContent=s.reason||'驶出起点';$('speed').textContent=(s.v*3.6).toFixed(1)+' km/h · '+s.gear;
@@ -130,8 +132,18 @@ $('expandMap').onclick=expandMap;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapPanel.classList.contains('expandedMap'))expandMap()});
 let mapDrag=null;
 mapCanvas.onpointerdown=e=>{mapDrag={x:e.clientX,y:e.clientY,cx:Number(mapCanvas.dataset.centerX),cz:Number(mapCanvas.dataset.centerZ)};mapCanvas.setPointerCapture(e.pointerId)};
-mapCanvas.onpointermove=e=>{if(mapDrag){mapCenter={x:mapDrag.cx-(e.clientX-mapDrag.x)/mapScale,z:mapDrag.cz-(e.clientY-mapDrag.y)/mapScale};map(frames[idx])}};
-mapCanvas.onpointerup=mapCanvas.onpointercancel=()=>{mapDrag=null};
+mapCanvas.onpointermove=e=>{if(mapDrag&&Math.hypot(e.clientX-mapDrag.x,e.clientY-mapDrag.y)>4){mapDrag.moved=true;mapCenter={x:mapDrag.cx-(e.clientX-mapDrag.x)/mapScale,z:mapDrag.cz-(e.clientY-mapDrag.y)/mapScale};map(frames[idx])}};
+mapCanvas.onpointercancel=()=>{mapDrag=null};
+mapCanvas.onpointerup=e=>{
+ const drag=mapDrag;mapDrag=null;if(!drag||drag.moved)return;
+ const rect=mapCanvas.getBoundingClientRect(),s=frames[idx];
+ const x=Number(mapCanvas.dataset.centerX)+(e.clientX-rect.left-rect.width/2)/mapScale;
+ const z=Number(mapCanvas.dataset.centerZ)+(e.clientY-rect.top-rect.height/2)/mapScale;
+ const marks=[...s.tracks.map(a=>({id:a.id,x:a.x,z:a.pz})),...(s.sight?.rays||[]).filter(r=>r.id)];
+ let closest=null,radius=12/mapScale;
+ for(const m of marks){const d=Math.hypot(m.x-x,m.z-z);if(d<radius){closest=m;radius=d}}
+ if(closest)ObservationView.choose(closest.id);
+};
 $('vision').onclick=()=>{reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
 document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
 $('world').addEventListener('orbit',()=>{if(['chase','detail','inside'].includes(view))draw()});for(const key of Object.keys(fields))$(key).onchange=()=>{

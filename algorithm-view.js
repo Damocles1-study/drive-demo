@@ -30,6 +30,7 @@ const AlgorithmView = (() => {
       g.fillStyle = '#d4ddd4'; g.fillRect(0, y, w, 1);
       g.fillStyle = '#52625d'; g.fillText(m + ' m', 5, y - 3);
     }
+    ObservationView.paint(g,s,project);
     const v = s.preview;
     if (v) {
       const points = v.profile.samples;

@@ -1,7 +1,7 @@
 onmessage=({data})=>{
  try{
   self.workerRoute=data.route;self.workerStage=data.stage;
-  importScripts('shanghai-data.js','route-planner.js','network.js','street-life.js','traffic-encounters.js','itinerary.js','drive-checks.js');
+  importScripts('shanghai-data.js','route-planner.js','network.js','street-life.js','traffic-encounters.js','scene-sensing.js','itinerary.js','drive-checks.js');
   function simulate(c){
    const s=Trip.create(c),contacts=new Set();let first=null,visible=0,heard=false,red=0;
    while(!s.done&&s.t<1500){

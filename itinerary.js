@@ -234,19 +234,38 @@ const Trip=(()=>{
    if(c.trip==='jam'&&e.id==='cross'&&!s.flags.jam){s.costs.fast=90;once(s,'jam','路况更新','队列延误，上调大道行驶代价')}
    // A visibility-limited observation stream, with different coverage per sensor kit.
    const p=pose(s),fusion=c.sensor==='fusion',blockers=[];
+   SceneSensing.prepare();
+   const laserRange=fusion?(c.weather==='storm'?42:c.weather==='fog'?46:76):0;
+   const reach=Math.max(laserRange,s.viewRange),walls=SceneSensing.nearby(p,reach);
+   s.sight=SceneSensing.scan(s,p,reach,walls);
+   const corner=s.sight.corner;
+   if(corner&&e.len-s.d<28&&s.path.length>1){
+     const building=SceneSensing.catalog.get(corner.id);
+     limit(Math.min(5,Math.sqrt(decel*corner.distance*.42)),'建筑盲区预减速',building.name+' '+corner.id+' 限制路口视线，预留观察距离');
+   }
    const candidates=s.actors.map(a=>{
     const dx=a.x-p.x,dz=a.pz-p.z;
     return {a,range:Math.hypot(dx,dz),bearing:Math.atan2(Math.sin(Math.atan2(dz,dx)-p.ang),Math.cos(Math.atan2(dz,dx)-p.ang))};
    }).filter(q=>q.range<(fusion?Math.max(c.weather==='storm'?42:c.weather==='fog'?46:76,s.viewRange):s.viewRange)).sort((a,b)=>a.range-b.range);
    for(const {a,range,bearing} of candidates){
     const camera=Math.abs(bearing)<1.08&&range<s.viewRange;
+    const laser=fusion&&range<laserRange;
+    if(!camera&&!laser)continue;
+    if(range>.05&&SceneSensing.cast(p,(a.x-p.x)/range,(a.pz-p.z)/range,range,walls).building)continue;
     const hidden=blockers.some(b=>Math.abs(bearing-b.angle)<b.half&&range>b.range+3);
-    if(!hidden&&(camera||fusion))s.tracks.push({...a,source:camera?(fusion?'相机＋测距':'相机'):'激光几何'});
+    if(!hidden&&(camera||fusion))s.tracks.push({...a,source:camera?(laser?'相机＋测距':'相机'):'激光几何'});
     if(['truck','fire','ambulance','car'].includes(a.type))blockers.push({angle:bearing,range,half:Math.atan2(.8,Math.max(1,range))});
    }
    // Estimate motion only across consecutive observations of the same simulated ID.
    const previous=s.observations||new Map(), observations=new Map();
    for(const target of s.tracks){
+     const gap=target.d-s.d;
+     if(target.type==='ped'&&gap>0&&gap<32&&Math.abs(target.z-laneGoal)<3.2)
+       stop(target.d-4,'横道让行','跟踪到'+target.id+'占用过街通道，等待净空');
+     if(target.type==='ebike'&&gap>0&&gap<17)
+       limit(4.5,'混行控速','跟踪到'+target.id+'沿路缘行驶，留出侧向余量');
+     if(target.type==='car'&&gap>0&&gap<22&&Math.cos(target.ang-p.ang)<-.75&&Math.abs(target.z-s.lat)<4.8)
+       limit(5.5,'窄距会车','观测到'+target.id+'接近，对向车身间距有限，减速交会');
      const last=previous.get(target.id);
      if(last){
        const vx=(target.x-last.x)/dt,vz=(target.pz-last.pz)/dt;
