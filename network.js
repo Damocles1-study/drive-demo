@@ -27,7 +27,7 @@ const Network=(()=>{
  add('join','alley','round','北巷','alley',[],5);
  add('fast','round','toll','环城大道','avenue',[],13);
  add('station','round','service','补能站入口','station',[[281,-112],[315,-140]],7);
- add('stationOut','service','toll','服务区出口','cross',[[385,-140],[405,-83]],10);
+ add('stationOut','service','toll','服务区出口','cross',[[384,-140],[403,-100]],10);
  add('meal','round','cafe','餐厅支路','cross',[[280,-25]],7);
  add('mealOut','cafe','toll','东街','cross',[[397,-25]],9);
  add('ramp','toll','merge','收费匝道','ramp',[[445,-83],[458,-123],[471,-150]],10);
@@ -36,6 +36,15 @@ const Network=(()=>{
  add('farm','village','square','溪口村道','farm',[],7);
  add('park','square','lot','目的地泊位','park',[[1009,0],[1010,49]],4);
  add('market','village','market','集市入口','park',[[853,62],[860,85]],4);
+ // Local streets form connected blocks around the school and the western bus terminus.
+ Object.assign(nodes,{library:[55,-83,'区图书馆'],clinic:[55,-167,'社区门诊'],north:[145,-167,'公交首末站'],garden:[226,-167,'北苑公园']});
+ add('librarySt','gate','library','书院南街','cross',[],5,18);
+ add('campusSt','library','west','校园北街','cross',[],6,8);
+ add('clinicSt','library','clinic','健康路','cross',[],6);
+ add('northSt','clinic','north','公交场站路','cross',[],7);
+ add('busSt','west','north','松荫北路','cross',[],6);
+ add('parkSt','north','garden','北苑路','cross',[],7);
+ add('gardenSt','garden','round','公园东路','cross',[[254,-158],[255,-108]],6,15);
  let remote=typeof referenceRoad==='undefined'?null:referenceRoad;
  try{const cached=JSON.parse(sessionStorage.getItem('atlasRemote'));if(cached?.steps?.length)remote=cached}catch{}
  if(remote){
@@ -52,6 +61,7 @@ const Network=(()=>{
    const a=e.pts[i-1],b=e.pts[i],ang=Math.atan2(b[1]-a[1],b[0]-a[0]),frac=(d-e.marks[i-1])/(e.marks[i]-e.marks[i-1]);
    const f=d/e.len;
    let h=0;if(e.type==='garage')h=-3*(1-Math.min(1,f*1.2));if(e.type==='ramp')h=8*f;if(e.type==='express')h=8*(1-Math.min(1,Math.max(0,(f-.45)/.23)));
+   if(e.id==='off')h=3.8*Math.sin(Math.PI*f)**2;
    return {x:a[0]+frac*(b[0]-a[0])-Math.sin(ang)*lat,z:a[1]+frac*(b[1]-a[1])+Math.cos(ang)*lat,h,ang};
  }
  function plan(from,to,blocked,costs){
