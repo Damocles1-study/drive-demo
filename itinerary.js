@@ -66,6 +66,41 @@ const Trip=(()=>{
      p.x+=b.x*Math.cos(a)-b.z*Math.sin(a);p.z+=b.x*Math.sin(a)+b.z*Math.cos(a);p.ang-=b.turn}
    return p;
  }
+ // Sample the same lane and rounded junctions used to move the rendered vehicle.
+ function makeSpeedProfile(s){
+   const samples=[];
+   let distance=0;
+   for(let i=0;i<s.path.length;i++){
+     const id=s.path[i],edge=N.byId[id],prevId=i?s.path[i-1]:s.prevId;
+     const cursor={id,path:s.path.slice(i),prevId,prevLat:prevId?lane(N.byId[prevId]):0,lat:lane(edge),dir:1};
+     for(let d=0;d<edge.len;d+=2)samples.push({...pose({...cursor,d}),distance:distance+d});
+     distance+=edge.len;
+     if(i===s.path.length-1)samples.push({...pose({...cursor,d:edge.len}),distance});
+   }
+   const grip=climates[s.cfg.weather][2],lateral=(Number(s.cfg.comfort)||2)*grip;
+   const braking=2.2*grip*(s.cfg.body==='suv'?.92:1);
+   for(let i=samples.length-1;i>=0;i--){
+     const q=samples[i],before=samples[Math.max(0,i-1)],after=samples[Math.min(samples.length-1,i+1)];
+     const turn=after.ang-before.ang;
+     q.curvature=Math.abs(Math.atan2(Math.sin(turn),Math.cos(turn)))/Math.max(.1,after.distance-before.distance);
+     q.bendSpeed=q.curvature>1e-5?Math.sqrt(lateral/q.curvature):Infinity;
+     q.cap=q.bendSpeed;q.bend=i;
+     if(i+1<samples.length){
+       const approach=Math.sqrt(after.cap**2+2*braking*(after.distance-q.distance));
+       if(approach<q.cap){q.cap=approach;q.bend=after.bend}
+     }
+   }
+   return {samples,lateral,braking};
+ }
+ function curveLimit(s,limit){
+   if(s.profilePath!==s.path){s.profilePath=s.path;s.profile=makeSpeedProfile(s)}
+   const samples=s.profile.samples;
+   const i=Math.min(samples.length-1,Math.floor(s.d/2)),q=samples[i],bend=samples[q.bend];
+   const distance=Math.max(0,bend.distance-s.d);
+   const cap=Math.sqrt(bend.bendSpeed**2+2*s.profile.braking*distance);
+   s.preview={profile:s.profile,index:i,bend:q.bend,d:s.d,cap};
+   if(cap<N.byId[s.id].speed)limit(cap,'弯道预减速','按前方曲率与剩余制动距离限制入弯速度');
+ }
  function parkingPose(id,dist=Infinity){
    const lead=1+3.15*bays.findIndex(b=>b.id===id),radius=4.8,arc=radius*Math.PI/2,total=lead+arc+1.8;
    const d=Math.min(dist,total),turn=clamp((d-lead)/radius,0,Math.PI/2);
@@ -73,7 +108,7 @@ const Trip=(()=>{
  }
  function step(s){
    if(s.done)return;const e=N.byId[s.id],c=s.cfg,cl=climates[c.weather],wet=cl[3],suv=c.body==='suv',traction={front:.93,rear:.86,all:1}[c.drive];
-   s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
+   s.preview=null;s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
    const age=s.t-s.startTime,frac=s.d/e.len;
    const tunnel=e.type==='express'&&frac>.66&&frac<.93,garage=e.type==='garage'&&frac<.56;
    s.viewRange=cl[1]*(c.dirty?.37:1)*(c.period==='late'?.63:1)*(garage?.48:tunnel?.68:1);s.light=c.period==='late'||garage||tunnel||['night','fog','storm'].includes(c.weather);
@@ -107,6 +142,7 @@ const Trip=(()=>{
    if(s.uturn){s.v=0;s.mode='在回转湾调头';s.reason='对向车流已清空，返回上一分岔';if(s.t-s.uturn>=4){s.dir=-1;s.uturn=0}return}
    if(s.dir<0){s.v=Math.min(4,s.v+dt);const move=Math.min(s.d,s.v*dt);s.d-=move;s.km+=move/1000;s.mode='原路返回';s.reason='封闭路段已从导航图排除';if(s.d<=0){s.v=0;next(s,e.a)}return}
    limit(e.speed,'沿导航行驶',e.name+'目标车速');limit(Math.sqrt(s.viewRange*decel*.6),'可视距离限速','按可见距离保留制动余量');
+   curveLimit(s,limit);
    if(wet)limit(e.speed*(wet===3?.63:.83)*traction,'湿滑限速','路面附着、驱动形式与车重共同约束');
    if(e.type==='cross'&&c.period==='rush')limit(6,'路口控速','高峰车流，给两侧支路留出观察时间');
    if(frac>.86)limit(e.type==='park'||['station','meal'].includes(e.id)?1.5:4.2,'减速转向','接近节点，准备转弯或停车');
@@ -208,6 +244,28 @@ const Trip=(()=>{
     if(!hidden&&(camera||fusion))s.tracks.push({...a,source:camera?(fusion?'相机＋测距':'相机'):'激光几何'});
     if(['truck','fire','ambulance','car'].includes(a.type))blockers.push({angle:bearing,range,half:Math.atan2(.8,Math.max(1,range))});
    }
+   // Estimate motion only across consecutive observations of the same simulated ID.
+   const previous=s.observations||new Map(), observations=new Map();
+   for(const target of s.tracks){
+     const last=previous.get(target.id);
+     if(last){
+       const vx=(target.x-last.x)/dt,vz=(target.pz-last.pz)/dt;
+       if(Math.hypot(vx,vz)<30){
+         target.vx=last.vx==null?vx:.55*last.vx+.45*vx;
+         target.vz=last.vz==null?vz:.55*last.vz+.45*vz;
+         const dx=target.x-p.x,dz=target.pz-p.z,cs=Math.cos(p.ang),sn=Math.sin(p.ang);
+         const forward=dx*cs+dz*sn,side=dz*cs-dx*sn;
+         const lateral=target.vz*cs-target.vx*sn,closing=s.v-(target.vx*cs+target.vz*sn);
+         const arrival=closing>.2?forward/closing:Infinity;
+         if(['ped','ebike','bike','child'].includes(target.type)&&forward>3&&arrival>0&&arrival<=2&&
+            Math.abs(side)>1.5&&side*lateral<0&&Math.abs(side+arrival*lateral)<1.7){
+           stop(s.d+forward-3.8,'预测横穿让行',target.id+' 按连续观测速度外推，将接近自车通道');
+         }
+       }
+     }
+     observations.set(target.id,target);
+   }
+   s.observations=observations;
    if(c.sensor==='camera'&&s.viewRange<35)limit(5.8,'视觉降级','低对比目标距离不确定，缩短停车距离');
    // Compare perceived longitudinal envelopes throughout the requested lane change.
    for(const a of s.tracks){

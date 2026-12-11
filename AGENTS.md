@@ -1,1 +1,1 @@
-维护本项目时，先在本机 .private/journal.json 中原封不动追加用户的项目指令，按上海本地日期记录。实施后补充公开可核验的需求理解、处理结果、功能变化及潜在升级项。运行 node seal-journal.cjs 更新网页的加密日志，沿用现有密钥。保留 .private 的 Git 忽略规则。页面每次打开均收起日志，由持有者在浏览器主动解锁。发布时同步更新 offline-worker.js 的缓存版本。
+维护本项目时，先在本机 .private/journal.json 中原封不动追加用户的项目指令，按上海本地日期记录。实施后补充公开可核验的需求理解、处理结果、功能变化及潜在升级项。运行 node build-journal.cjs 发布明文项目日志。保留 .private 的 Git 忽略规则。页面每次打开均收起日志，访客可主动展开阅读。发布时同步更新 offline-worker.js 的缓存版本。

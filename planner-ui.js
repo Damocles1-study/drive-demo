@@ -83,24 +83,8 @@
   };
   const log=$('projectLog');log.open=false;
   window.addEventListener('pageshow',()=>{log.open=false});
-  let journalKey=null;
-  const bytes=b64=>Uint8Array.from(atob(b64.trim()),c=>c.charCodeAt(0));
-  async function showJournal(){
+  function showJournal(){
     const el=$('journalEntries');el.replaceChildren();if(!log.open)return;
-    if(!journalKey){
-      const label=document.createElement('label'),input=document.createElement('input');
-      label.textContent='选择本机日志钥匙　';input.type='file';input.accept='.txt,text/plain';label.append(input);el.append(label);
-      input.onchange=async()=>{
-        try{journalKey=await crypto.subtle.importKey('raw',bytes(await input.files[0].text()),'AES-GCM',false,['decrypt']);await showJournal()}
-        catch{journalKey=null;input.value='';label.append(' 无法读取此钥匙')}
-      };return;
-    }
-    let projectJournal;
-    try{
-      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(sealedJournal.nonce)},journalKey,bytes(sealedJournal.payload));
-      projectJournal=JSON.parse(new TextDecoder().decode(data));
-    }catch{journalKey=null;await showJournal();if(log.open)el.append(' 钥匙不匹配');return}
-    if(!log.open)return;
     for(const entry of projectJournal){
       const h=document.createElement('h3');h.textContent=entry.date;el.append(h);
       for(const [key,label] of [['command','原始命令'],['request','需求理解'],['changes','处理与功能变化'],['next','潜在升级需求']]){

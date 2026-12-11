@@ -52,6 +52,7 @@
     $('hudAlert').textContent=s.siren?.identified?'紧急车辆接近':sig?'现场 '+sig:s.mode;
     document.querySelector('.steer').style.transform='rotate('+(-(s.steer||0)*8)+'rad)';
     if(audio){const live=audible&&playing&&!document.hidden&&s.siren;gain.gain.setTargetAtTime(live?.level*.065||0,audio.currentTime,.035);if(live)osc.frequency.setTargetAtTime(s.siren.hz,audio.currentTime,.02)}
+    if(panel==='algorithm')AlgorithmView.draw(s);
     if(panel!=='perception'&&panel!=='systems')return;
     const targets=s.tracks.map(a=>({...a,range:Math.hypot(a.x-s.p.x,a.pz-s.p.z)})).sort((a,b)=>a.range-b.range);
     if(panel==='perception'){
@@ -90,7 +91,7 @@
       if(r.finished){stopTests();$('testStatus').textContent='完成 '+completed+' 趟 · '+(completed-failures)+' 趟通过 · '+failures+' 趟待复核';return}
       completed++;const ok=r.done&&!r.contacts.length&&!r.red;if(!ok)failures++;
       const b=document.createElement('button');b.className='testRow';b.textContent=(ok?'通过':'复核')+' · '+N.roads[0].name+' · '+Tp.climates[r.c.weather][0]+' · '+time(r.t)+(r.contacts.length?' · 接触 '+r.contacts.join('、'):'')+(r.red?' · 红灯越线 '+r.red:'')+(r.heard?' · 警笛已识别':'');
-      b.onclick=()=>{for(const k of Object.keys(fields))$(k).value=r.c[k];$('seed').value=r.c.seed;mapCenter=null;build({});jump(Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt)));start();open('perception')};
+      b.onclick=()=>{$('comfort').value=r.c.comfort||2;for(const k of Object.keys(fields))$(k).value=r.c[k];$('seed').value=r.c.seed;mapCenter=null;build({});jump(Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt)));start();open('perception')};
       $('testRuns').append(b);$('testStatus').textContent='已完成 '+completed+' / 12 趟';
     };
     worker.postMessage({route:N.route,stage:N.stage,config:cfg()});
