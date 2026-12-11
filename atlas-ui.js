@@ -18,10 +18,10 @@ let activeCosts={},arrival={};
 const cfg=()=>{const o=Object.fromEntries(Object.keys(fields).map(k=>[k,$(k).value]));o.seed=Math.min(4294967295,Math.max(1,Number($('seed').value)>>>0));Object.assign(o,arrival);o.comfort=Number($('comfort').value);o.start='osm0';o.dest=N.roads.at(-1).b;return o};
 const group=c=>'cn-v1-'+c.weather+'-'+c.period;
 const time=t=>Math.floor(t/60)+':'+Math.floor(t%60).toString().padStart(2,'0');
-function snapshot(s){const e=N.byId[s.id],a=N.sample(e,s.d-1),b=N.sample(e,s.d+1);const pitch=Math.atan2(b.h-a.h,Math.hypot(b.x-a.x,b.z-a.z));return {sight:s.sight,preview:s.preview,kw:s.kw||0,pitch,d:s.d,steer:s.steer||0,accel:s.accel||0,siren:s.siren,t:s.t,id:s.id,p:Tp.pose(s),slope:s.encounters.slope,cfg:{...s.cfg},path:s.path,ban:[...s.ban],mode:s.mode,reason:s.reason,actual:s.actual||'—',cloud:s.cloud||'—',gear:s.gear,v:s.v,km:s.km,energy:s.energy,equip:s.equip||[],lamp:s.lamp,feedback:s.feedback,brake:s.brake,marking:s.marking,surface:s.surface||'干燥铺装',viewRange:s.viewRange||80,light:s.light,gate:s.gate??1,tracks:s.tracks,actors:s.actors,rules:s.rules,dock:s.dock?{...s.dock}:null,available:s.available||[],done:s.done}}
+function snapshot(s){const e=N.byId[s.id],a=N.sample(e,s.d-1),b=N.sample(e,s.d+1);const pitch=Math.atan2(b.h-a.h,Math.hypot(b.x-a.x,b.z-a.z));return {motorTracks:s.motorTracks||[],sight:s.sight,preview:s.preview,kw:s.kw||0,pitch,d:s.d,steer:s.steer||0,accel:s.accel||0,siren:s.siren,t:s.t,id:s.id,p:Tp.pose(s),slope:s.encounters.slope,cfg:{...s.cfg},path:s.path,ban:[...s.ban],mode:s.mode,reason:s.reason,actual:s.actual||'—',cloud:s.cloud||'—',gear:s.gear,v:s.v,km:s.km,energy:s.energy,equip:s.equip||[],lamp:s.lamp,feedback:s.feedback,brake:s.brake,marking:s.marking,surface:s.surface||'干燥铺装',viewRange:s.viewRange||80,light:s.light,gate:s.gate??1,tracks:s.tracks,actors:s.actors,rules:s.rules,dock:s.dock?{...s.dock}:null,available:s.available||[],done:s.done}}
 function pause(){playing=false;cancelAnimationFrame(raf);carry=0}
 function build(replayCosts=null){
- pause();savedStage=false;const c=cfg();activeCosts={};run=Tp.create(c,activeCosts);frames=[snapshot(run)];
+ pause();document.dispatchEvent(new Event('tripbuild'));savedStage=false;const c=cfg();activeCosts={};run=Tp.create(c,activeCosts);frames=[snapshot(run)];
  while(!run.done&&run.t<1500){Tp.step(run);frames.push(snapshot(run))}
  idx=0;$('parkJump').disabled=!run.dock;events=run.events;$('result').replaceChildren();$('scrub').max=frames.length-1;$('events').replaceChildren();$('chapters').replaceChildren();
  refreshJournal();
@@ -64,6 +64,7 @@ function draw(render=true){
  const s=frames[idx];if(!s)return;if(render)scene?.draw(s,view,reconstruct);if(!$('navigation').hidden)map(s);$('scrub').value=idx;
  ObservationView.update(s);
  window.updateCockpit?.(s);
+ TrackingView.update(s);
  $('runTag').textContent='种子 '+s.cfg.seed;
  $('cab').hidden=view!=='driver';$('cab').style.right=reconstruct?'37%':'0';
  $('cabSpeed').textContent=Math.round(s.v*3.6);$('cabGear').textContent=s.gear;$('cabMode').textContent=s.mode;
@@ -139,7 +140,7 @@ mapCanvas.onpointerup=e=>{
  const rect=mapCanvas.getBoundingClientRect(),s=frames[idx];
  const x=Number(mapCanvas.dataset.centerX)+(e.clientX-rect.left-rect.width/2)/mapScale;
  const z=Number(mapCanvas.dataset.centerZ)+(e.clientY-rect.top-rect.height/2)/mapScale;
- const marks=[...s.tracks.map(a=>({id:a.id,x:a.x,z:a.pz})),...(s.sight?.rays||[]).filter(r=>r.id)];
+ const marks=[...s.tracks.map(a=>({id:a.trackKey||a.id,x:a.x,z:a.pz})),...s.motorTracks.filter(t=>t.phase==='predict').map(t=>({id:t.key,x:t.px,z:t.pz})),...(s.sight?.rays||[]).filter(r=>r.id)];
  let closest=null,radius=12/mapScale;
  for(const m of marks){const d=Math.hypot(m.x-x,m.z-z);if(d<radius){closest=m;radius=d}}
  if(closest)ObservationView.choose(closest.id);
@@ -176,9 +177,9 @@ function finishStage(){
    activateRoute(N.route,N.stage+1,true);
  }
 }
-function activateRoute(route,stage=0,continuing=false){
+function activateRoute(route,stage=0,continuing=false,seed=null){
  pause();
- if(!continuing){arrival={};shuffleSeed()}
+ if(!continuing){arrival={};if(seed==null)shuffleSeed();else $('seed').value=seed}
  N.install(route,stage);StreetLife.reset();mapCenter=null;mapFactor=1;
  const renderer=scene?.renderer;scene?.dispose();
  try{scene=makeAtlasWorld($('world'),renderer);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}

@@ -30,6 +30,7 @@ const StreetLife=(()=>{
      }
      if(clear)users.push({type:'works',d,v:0,phase:0});
    }
+   if(N.route.trackingLesson)users.length=0;
    return {users,history:[],positions:new Map()};
  }
  const sampleRate=4000,block=64;
@@ -56,6 +57,29 @@ const StreetLife=(()=>{
      const gap=signal.d-s.d-2.5;
      if(s.cfg.preview&&gap>0&&gap<40)limit(4,'遮挡路口预瞄','接近停止线时提前观察侧向来车');
      if(f.color!=='绿'&&gap>0)stop(signal.d-2.8,'信号控制','车头预留停止线距离，等待路口放行');
+   }
+   if(N.route.trackingLesson==='corner'){
+     const speed=3.4, alongLead=24+s.t*speed;
+     if(alongLead<length){
+       const i=ends.findIndex(v=>v>=alongLead),edge=roads[i],d=alongLead-ends[i]+edge.len;
+       const q=Trip.pose({id:edge.id,d,lat:lane,path:roads.slice(i).map(r=>r.id),prevId:roads[i-1]?.id,prevLat:lane,dir:1});
+       s.actors.push({id:'转弯前车',type:'car',d:alongLead-origin,z:lane,x:q.x,y:q.h,pz:q.z,ang:q.ang,speed,opacity:Math.min(1,(length-alongLead)/6)});
+     }
+   }else if(N.route.trackingLesson){
+     // The van moves across the sightline. Visibility is computed from both rendered bodies.
+     const t=s.t, smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+     const shift=3.3*(1-smooth((t-3)/3)+smooth((t-5.8)/3));
+     const v=2.3, exit=Math.max(0,t-11);
+     const advance=v*t+.65*Math.min(exit,4)**2+5.2*Math.max(0,exit-4);
+     for(const [id,type,offset,side] of [['前方轿车','car',27,lane],['并线厢货','truck',16,lane+shift]]){
+       const slowed=type==='car'?Math.min(4,Math.max(0,t-4)):0;
+       const d=offset+advance-.5*slowed, q=N.sample(e,d,side);
+       if(d>=e.len)continue;
+       const ds=u=>u>0&&u<1?6*u*(1-u):0;
+       const lateral=type==='truck'?1.1*(ds((t-5.8)/3)-ds((t-3)/3)):0;
+       const speed=v+1.3*Math.min(exit,4)-(slowed>0&&slowed<4?.5:0);
+       s.actors.push({id,type,d,z:side,x:q.x,y:q.h,pz:q.z,ang:q.ang+Math.atan2(lateral,speed),speed,opacity:Math.min(1,(e.len-d)/7)});
+     }
    }
    for(const [i,u] of s.life.users.entries()){
      const clock=(u.clock||0)+Trip.dt;u.clock=clock;

@@ -19,7 +19,9 @@ function makeAtlasWorld(canvas,reuse){
  function detections(s,eye,w,h){
   overlay.hidden=canvas.dataset.detect!=='on';if(overlay.hidden)return;
   const id=ObservationView.focus(s),used=[];
-  const points=[...s.tracks.map(a=>({id:a.id,x:a.x,y:a.y+1,z:a.pz,actor:a})),...(s.sight?.faces||[]).map(f=>({id:f.id,x:f.x,y:2.4,z:f.z,face:f}))];
+  const missing=s.motorTracks.filter(t=>t.phase==='predict'&&t.key===id)
+    .map(t=>({id:t.key,x:t.px,y:t.y+1,z:t.pz,prediction:t}));
+  const points=[...missing,...s.tracks.map(a=>({id:a.trackKey||a.id,x:a.x,y:a.y+1,z:a.pz,actor:a})),...(s.sight?.faces||[]).map(f=>({id:f.id,x:f.x,y:2.4,z:f.z,face:f}))];
   points.sort((a,b)=>Number(b.id===id)-Number(a.id===id)||Number(!!a.face)-Number(!!b.face));
   let n=0;
   for(const q of points){
@@ -31,9 +33,9 @@ function makeAtlasWorld(canvas,reuse){
    const bw=q.face?10:Math.max(7,pixels*(motor?2.1:.65)),bh=q.face?10:Math.max(7,pixels*(motor?1.6:1.65));
    const x=(projected.x+1)*w/2,y=(1-projected.y)*h/2;
    if(used.some(p=>Math.abs(p.x-x)<85&&Math.abs(p.y-y)<32))continue;
-   used.push({x,y});const el=boxes[n++];el.hidden=false;el.dataset.id=q.id;el.dataset.focus=q.id===id;el.dataset.face=!!q.face;
+   used.push({x,y});const el=boxes[n++];el.hidden=false;el.dataset.id=q.id;el.dataset.focus=q.id===id;el.dataset.face=!!q.face;el.dataset.phase=q.prediction?'predict':(s.motorTracks.find(t=>t.key===q.actor?.trackKey)?.phase||'');
    el.style.cssText='left:'+(x-bw/2)+'px;top:'+(y-bh/2)+'px;width:'+bw+'px;height:'+bh+'px';
-   el.firstChild.textContent=(q.face?'立面 '+q.id:q.id)+' '+Math.round(range)+' m';
+   el.firstChild.textContent=(q.prediction?q.prediction.key+' 推测位置':q.actor?.trackKey?q.actor.trackKey+' '+(el.dataset.phase==='match'?'重新匹配':q.actor.id):q.face?'立面 '+q.id:q.id)+' '+Math.round(range)+' m';
   }
   for(;n<boxes.length;n++)boxes[n].hidden=true;
  }
@@ -154,7 +156,7 @@ function makeAtlasWorld(canvas,reuse){
      const o=s.sight.origin;
      cueXYZ.set([a.x+(o.x-a.x)*.003,1.5,a.z+(o.z-a.z)*.003,b.x+(o.x-b.x)*.003,1.5,b.z+(o.z-b.z)*.003],6*n++);
    }
-   const a=s.tracks.find(q=>q.id===id);
+   const a=s.tracks.find(q=>(q.trackKey||q.id)===id);
    if(a&&Number.isFinite(a.vx))cueXYZ.set([a.x,.18,a.pz,a.x+2*a.vx,.18,a.pz+2*a.vz],6*n++);
    cueGeo.setDrawRange(0,n*2);cueGeo.attributes.position.needsUpdate=true;
    cue.visible=canvas.dataset.detect==='on'&&n>0;
@@ -210,7 +212,7 @@ function makeAtlasWorld(canvas,reuse){
    }
    wallLines.setDrawRange(0,hitCount*2);wallLines.attributes.position.needsUpdate=true;
    semantic.forEach((m,i)=>{const a=s.tracks[i];m.visible=!!a;if(!a)return;
-    m.material=a.id===ObservationView.focus(s)?focusMaterial:outlineMat;
+    m.material=(a.trackKey||a.id)===ObservationView.focus(s)?focusMaterial:outlineMat;
     const motor=['car','truck','ambulance','fire'].includes(a.type),h=motor?1.65:1.72;
     m.scale.set(motor?4.6:.8,h,motor?1.94:.68);m.position.set(a.x,a.y+h/2,a.pz);m.rotation.y=-a.ang;
    });

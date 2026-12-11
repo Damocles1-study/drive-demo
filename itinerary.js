@@ -108,7 +108,7 @@ const Trip=(()=>{
  }
  function step(s){
    if(s.done)return;const e=N.byId[s.id],c=s.cfg,cl=climates[c.weather],wet=cl[3],suv=c.body==='suv',traction={front:.93,rear:.86,all:1}[c.drive];
-   s.preview=null;s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
+   s.motorTracks=[];s.preview=null;s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
    const age=s.t-s.startTime,frac=s.d/e.len;
    const tunnel=e.type==='express'&&frac>.66&&frac<.93,garage=e.type==='garage'&&frac<.56;
    s.viewRange=cl[1]*(c.dirty?.37:1)*(c.period==='late'?.63:1)*(garage?.48:tunnel?.68:1);s.light=c.period==='late'||garage||tunnel||['night','fog','storm'].includes(c.weather);
@@ -233,7 +233,7 @@ const Trip=(()=>{
    targetLane=StreetLife.apply(s,e,{obj,limit,stop},targetLane);
    if(c.trip==='jam'&&e.id==='cross'&&!s.flags.jam){s.costs.fast=90;once(s,'jam','路况更新','队列延误，上调大道行驶代价')}
    // A visibility-limited observation stream, with different coverage per sensor kit.
-   const p=pose(s),fusion=c.sensor==='fusion',blockers=[];
+   const p=pose(s),fusion=c.sensor==='fusion',motors=s.actors.filter(MotorTracking.motor);
    SceneSensing.prepare();
    const laserRange=fusion?(c.weather==='storm'?42:c.weather==='fog'?46:76):0;
    const reach=Math.max(laserRange,s.viewRange),walls=SceneSensing.nearby(p,reach);
@@ -251,12 +251,11 @@ const Trip=(()=>{
     const camera=Math.abs(bearing)<1.08&&range<s.viewRange;
     const laser=fusion&&range<laserRange;
     if(!camera&&!laser)continue;
-    if(range>.05&&SceneSensing.cast(p,(a.x-p.x)/range,(a.pz-p.z)/range,range,walls).building)continue;
-    const hidden=blockers.some(b=>Math.abs(bearing-b.angle)<b.half&&range>b.range+3);
-    if(!hidden&&(camera||fusion))s.tracks.push({...a,source:camera?(laser?'相机＋测距':'相机'):'激光几何'});
-    if(['truck','fire','ambulance','car'].includes(a.type))blockers.push({angle:bearing,range,half:Math.atan2(.8,Math.max(1,range))});
+    if(MotorTracking.blocker(p,a.x,a.pz,walls,motors,a))continue;
+    s.tracks.push({...a,source:camera?(laser?'相机＋测距':'相机'):'激光几何'});
    }
-   // Estimate motion only across consecutive observations of the same simulated ID.
+   MotorTracking.update(s,p,walls,limit);
+   // Non-motor actors retain their consecutive-frame motion estimate.
    const previous=s.observations||new Map(), observations=new Map();
    for(const target of s.tracks){
      const gap=target.d-s.d;
@@ -267,7 +266,7 @@ const Trip=(()=>{
      if(target.type==='car'&&gap>0&&gap<22&&Math.cos(target.ang-p.ang)<-.75&&Math.abs(target.z-s.lat)<4.8)
        limit(5.5,'窄距会车','观测到'+target.id+'接近，对向车身间距有限，减速交会');
      const last=previous.get(target.id);
-     if(last){
+     if(last&&!MotorTracking.motor(target)){
        const vx=(target.x-last.x)/dt,vz=(target.pz-last.pz)/dt;
        if(Math.hypot(vx,vz)<30){
          target.vx=last.vx==null?vx:.55*last.vx+.45*vx;
@@ -292,7 +291,11 @@ const Trip=(()=>{
      const motor=a.type==='car'||a.type==='truck',clear=motor?2.12:a.type==='crop'?1.9:1.65;
      if(Math.abs(a.z-s.lat)>clear&&Math.abs(a.z-targetLane)>clear)continue;
      const gap=a.d-s.d-2.3-(motor?(a.type==='truck'?3.15:2.3):.9);
-     if(a.speed>=0&&motor)limit(Math.max(0,a.speed+(gap-3-s.v*(c.headway||1.1))*.7),'保持动态车距','跟踪'+a.id+'，预留制动和后车反应距离');
+     if(motor){
+       if(Math.cos(a.ang-p.ang)<0)continue;
+       const measured=Number.isFinite(a.vx)?Math.max(0,a.vx*Math.cos(p.ang)+a.vz*Math.sin(p.ang)):0;
+       limit(Math.max(0,measured+(gap-3-s.v*(c.headway||1.1))*.7),'保持动态车距','跟踪'+a.trackKey+' '+a.id+'，按观测速度预留制动距离');
+     }
      else if(a.speed>=0&&a.type!=='crop')stop(a.d-3.8,'低速避让','预测路径上存在'+a.id);
    }
    s.rules.sort((a,b)=>a.v-b.v);const win=s.rules[0];s.mode=win.action;s.reason=win.cause;

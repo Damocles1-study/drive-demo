@@ -47,6 +47,10 @@
           g.fillRect(x*2*factor,-(z+1)*2*factor,Math.max(1,2*factor-.6),Math.max(1,2*factor-.6))}
       }
     }else ObservationView.paint(g,s,(x,z)=>[(-(x-s.p.x)*sn+(z-s.p.z)*cs)*factor,(-(x-s.p.x)*cs-(z-s.p.z)*sn)*factor]);
+    if(gridMode){
+      const track=s.motorTracks.find(t=>t.key===ObservationView.focus(s));
+      if(track)TrackingView.paint(g,track,(x,z)=>[(-(x-s.p.x)*sn+(z-s.p.z)*cs)*factor,(-(x-s.p.x)*cs-(z-s.p.z)*sn)*factor]);
+    }
     for(const a of observed){const dx=a.x-s.p.x,dz=a.pz-s.p.z,x=(-dx*Math.sin(s.p.ang)+dz*Math.cos(s.p.ang))*factor,y=-(dx*Math.cos(s.p.ang)+dz*Math.sin(s.p.ang))*factor;
       g.save();g.translate(x,y);g.rotate(a.ang-s.p.ang);g.fillStyle=['fire','ambulance'].includes(a.type)?'#ff985d':a.type==='ped'||a.type==='child'?'#f1c883':'#85cfd2';g.fillRect(-2,-3,4,['car','truck','fire','ambulance'].includes(a.type)?8:4);g.restore()}
     g.fillStyle='#d8f4db';g.fillRect(-3,-5,6,10);g.restore();
@@ -79,7 +83,7 @@
       const items=[...(s.sight?.faces||[]).slice(0,3).map(f=>({id:f.id,source:'立面回波',range:f.distance})),...targets.slice(0,8)];
       $('trackList').replaceChildren(...items.map(a=>{
         const b=document.createElement('button');b.className='targetEntry';b.textContent=ObservationView.name(a.id)+' · '+a.source+'　'+a.range.toFixed(1)+' m';
-        b.setAttribute('aria-pressed',a.id===ObservationView.focus(s));b.onclick=()=>ObservationView.choose(a.id);return b;
+        b.setAttribute('aria-pressed',(a.trackKey||a.id)===ObservationView.focus(s));b.onclick=()=>ObservationView.choose(a.trackKey||a.id);return b;
       }));
     }else{
       const steer=Math.round((s.steer||0)*180/Math.PI),delay=Number($('latency').value),a=4.6*Tp.climates[s.cfg.weather][2]*(s.cfg.body==='suv'?.92:1);

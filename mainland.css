@@ -41,3 +41,15 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 @media (max-width:620px){.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.pipeline button{padding:8px 10px}}
 .vehicleBoxes span>button{position:absolute;left:-1px;bottom:100%;display:block;pointer-events:auto;cursor:pointer;white-space:nowrap;border:0;background:#213f54eb;color:#eff7ff;font:11px/1.45 system-ui;padding:2px 4px;border-radius:3px}
 .vehicleBoxes span[data-focus=true]>button{background:#7d3f1eeb;color:#fff4e3}.vehicleBoxes span>button:focus-visible{outline:2px solid white}
+.trackStory{padding:10px 14px 12px;background:#f8f3e8;border-top:1px solid #d5c8b4;color:#40382e}
+.trackStory header,.trackStory #trackSteps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trackStory header b{margin-right:auto;font:600 17px Georgia,"Songti SC",serif}
+.trackStory button{padding:4px 9px;font-size:12px;background:#fffaf0;color:#354c56;border:1px solid #c8bcaa;border-radius:5px}
+.trackStory #trackSteps{margin-top:7px}.trackStory [hidden]{display:none!important}
+.trackStory button[aria-current=true]{background:#374f59;color:white;border-color:#374f59}
+.trackStory p{font-size:13px;margin:7px 0 0;line-height:1.55;min-height:1.55em}
+.vehicleBoxes span[data-phase=predict]{border:2px dashed #ffc07f;border-radius:50%;background:transparent}
+.vehicleBoxes span[data-phase=match]{border-color:#87ddd5}
+#cabTrack:not([hidden]){display:block;color:#ffdaab;font-size:clamp(9px,1vw,13px);line-height:1.3}
+.vehicleBoxes span[data-focus=true]{z-index:2}.vehicleBoxes span[data-phase=predict]>button{left:auto;right:0}
+#trackLegend{border-left:3px solid #ad633b;padding:5px 8px;background:#f1e9db;font-size:12px;line-height:1.5;color:#544631}

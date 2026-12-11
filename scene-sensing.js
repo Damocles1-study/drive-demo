@@ -84,5 +84,5 @@ const SceneSensing = (() => {
     }
     return {origin:p,rays,faces:[...faces.values()].sort((a,b)=>a.distance-b.distance),corner};
   }
-  return {prepare,nearby,cast,scan,catalog,get additions(){prepare();return additions}};
+  return {prepare,nearby,cast,motorRange,scan,catalog,get additions(){prepare();return additions}};
 })();
