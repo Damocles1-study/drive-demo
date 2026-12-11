@@ -71,5 +71,22 @@ function streetKit(T){
       list.forEach((m,i)=>{m.updateMatrix();ins.setMatrixAt(i,m.matrix);group.remove(m)});group.add(ins);
     }
   }
-  return {box,cyl,mesh,mat,car,human,batch};
+  // Group static city furniture by spatial tile so distant instances can be culled together.
+  function batchCity(group){
+    group.updateMatrixWorld(true);
+    const tiles=new Map(),neutral=new T.MeshLambertMaterial({color:0xffffff});
+    for(const m of [...group.children]){
+      if(!m.isMesh||!m.material.isMeshLambertMaterial||m.material.transparent||m.material.map)continue;
+      const key=Math.floor(m.position.x/84)+','+Math.floor(m.position.z/84)+','+m.geometry.uuid;
+      if(!tiles.has(key))tiles.set(key,[]);
+      tiles.get(key).push(m);
+    }
+    for(const list of tiles.values()){
+      if(list.length<2)continue;
+      const instances=new T.InstancedMesh(list[0].geometry,neutral,list.length);
+      list.forEach((m,i)=>{m.updateMatrix();instances.setMatrixAt(i,m.matrix);instances.setColorAt(i,m.material.color);group.remove(m)});
+      instances.computeBoundingSphere();group.add(instances);
+    }
+  }
+  return {box,cyl,mesh,mat,car,human,batch,batchCity};
 }

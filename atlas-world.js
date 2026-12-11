@@ -116,7 +116,7 @@ function makeAtlasWorld(canvas){
    textSign(label,x,3.2,z+7,0,5);
  }
  for(let j=0;j<5;j++){const pp=N.sample(N.byId.farm,61+j*2.1,1.4+Math.sin(j)*.8);const m=k.cyl(fixed,pp.x,.079,pp.z,.6+j*.05,.04,0x3c4643);m.scale.z*=.62}
- k.batch(fixed);fixed.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
+ k.batchCity(fixed);fixed.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
  const cones=new T.Group();scene.add(cones);for(let d=69;d<=87;d+=3){const v=N.sample(N.byId.off,d,1.7);k.mesh(cones,new T.ConeGeometry(.24,.68,8),0xd88042,v.x,v.h+.34,v.z)}
  const signPos=N.sample(N.byId.off,48,6.8);textSign('施工 · 临时通道',signPos.x,signPos.h+1.8,signPos.z,signPos.ang,3);
  const tail=[],blink=[];
