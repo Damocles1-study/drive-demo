@@ -45,8 +45,8 @@ function buildVehicle(T,k) {
   B(cabin,.65,1.15,.03,.065,.25,.44,0x55b6ab);
   B(cabin,.72,1.13,-.43,.07,.18,.45,0x263537);
   const wheel=new T.Mesh(new T.TorusGeometry(.175,.023,8,24),k.mat(0x263337));
-  wheel.rotation.y=Math.PI/2;wheel.position.set(.47,1.04,-.43);cabin.add(wheel);
-  B(cabin,-1.67,.68,0,.5,.28,.88,0x457a75);const battery=B(cabin,.05,.34,0,2.6,.12,1.38,0x536a72);const engine=B(cabin,1.46,.69,0,.74,.46,.9,0x616d70);
+  wheel.rotation.y=Math.PI/2;wheel.position.set(.47,1.04,-.43);cabin.add(wheel);B(wheel,0,0,0,.33,.026,.04,0xacb9b9);
+  const compute=B(cabin,-1.67,.68,0,.5,.28,.88,0x457a75);const battery=B(cabin,.05,.34,0,2.6,.12,1.38,0x536a72);const engine=B(cabin,1.46,.69,0,.74,.46,.9,0x616d70);
   for(const x of [-1.42,1.42])for(const z of [-.92,.92]){
     const group=new T.Group();group.position.set(x,.37,z);root.add(group);wheels.push(group);
     const tire=k.cyl(group,0,0,0,.37,.21,0x202b2d);tire.rotation.x=Math.PI/2;
@@ -56,6 +56,8 @@ function buildVehicle(T,k) {
   }
 
   return {root,update(s,open){shell.visible=!open;battery.visible=s.cfg.power==='ev';engine.visible=s.cfg.power==='fuel';lidar.visible=s.cfg.sensor==='fusion';cap.visible=lidar.visible;
-    for(const w of wheels)w.rotation.z=-s.km*1000/.37;
+    wheel.rotation.order='YXZ';wheel.rotation.z=-(s.steer||0)*8;
+    compute.material=k.mat(s.siren?.identified?0xdf9251:s.tracks.length?0x4fa998:0x45625d);
+    for(const w of wheels){w.rotation.order='YXZ';w.rotation.y=w.position.x>0?-(s.steer||0):0;w.rotation.z=-s.km*1000/.37}
   }};
 }

@@ -18,15 +18,17 @@ const Encounters = (() => {
       }
     }
     if(e.id==='school'&&(q.ped||focus==='crosswalk')){
-      const near=at('pedApproach',e.len-24);
-      if(near>=0 && s.actual.startsWith('绿') && s.local.pedTime===undefined && s.d<e.len-13)s.local.pedTime=s.t;
-      if(s.local.pedTime!==undefined){
-        const elapsed=s.t-s.local.pedTime,z=(q.late?4.9:2.7)-elapsed*q.walk;
-        if(z> -5.3){
-          obj('横道行人','ped',e.len-10,z,0,-Math.PI/2);
-          if(z> -1.3)stop(e.len-16,'绿灯二次确认',q.late?'行人从路缘进入横道，停车留出过街空间':'前一相位的行人仍在横道，等待其走过本车道');
-        }
-      }
+      // A walker reaches the curb on their own clock, sometimes entering late.
+      const entry=q.late?12.5:8,clock=s.t+4-entry,cycle=Math.floor(clock/24);
+      const elapsed=(clock%24+24)%24,sign=cycle%2?1:-1;
+      const goal=sign*(5.25-Math.min(10.5,elapsed*q.walk)),old=s.local.walkZ??goal;
+      let z=old+Math.max(-q.walk*Trip.dt,Math.min(q.walk*Trip.dt,goal-old));
+      if(Math.abs(e.len-10-s.d)<3.8&&Math.abs(z-s.lat)<1.65&&Math.abs(z-s.lat)<Math.abs(old-s.lat))z=old;
+      s.local.walkZ=z;
+      obj('横道行人','ped',e.len-10,z,0,-sign*Math.PI/2);
+      const vehicleGap=e.len-10-s.d;
+      if(vehicleGap>2&&vehicleGap<36&&(Math.abs(z-lane)<2||elapsed<10.5/q.walk&&Math.abs(z-lane)<5.3))
+        stop(e.len-16,s.actual.startsWith('绿')?'绿灯二次确认':'横道让行',q.late?'行人迟进入横道，等待本车道清空':'行人过街尚未完成，按实际占用让行');
     }
     // Northbound approach turns east onto the roundabout approach.
     if(e.id==='cross'&&(q.bike||focus==='right')){
@@ -47,7 +49,7 @@ const Encounters = (() => {
       }
       if(s.d<48)limit(5.1,'跟随队列','保留队尾间距并沿车道中心对正车身');
     }
-    if(e.id==='fast'&&(q.cut||focus==='cutin')){
+    if(e.id==='fast'&&focus!=='rescue'&&(q.cut||focus==='cutin')){
       const t=at('cutIn',8);
       if(t>=0){
         const d=24+t*5.8;

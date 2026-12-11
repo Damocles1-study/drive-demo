@@ -14,7 +14,7 @@ const CityLayout = (() => {
     return segments.every(s=>clearance(x,z,s)>r) && reserved.every(([a,b,t])=>Math.hypot(x-a,z-b)>r+t);
   }
   for(const e of Network.roads) {
-    if(['garage','ring','ramp','express','park'].includes(e.type))continue;
+    if(['garage','ring','ramp','express','park','network'].includes(e.type))continue;
     const rural=['off','farm','levee'].includes(e.type);
     for(let d=14,i=0;d<e.len-8;d+=rural?33:19,i++)for(const side of [-1,1]){
       const l=rural?10:12,w=rural?7:8,r=Math.hypot(l,w)/2+.6;

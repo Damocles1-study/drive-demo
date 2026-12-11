@@ -8,8 +8,9 @@ const Trip=(()=>{
  function create(input={},learn={}){
    const cfg={...defaults,...input},s={cfg,learn,autoDest:cfg.dest==='auto',t:0,id:null,d:0,lat:0,v:0,km:0,energy:cfg.energy==='low'?8.2:74,flags:{},events:[],ban:[],history:[],waits:{},costs:{...learn},path:[],actors:[],tracks:[],rules:[],marks:[],violations:[],dock:null,done:false,dir:1,mode:'准备出发',lamp:'',gear:'D',eta:0};
    if(cfg.route==='rural'||cfg.trip==='closure'){s.costs.cross=(s.costs.cross||0)+110;s.costs.join=(s.costs.join||0)+95}
-   s.encounters=Encounters.plan(cfg.seed);
-   if(['right','jam','cutin','slope','crosswalk'].includes(cfg.trip)||cfg.trip==='auto'&&(cfg.seed%4!==0))s.costs.direct=500;
+   s.encounters=Encounters.plan(cfg.seed);s.life=StreetLife.create(s);
+   if(cfg.start==='osm0'){cfg.dest=N.roads.at(-1).b;s.autoDest=false}
+   if(['rescue','right','jam','cutin','slope','crosswalk'].includes(cfg.trip)||cfg.trip==='auto'&&(cfg.seed%4!==0))s.costs.direct=500;
    next(s,cfg.start);return s;
  }
  function next(s,node){
@@ -72,7 +73,7 @@ const Trip=(()=>{
  }
  function step(s){
    if(s.done)return;const e=N.byId[s.id],c=s.cfg,cl=climates[c.weather],wet=cl[3],suv=c.body==='suv',traction={front:.93,rear:.86,all:1}[c.drive];
-   s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
+   s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
    const age=s.t-s.startTime,frac=s.d/e.len;
    const tunnel=e.type==='express'&&frac>.66&&frac<.93,garage=e.type==='garage'&&frac<.56;
    s.viewRange=cl[1]*(c.period==='late'?.63:1)*(garage?.48:tunnel?.68:1);s.light=c.period==='late'||garage||tunnel||['night','fog','storm'].includes(c.weather);
@@ -111,8 +112,7 @@ const Trip=(()=>{
    if(frac>.86)limit(e.type==='park'||['station','meal'].includes(e.id)?1.5:4.2,'减速转向','接近节点，准备转弯或停车');
    if(e.id==='bay'){s.surface=garage?'车库混凝土':'出口坡道';limit(3.1,'车位驶出','车库明暗过渡，保持低速')}
    if(e.id==='school'){
-     if(s.d>17&&s.v<3&&s.local.cross===undefined){s.local.cross=s.t;record(s,'行人','儿童看到自车减速，开始过街')}
-     const k=s.local.cross===undefined?-1:s.t-s.local.cross,period=(s.t+4)%24,field=period<11?'红':period<22?'绿':'黄',online=(s.t+13)%24;
+     const k=age-3-(c.seed%10),period=(s.t+4)%24,field=period<11?'红':period<22?'绿':'黄',online=(s.t+13)%24;
      s.actual=field+' '+Math.ceil((period<11?11:period<22?22:24)-period)+'s';s.cloud=(online<11?'红':online<22?'绿':'黄')+' '+Math.ceil((online<11?11:online<22?22:24)-online)+'s';
      const line=e.len-14-2.2;
      const fault=c.trip==='late'&&s.d>line-14;
@@ -123,7 +123,7 @@ const Trip=(()=>{
      obj('玩耍儿童','child',40,k<0?6:Math.max(-5,6-Math.max(0,k-2)*1.1),0,-Math.PI/2);
      obj('路口电动车','ebike',46,k<0?-5:Math.min(7,-5+Math.max(0,k-7)*1.35),0,Math.PI/2);
      obj('直行车辆','car',k<0?65:65-k*4,-1.7,-4,Math.PI);
-     if(k<0||k<16)stop(33,'校门停车让行','儿童、电动车与直行车辆交织，等候横道清空');
+     if(s.d<39&&s.d>5&&k>0&&k<12)stop(33,'校门停车让行','儿童和电动车正在穿过校门车道');
      if(seen!=='绿'&&seen!=='迟报'&&s.d<line)stop(line,'现场灯态优先','地图倒计时 '+s.cloud+'，现场 '+s.actual);
      if(s.flags.late&&s.actual.startsWith('红')&&s.d<line+3.5)stop(line+3,'越线后安全停车','冲突区仍在前方，保留越线记录并等灯');
    }
@@ -194,13 +194,24 @@ const Trip=(()=>{
      if(s.d>40&&s.d<74){s.surface=wet?'浅积水与坑洼':'坑洼与晾晒区';limit(suv?3.6:2.8,'低速绕开硬物','薄层作物位于路外，布下凸起占道，保留侧向间距');targetLane=.55;s.feedback='制动灯提示后车减速'}
    }
    targetLane=Encounters.apply(s,e,{at,obj,stop,limit},targetLane);
+   targetLane=StreetLife.apply(s,e,{obj,limit,stop},targetLane);
    if(c.trip==='jam'&&e.id==='cross'&&!s.flags.jam){s.costs.fast=90;once(s,'jam','路况更新','队列延误，上调大道行驶代价')}
    // A visibility-limited observation stream, with different coverage per sensor kit.
-   const p=pose(s);s.tracks=s.actors.filter(a=>Math.hypot(a.x-p.x,a.pz-p.z)<(c.sensor==='fusion'?Math.max(55,s.viewRange):s.viewRange)).map(a=>({...a,source:Math.hypot(a.x-p.x,a.pz-p.z)<s.viewRange?(c.sensor==='fusion'?'相机＋测距':'相机'):'激光几何'}));
+   const p=pose(s),fusion=c.sensor==='fusion',blockers=[];
+   const candidates=s.actors.map(a=>{
+    const dx=a.x-p.x,dz=a.pz-p.z;
+    return {a,range:Math.hypot(dx,dz),bearing:Math.atan2(Math.sin(Math.atan2(dz,dx)-p.ang),Math.cos(Math.atan2(dz,dx)-p.ang))};
+   }).filter(q=>q.range<(fusion?Math.max(55,s.viewRange):s.viewRange)).sort((a,b)=>a.range-b.range);
+   for(const {a,range,bearing} of candidates){
+    const camera=Math.abs(bearing)<1.08&&range<s.viewRange;
+    const hidden=blockers.some(b=>Math.abs(bearing-b.angle)<b.half&&range>b.range+3);
+    if(!hidden&&(camera||fusion))s.tracks.push({...a,source:camera?(fusion?'相机＋测距':'相机'):'激光几何'});
+    if(['truck','fire','ambulance','car'].includes(a.type))blockers.push({angle:bearing,range,half:Math.atan2(.8,Math.max(1,range))});
+   }
    if(c.sensor==='camera'&&s.viewRange<35)limit(5.8,'视觉降级','低对比目标距离不确定，缩短停车距离');
    // Compare perceived longitudinal envelopes throughout the requested lane change.
    for(const a of s.tracks){
-     if(a.d<=s.d||a.id==='环内车辆')continue;
+     if(a.background||a.d<=s.d||a.id==='环内车辆')continue;
      const motor=a.type==='car'||a.type==='truck',clear=motor?2.12:a.type==='crop'?1.9:1.65;
      if(Math.abs(a.z-s.lat)>clear&&Math.abs(a.z-targetLane)>clear)continue;
      const gap=a.d-s.d-2.3-(motor?(a.type==='truck'?3.15:2.3):.9);
@@ -212,8 +223,16 @@ const Trip=(()=>{
    const speed=s.v;s.v=Math.max(0,s.v+clamp((win.v-s.v)*1.7,-decel,1.8*traction)*dt);
    if(s.v<.04&&win.v<.04)s.v=0;
    if((e.type==='express'||e.type==='avenue')&&s.d<e.speed*dt&&s.lat===0)s.lat=laneGoal;
-   s.lat+=clamp(targetLane-s.lat,-dt,dt);s.brake=s.v<speed-.09;
-   const oldD=s.d;const move=Math.min(e.len-s.d,(speed+s.v)*dt/2);s.d+=move;s.km+=move/1000;s.energy=Math.max(0,s.energy-move*(suv?.00043:.00034));
+   const lateralMove=clamp(targetLane-s.lat,-dt,dt);s.lat+=lateralMove;s.brake=s.v<speed-.09;
+   const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
+   // Check the steered pose at the next tick, including the curved connector at a junction.
+   if(e.type==='network'&&move>0){
+     s.d+=move;const ahead=pose(s);s.d=oldD;
+     if(s.tracks.some(a=>a.background&&DriveChecks.contact(ahead,a,suv?2.22:2.1)&&!DriveChecks.contact(p,a,suv?2.22:2.1))){
+       move=0;s.v=0;s.brake=true;s.mode='近场占用停车';s.reason='下一步车身扫过区域仍被占用';
+     }
+   }
+   s.d+=move;s.km+=move/1000;s.energy=Math.max(0,s.energy-move*(suv?.00043:.00034));
    if(e.id==='school'&&oldD+2.2<e.len-14&&s.d+2.2>=e.len-14&&s.actual.startsWith('红')){
      once(s,'late','规则复核','车头在现场红灯期间越过停止线，记录待复核');
      s.violations.push('红灯期间越过停止线 · 待复核');
@@ -223,7 +242,9 @@ const Trip=(()=>{
      s.local.lineTime=onSolid?(s.local.lineTime||0)+dt:0;
      if(s.local.lineTime>=.4&&!s.local.flaggedLine){s.local.flaggedLine=true;s.violations.push(e.name+' · 车身触及实线待复核');record(s,'规则复核','车身投影持续触及实线，保存位置供复核')}
    }
-   if(s.d>=e.len-.001){
+   const heading=pose(s).ang;const turn=s.lastHeading===undefined?0:Math.atan2(Math.sin(heading-s.lastHeading),Math.cos(heading-s.lastHeading));
+   s.steer=.6*(s.steer||0)+.4*clamp(Math.atan2(2.84*turn,Math.max(.35,s.v*dt))+Math.atan2(lateralMove,Math.max(.45,s.v*dt)),-.52,.52);s.lastHeading=heading;s.accel=(s.v-speed)/dt;
+   if(s.d>=e.len-.001||(c.start==='osm0'&&e.b===c.dest&&e.len-s.d<2.5&&s.v<.15)){
      s.waits[e.id]=s.t-s.startTime;next(s,e.b);
    }
  }

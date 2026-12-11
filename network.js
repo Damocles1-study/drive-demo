@@ -48,7 +48,7 @@ const Network=(()=>{
  let remote=typeof referenceRoad==='undefined'?null:referenceRoad;
  try{const cached=JSON.parse(sessionStorage.getItem('atlasRemote'));if(cached?.steps?.length)remote=cached}catch{}
  if(remote){
-   const origin=remote.steps[0].coords[0],project=([lon,lat])=>[1450+(lon-origin[0])*111320*Math.cos(origin[1]*Math.PI/180),500-(lat-origin[1])*111320];
+   const origin=[13.38882,52.517034],project=([lon,lat])=>[1450+(lon-origin[0])*111320*Math.cos(origin[1]*Math.PI/180),500-(lat-origin[1])*111320];
    for(const [i,st] of remote.steps.entries()){
      const coords=st.coords.map(project).filter((p,i,a)=>!i||dist(p,a[i-1])>.05);if(coords.length<2)continue;
      const a='osm'+i,b='osm'+(i+1);nodes[a]=[...coords[0],i?'网络路口 '+i:'网络示例起点'];nodes[b]=[...coords.at(-1),'网络示例终点'];
@@ -60,7 +60,7 @@ const Network=(()=>{
    d=Math.max(0,Math.min(e.len,d));let i=e.marks.findIndex((x,i)=>i>0&&x>=d);if(i<1)i=e.pts.length-1;
    const a=e.pts[i-1],b=e.pts[i],ang=Math.atan2(b[1]-a[1],b[0]-a[0]),frac=(d-e.marks[i-1])/(e.marks[i]-e.marks[i-1]);
    const f=d/e.len;
-   let h=0;if(e.type==='garage')h=-3*(1-Math.min(1,f*1.2));if(e.type==='ramp')h=8*f;if(e.type==='express')h=8*(1-Math.min(1,Math.max(0,(f-.45)/.23)));
+   let h=0;if(e.type==='garage')h=-3*(1-(1-Math.cos(Math.PI*Math.max(0,Math.min(1,(f-.22)/.7))))/2);if(e.type==='ramp')h=4*(1-Math.cos(Math.PI*f));if(e.type==='express')h=8*(1-Math.min(1,Math.max(0,(f-.45)/.23)));
    if(e.id==='off')h=3.8*Math.sin(Math.PI*f)**2;
    return {x:a[0]+frac*(b[0]-a[0])-Math.sin(ang)*lat,z:a[1]+frac*(b[1]-a[1])+Math.cos(ang)*lat,h,ang};
  }

@@ -12,11 +12,26 @@ function makeAtlasWorld(canvas){
  }
  const labels=document.createElement('div');labels.className='partLabels';canvas.parentElement.append(labels);
  const parts=Array.from({length:3},()=>{const el=document.createElement('span');labels.append(el);return el});
+ const overlay=document.createElement('div');overlay.className='vehicleBoxes';canvas.parentElement.append(overlay);
+ const boxes=Array.from({length:8},()=>{const el=document.createElement('span');el.append(document.createElement('b'));overlay.append(el);return el});
+ const projected=new T.Vector3();
+ function detections(s,eye,w,h){
+  overlay.hidden=canvas.dataset.detect!=='on';if(overlay.hidden)return;
+  let n=0;for(const a of s.tracks){
+   if(n===boxes.length)break;projected.set(a.x,a.y+.85,a.pz).project(eye);
+   if(projected.z<0||projected.z>=1||Math.abs(projected.x)>.93||Math.abs(projected.y)>.82)continue;
+   const range=Math.hypot(a.x-s.p.x,a.pz-s.p.z),pixels=h/(2*Math.tan(eye.fov*Math.PI/360)*Math.max(3,eye.position.distanceTo(new T.Vector3(a.x,a.y+.85,a.pz))));
+   const motor=['car','truck','fire','ambulance'].includes(a.type),bw=Math.max(6,pixels*(motor?2.3:.68)),bh=Math.max(7,pixels*(a.type==='truck'?2.9:1.65)),el=boxes[n++];
+   el.hidden=false;el.style.cssText='left:'+((projected.x+1)*w/2-bw/2)+'px;top:'+((1-projected.y)*h/2-bh/2)+'px;width:'+bw+'px;height:'+bh+'px';
+   el.firstChild.textContent=a.id+' '+Math.round(range)+' m';
+  }
+  for(;n<boxes.length;n++)boxes[n].hidden=true;
+ }
  const anchor=new T.Vector3();
  function annotate(s,view,w,h){
   const open=view==='inside',exterior=view==='detail';labels.hidden=!open&&!exterior;if(labels.hidden)return;
   const fusion=s.cfg.sensor==='fusion',electric=s.cfg.power==='ev';
-  const data=open?[[.69,1.18,.1,'中控显示'],[-1.65,.75,0,'计算单元'],[electric?.05:1.46,electric?.37:.75,0,electric?'动力电池':'发动机']]:
+  const data=open?[[.69,1.18,.1,s.mode],[-1.65,.75,0,'融合跟踪 '+s.tracks.length+' 个'],[electric?.05:1.46,electric?.37:.75,0,electric?'电量 '+s.energy.toFixed(0)+'%':'发动机 '+(s.v>0?'驱动':'怠速')]]:
     [[fusion?-.23:.49,fusion?1.92:1.53,0,fusion?'车顶测距':'前向双目'],[.78,1.16,.97,'外后视镜'],[-1.42,.37,.94,'轮端']];
   ego.updateMatrixWorld(true);cam.updateMatrixWorld(true);
   data.forEach(([x,y,z,name],i)=>{
@@ -30,20 +45,23 @@ function makeAtlasWorld(canvas){
  box(643,-.45,-30,1174,.6,630,0xb8c4aa);box(-30,-3.61,-20,172,.2,570,0xadb9a5);
  box(6,-.41,-108,100,.5,162,0xb8c4aa);
  if(N.nodes.osm0)box(1900,-.4,400,1600,.6,1250,0xb9c5ad);
+ District.geometry(T,fixed);
  for(const e of N.roads){
+  if(e.type==='network')continue;
   const w=half(e),steps=Math.ceil(e.len/2.5);
   function strip(a,b,height,color){if(a>b)[a,b]=[b,a];const verts=[],ind=[];
-   for(let i=0;i<=steps;i++){for(const z of [a,b]){const p=N.sample(e,e.len*i/steps,z);verts.push(p.x,p.h+height,p.z)}if(i){let n=i*2;ind.push(n-2,n-1,n,n,n-1,n+1)}}
+   const margin=height>.015?Math.min(8,e.len*.2):0;
+   for(let i=0;i<=steps;i++){for(const z of [a,b]){const p=N.sample(e,margin+(e.len-2*margin)*i/steps,z);verts.push(p.x,p.h+height,p.z)}if(i){let n=i*2;ind.push(n-2,n-1,n,n,n-1,n+1)}}
    const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(verts,3));geom.setIndex(ind);geom.computeVertexNormals();fixed.add(new T.Mesh(geom,k.mat(color)));
   }
-  strip(-w-.2,w+.2,.01,0x4d595a);strip(-.09,.09,.042,0xd4b779);
+  if(['garage','ramp','express','off'].includes(e.type))strip(-w-.2,w+.2,.01,0x4d595a);strip(-.09,.09,.042,0xd4b779);
   for(const sign of [-1,1]){strip(sign*w-.06,sign*w+.06,.037,0xe6e3c9);
    if(['school','alley','farm'].includes(e.type))strip(sign*w+.3*sign,sign*w+2*sign,.09,0xc7c6b1)}
   if(e.type==='cross'){strip(-w-2,-w-.2,.07,0xc7c6b1);const curb=e.id==='cross'||e.id==='busSt'?5.45:w;strip(curb+.15,curb+1.8,.07,0xc7c6b1)}
   if(e.id==='cross'||e.id==='busSt'){strip(3.63,5.45,.024,0x7c9186);strip(5.38,5.44,.049,0xcecebd)}
   if(e.id==='off'){strip(3.6,6.45,.024,0x787d71);strip(6.34,6.44,.05,0xebead9)}
   for(let d=3;d<e.len;d+=6){
-   if(w===7){const solid=d/e.len<.16||d/e.len>.64;for(const z of [-3.5,3.5])at(e,d,z,.06,solid?6.05:2.7,.028,.13,0xece9cf)}
+   if(w===7&&d>8&&d<e.len-8){const solid=d/e.len<.16||d/e.len>.64;for(const z of [-3.5,3.5])at(e,d,z,.06,solid?6.05:2.7,.028,.13,0xece9cf)}
    if(e.type==='express'&&d/e.len>.66&&d/e.len<.93){
      at(e,d,0,5.3,6.3,.45,15.3,0x878f87);at(e,d,-7.45,2.55,6.1,5.1,.3,0x8f9792);at(e,d,7.45,2.55,6.1,5.1,.3,0x8f9792);at(e,d,0,5.04,2.6,.06,.32,0xffead0)
    }
@@ -70,7 +88,7 @@ function makeAtlasWorld(canvas){
   for(let y=1.8;y<h-.3;y+=2.8)for(let dx=-4;dx<=4;dx+=2.7)place(dx,y,-side*(w/2+.04),1.85,1.35,.1,0x586e76);
   if(shop){place(0,2.75,-side*(w/2+.5),8,.2,1.1,side>0?0xb47854:0x547e74);place(0,1,-side*(w/2+.06),2,2,.12,0x3f585b)}
  }
- for(const e of N.roads)if(!['garage','express','ramp','ring','park'].includes(e.type)){
+ for(const e of N.roads)if(!['garage','express','ramp','ring','park','network'].includes(e.type)){
   for(let d=10,i=0;d<e.len-7;d+=15,i++)for(const side of [-1,1]){
    const lat=side*(half(e)+4.6),p=N.sample(e,d,lat);
    if((e.id!=='cross'&&e.id!=='busSt'||side<0)&&CityLayout.free(p.x,p.z,1.7))tree(e,d,lat,i);
@@ -85,7 +103,8 @@ function makeAtlasWorld(canvas){
  const se=N.byId.school;
  for(let z=-3.4;z<4;z+=.85)at(se,se.len-10,z,.075,2.7,.045,.47,0xf2eed8);
  at(se,se.len-14,1.8,.08,.3,.025,3.6,0xeee8d1);
- const ring=new T.Mesh(new T.RingGeometry(13,20,66),k.mat(0x525e5b));ring.rotation.x=-Math.PI/2;ring.position.set(229,.025,-82);fixed.add(ring);k.cyl(fixed,229,.18,-82,12.6,.38,0x92a982);
+ k.cyl(fixed,229,.18,-82,12.6,.38,0x92a982);
+
  box(582,-.09,-161,30,.12,114,0x719ea2);
  const lamps=['red','amber','green'].map((_,i)=>{const p=N.sample(se,se.len-10,3.85);const m=new T.Mesh(new T.SphereGeometry(.22,10,8),new T.MeshBasicMaterial());m.position.set(p.x,4.5-i*.53,p.z);scene.add(m);return m});
  at(se,se.len-9.75,3.85,2.1,.24,4.2,.22,0x5f7067);at(se,se.len-9.75,3.85,3.99,.39,1.6,.61,0x36433f);
@@ -116,6 +135,21 @@ function makeAtlasWorld(canvas){
    textSign(label,x,3.2,z+7,0,5);
  }
  for(let j=0;j<5;j++){const pp=N.sample(N.byId.farm,61+j*2.1,1.4+Math.sin(j)*.8);const m=k.cyl(fixed,pp.x,.079,pp.z,.6+j*.05,.04,0x3c4643);m.scale.z*=.62}
+ for(const [i,[x,z]] of MitteData.trees.entries()){
+  box(x,1.9,z,.29,3.8,.29,0x806b55);const m=k.mesh(fixed,treeGeo,i%3?0x809d76:0x73926e,x,4.7,z);
+  m.scale.set(2.25+(i%3)*.33,3.2,2.6);
+ }
+ for(const [type,x,z] of MitteData.furniture){
+  const stop=type==='stop';box(x,stop?1.55:3.4,z,.13,stop?3.1:6.8,.13,0x788382);
+  if(stop){box(x,2.85,z,.53,.56,.12,0xe9ca74);box(x,2.12,z,.35,.65,.11,0xf1ecdb)}
+  else {box(x+.46,6.78,z,1.04,.12,.13,0x6b797a);box(x+.91,6.68,z,.56,.12,.3,0xdfdec9)}
+ }
+ const heads=StreetLife.signals.map(({p})=>{
+   box(p.x,1.7,p.z,.13,3.4,.13,0x626d70);box(p.x,3.8,p.z,.32,1.2,.4,0x253237,p.ang);
+   const lights=[0,1,2].map(i=>{const m=new T.Mesh(new T.SphereGeometry(.12,8,6),new T.MeshBasicMaterial());m.position.set(p.x-.19*Math.cos(p.ang),4.16-i*.32,p.z-.19*Math.sin(p.ang));scene.add(m);return m});
+   return lights;
+ });
+ for(const q of StreetLife.signals){at(q.edge,q.d-1,1.65,.067,.28,.02,3.1,0xe9e4d7)}
  k.batchCity(fixed);fixed.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
  const cones=new T.Group();scene.add(cones);for(let d=69;d<=87;d+=3){const v=N.sample(N.byId.off,d,1.7);k.mesh(cones,new T.ConeGeometry(.24,.68,8),0xd88042,v.x,v.h+.34,v.z)}
  const signPos=N.sample(N.byId.off,48,6.8);textSign('施工 · 临时通道',signPos.x,signPos.h+1.8,signPos.z,signPos.ang,3);
@@ -130,7 +164,12 @@ function makeAtlasWorld(canvas){
  const hood=new T.Group();k.box(hood,1.45,.94,0,1.25,.12,1.77,0xba6039);k.box(hood,.76,.88,0,.65,.24,1.8,0x33443a);scene.add(hood);
  const vehicle=buildVehicle(T,k),ego=vehicle.root,fleet=new Map();scene.add(ego);for(const sign of [-1,1]){tail.push(emitter(ego,-2.24,.77,sign*.60,0x913c2c));blink.push(emitter(ego,-2.25,.76,sign*.84,0x785933))}
  function actor(a){let g;if(['child','officer','ped','bike','ebike'].includes(a.type)){g=k.human(['bike','ebike'].includes(a.type));if(a.type==='child')g.scale.setScalar(.65)}
-  else if(['car','truck'].includes(a.type))g=k.car(a.type==='truck'?0x8ca4aa:0xb3b8a1,a.type==='truck');
+  else if(['fire','ambulance'].includes(a.type)){
+    g=k.car(a.type==='fire'?0xce4738:0xe7ece5,true);
+    k.box(g,-.55,1.8,0,4.6,1.68,2.18,a.type==='fire'?0xb44738:0xe7eae3);
+    for(const z of [-1,1]){k.box(g,-.6,1.5,z*1.11,4.55,.17,.03,a.type==='fire'?0xe9d5aa:0xb94941);if(a.type==='fire')k.box(g,-.4,2.8,z*.7,4.8,.09,.08,0xb9c3c6)}
+    g.userData.flash=k.box(g,1.85,2.16,0,.24,.22,1.36,0x368bcd);
+  }else if(['car','truck'].includes(a.type))g=k.car(a.type==='truck'?0x8ca4aa:[0xb3b8a1,0xc4cbd0,0x597d90,0x9f6b56,0x545d65,0xe2ddd1][a.id.charCodeAt(a.id.length-1)%6],a.type==='truck');
   else {g=new T.Group();if(['dog','cow'].includes(a.type)){const m=a.type==='cow'?1:.42;k.box(g,0,.98*m,0,1.8*m,.84*m,.62*m,0x93775e);k.box(g,.92*m,1.32*m,0,.55*m,.58*m,.52*m,0x82674e);
    for(const x of [-.64,.63])for(const z of [-.21,.21])k.box(g,x*m,.38*m,z*m,.15*m,.75*m,.16*m,0x655846)}
    else k.box(g,0,a.type==='crop'?.05:.4,0,a.type==='crop'?5:1,.1+(a.type==='crate'?.7:0),1.5,a.type==='crop'?0xcba962:0x91826c)}
@@ -185,7 +224,8 @@ function makeAtlasWorld(canvas){
   if(wet){for(let i=0;i<150;i++){const x=p.x+(i*43)%37-18,z=p.z+(i*29)%39-19,y=p.h+14-(s.t*11+i*.71)%14;rainXYZ.set([x,y,z,x+.07,y-(s.cfg.weather==='storm'?.68:.29),z+.06],i*6)}rainGeo.attributes.position.needsUpdate=true}
   hood.position.copy(ego.position);hood.rotation.order='YXZ';hood.rotation.y=-an;hood.rotation.z=s.pitch||0;hood.visible=false;
   for(const m of fleet.values())m.visible=false;
-  for(const a of s.actors){if(!fleet.has(a.id))fleet.set(a.id,actor(a));const m=fleet.get(a.id);m.visible=true;m.position.set(a.x,a.y,a.pz);m.rotation.y=-a.ang;if(m.userData.legs) m.userData.legs.forEach((leg,i)=>leg.rotation.z=(i?1:-1)*.24*Math.sin(s.t*5))}
+  for(const a of s.actors){if(!fleet.has(a.id))fleet.set(a.id,actor(a));const m=fleet.get(a.id);m.visible=true;m.position.set(a.x,a.y,a.pz);m.rotation.y=-a.ang;if(m.userData.flash)m.userData.flash.visible=Math.floor(s.t*6)%2===0;if(m.userData.legs)m.userData.legs.forEach((leg,i)=>leg.rotation.z=(i?1:-1)*.25*Math.sin(s.t*(4+Math.abs(a.speed||0)*.5)+a.id.charCodeAt(a.id.length-1)))}
+  heads.forEach((head,i)=>{const q=StreetLife.signals[i],color=StreetLife.phase(s.t,q.offset).color;head.forEach((lamp,j)=>lamp.material.color.setHex(color===['红','黄','绿'][j]?[0xff4940,0xffbb32,0x42ed99][j]:0x384548))});
   lamps.forEach((l,i)=>l.material.color.setHex(s.actual.startsWith(['红','黄','绿'][i])?[0xff4537,0xffce48,0x48f3a2][i]:0x39443d));arm.rotation.x=s.gate*Math.PI/2;
   puddle.visible=s.surface.includes('积水');if(puddle.visible){const spot=N.sample(N.byId[s.id],N.byId[s.id].len*(s.id==='tidal'?.51:.61));puddle.position.set(spot.x,spot.h+.08,spot.z);puddle.rotation.y=-spot.ang}
   const split=perception?Math.floor(width*.63):width;
@@ -198,7 +238,7 @@ function makeAtlasWorld(canvas){
   ego.visible=['chase','detail','inside'].includes(view);hood.visible=view==='driver';cam.aspect=split/height;cam.fov=view==='driver'?67:52;cam.updateProjectionMatrix();
   if(view==='camera'){cameraImage.uniforms.glare.value=s.cfg.weather==='glare'?1:0;r.render(flat,ortho)}
   else{if(view==='driver')cam.position.set(p.x+dx*.2+dz*.33,p.h+1.34,p.z+dz*.2-dx*.33);else {const close=view==='detail'||view==='inside',dist=close?5.4:11.5,angle=an+orbit+(close?.73:0);cam.position.set(p.x-dist*Math.cos(angle),p.h+(view==='inside'?3.8:close?2.1:5.1),p.z-dist*Math.sin(angle))}const aim=view==='driver'?32:view==='chase'?4.2:0;cam.lookAt(p.x+dx*aim,p.h+(aim?1.05:.88)+(view==='driver'?aim*Math.sin(s.pitch||0):0),p.z+dz*aim);r.render(scene,cam)}
-  annotate(s,view,split,height);
+  annotate(s,view,split,height);detections(s,view==='camera'?L:cam,split,height);
   if(perception){const w=width-split;r.setScissor(split,0,w,height);r.setViewport(split,0,w,height);
    u.inv.value.copy(L.projectionMatrixInverse);u.cw.value.copy(L.matrixWorld);u.fusion.value=s.cfg.sensor==='fusion'?1:0;u.quality.value=s.viewRange<35?.45:1;
    cc.aspect=w/height;cc.updateProjectionMatrix();cc.position.set(p.x-dx*9+dz*4,p.h+5,p.z-dz*9-dx*4);cc.lookAt(p.x+dx*16,p.h,p.z+dz*16);grid.position.set(p.x,p.h-.1,p.z);r.render(cloud,cc)}
