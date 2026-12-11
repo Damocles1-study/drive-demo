@@ -1,12 +1,12 @@
 const Trip=(()=>{
  const N=Network,dt=.2,clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
- const defaults={start:'garage',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'auto',seed:1,stop:'none',bay:'auto'};
+ const defaults={start:'osm0',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'auto',seed:1,stop:'none',bay:'auto'};
  const climates={soft:['柔和日照',85,1,0],glare:['低角度强光',27,.97,0],drizzle:['小雨',62,.83,1],storm:['暴雨',24,.58,3],fog:['浓雾',17,.72,0],night:['夜间',32,.86,0]};
  const bays=[{id:'A',width:2.45,walk:8},{id:'B',width:2.95,walk:16},{id:'C',width:2.7,walk:11}];
  function record(s,who,msg){s.events.push({t:s.t,road:s.id,who,msg})}
  function once(s,key,who,msg){if(!s.flags[key]){s.flags[key]=true;record(s,who,msg)}}
  function create(input={},learn={}){
-   const cfg={...defaults,...input},s={cfg,learn,autoDest:cfg.dest==='auto',t:0,id:null,d:0,lat:0,v:0,km:0,energy:cfg.energy==='low'?8.2:74,flags:{},events:[],ban:[],history:[],waits:{},costs:{...learn},path:[],actors:[],tracks:[],rules:[],marks:[],violations:[],dock:null,done:false,dir:1,mode:'准备出发',lamp:'',gear:'D',eta:0};
+   const cfg={...defaults,...input},s={cfg,learn,autoDest:cfg.dest==='auto',t:0,id:null,d:0,lat:0,v:0,km:cfg.initialKm||0,energy:cfg.initialEnergy??(cfg.energy==='low'?8.2:74),flags:{},events:[],ban:[],history:[],waits:{},costs:{...learn},path:[],actors:[],tracks:[],rules:[],marks:[],violations:[],dock:null,done:false,dir:1,mode:'准备出发',lamp:'',gear:'D',eta:0};
    if(cfg.route==='rural'||cfg.trip==='closure'){s.costs.cross=(s.costs.cross||0)+110;s.costs.join=(s.costs.join||0)+95}
    s.encounters=Encounters.plan(cfg.seed);s.life=StreetLife.create(s);
    if(cfg.start==='osm0'){cfg.dest=N.roads.at(-1).b;s.autoDest=false}
@@ -23,7 +23,7 @@ const Trip=(()=>{
    }
    if(node==='service'&&s.flags.energy&&!s.flags.served){s.service='补能';s.until=s.t+12;s.energyStart=s.energy;record(s,'能源',c.power==='ev'?'进入充电位，开始压缩时间补电':'进入加油位，开始压缩时间加油')}
    if(node==='cafe'){s.service=c.stop==='meal'?'用餐停车':'临时靠边停车';s.until=s.t+9;record(s,'行程',s.service)}
-   if(node===c.dest&&c.start==='osm0'){s.done=true;s.v=0;s.gear='P';s.mode='到达路线终点';s.reason='已完成道路几何示例';record(s,'到达',s.reason);return}
+   if(node===c.dest&&c.start==='osm0'){s.done=true;s.v=0;s.gear='P';s.mode='到达路线终点';s.reason='已抵达当前导航路段终点';record(s,'到达',s.reason);return}
    if(node===c.dest){s.dock={since:s.t,chosen:null,dist:0};s.v=0;s.gear='P';record(s,'泊车','到达候选车位，等待选择 8 秒');return}
    if(c.trip==='tidal'&&node==='school'&&!s.ban.includes('tidal')){s.ban.push('tidal');record(s,'重规划','现场车道箭头反向，将南堤潮汐车道移出候选')}
    const reserve=s.energy-(c.body==='suv'?.55:.38);
@@ -76,7 +76,7 @@ const Trip=(()=>{
    s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
    const age=s.t-s.startTime,frac=s.d/e.len;
    const tunnel=e.type==='express'&&frac>.66&&frac<.93,garage=e.type==='garage'&&frac<.56;
-   s.viewRange=cl[1]*(c.period==='late'?.63:1)*(garage?.48:tunnel?.68:1);s.light=c.period==='late'||garage||tunnel||['night','fog','storm'].includes(c.weather);
+   s.viewRange=cl[1]*(c.dirty?.37:1)*(c.period==='late'?.63:1)*(garage?.48:tunnel?.68:1);s.light=c.period==='late'||garage||tunnel||['night','fog','storm'].includes(c.weather);
    s.equip=[s.light?'近光灯':'日行灯',wet?wet===3?'高速雨刷':'间歇雨刷':'雨刷关闭',wet?'牵引力控制':'正常牵引'];
    s.lamp='';s.gear='D';s.cloud='—';s.actual='—';s.feedback='';s.surface='干燥铺装';s.gate=1;
    function at(key,position){if(s.local[key]===undefined&&s.d>=position)s.local[key]=s.t;return s.local[key]===undefined?-1:s.t-s.local[key]}
@@ -201,7 +201,7 @@ const Trip=(()=>{
    const candidates=s.actors.map(a=>{
     const dx=a.x-p.x,dz=a.pz-p.z;
     return {a,range:Math.hypot(dx,dz),bearing:Math.atan2(Math.sin(Math.atan2(dz,dx)-p.ang),Math.cos(Math.atan2(dz,dx)-p.ang))};
-   }).filter(q=>q.range<(fusion?Math.max(55,s.viewRange):s.viewRange)).sort((a,b)=>a.range-b.range);
+   }).filter(q=>q.range<(fusion?Math.max(c.weather==='storm'?42:c.weather==='fog'?46:76,s.viewRange):s.viewRange)).sort((a,b)=>a.range-b.range);
    for(const {a,range,bearing} of candidates){
     const camera=Math.abs(bearing)<1.08&&range<s.viewRange;
     const hidden=blockers.some(b=>Math.abs(bearing-b.angle)<b.half&&range>b.range+3);
@@ -215,7 +215,7 @@ const Trip=(()=>{
      const motor=a.type==='car'||a.type==='truck',clear=motor?2.12:a.type==='crop'?1.9:1.65;
      if(Math.abs(a.z-s.lat)>clear&&Math.abs(a.z-targetLane)>clear)continue;
      const gap=a.d-s.d-2.3-(motor?(a.type==='truck'?3.15:2.3):.9);
-     if(a.speed>=0&&motor)limit(Math.max(0,a.speed+(gap-3-s.v*1.1)*.7),'保持动态车距','跟踪'+a.id+'，预留制动和后车反应距离');
+     if(a.speed>=0&&motor)limit(Math.max(0,a.speed+(gap-3-s.v*(c.headway||1.1))*.7),'保持动态车距','跟踪'+a.id+'，预留制动和后车反应距离');
      else if(a.speed>=0&&a.type!=='crop')stop(a.d-3.8,'低速避让','预测路径上存在'+a.id);
    }
    s.rules.sort((a,b)=>a.v-b.v);const win=s.rules[0];s.mode=win.action;s.reason=win.cause;
@@ -226,13 +226,17 @@ const Trip=(()=>{
    const lateralMove=clamp(targetLane-s.lat,-dt,dt);s.lat+=lateralMove;s.brake=s.v<speed-.09;
    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
    // Check the steered pose at the next tick, including the curved connector at a junction.
-   if(e.type==='network'&&move>0){
+   if(move>0){
      s.d+=move;const ahead=pose(s);s.d=oldD;
-     if(s.tracks.some(a=>a.background&&DriveChecks.contact(ahead,a,suv?2.22:2.1)&&!DriveChecks.contact(p,a,suv?2.22:2.1))){
+     if(s.actors.some(a=>DriveChecks.contact(ahead,a,suv?2.22:2.1))){
        move=0;s.v=0;s.brake=true;s.mode='近场占用停车';s.reason='下一步车身扫过区域仍被占用';
      }
    }
-   s.d+=move;s.km+=move/1000;s.energy=Math.max(0,s.energy-move*(suv?.00043:.00034));
+   s.d+=move;s.km+=move/1000;
+   const mass=suv?2150:1780,acc=(s.v-speed)/dt,wheel=s.v*(mass*acc+mass*.011*9.81+.42*s.v*s.v)/1000;
+   const aux=.48+(s.light?.12:0)+wet*.06+(c.period==='late'?.65:1.1);
+   s.kw=wheel>=0?wheel/.91+aux:wheel*.62+aux;
+   s.energy=clamp(s.energy-(c.power==='ev'?s.kw*dt/3600/(suv?84:66)*100:move*.00026),0,100);
    if(e.id==='school'&&oldD+2.2<e.len-14&&s.d+2.2>=e.len-14&&s.actual.startsWith('红')){
      once(s,'late','规则复核','车头在现场红灯期间越过停止线，记录待复核');
      s.violations.push('红灯期间越过停止线 · 待复核');

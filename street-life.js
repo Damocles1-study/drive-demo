@@ -1,87 +1,36 @@
-// Road users keep their own routes and clocks across ego route transitions.
+// Persistent road users follow a continuous itinerary in metre coordinates.
 const StreetLife=(()=>{
- const N=Network, graph=new Map(),walk=[],signals=[];
- const isFoot=new Set(['footway','pedestrian','path','cycleway']);
- const key=p=>p.join(',');
- const flows=[];
- function link(kind,pts,width,oneWay,type){
-   let length=0;const marks=[0];
-   for(let i=1;i<pts.length;i++){length+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);marks.push(length)}
-   if(length<.5)return;
-   const edge={pts,marks,len:length,kind,width,oneWay,type};kind.push(edge);
-   if(kind===flows)return;
-   const id=key(pts[0]);if(!graph.has(id))graph.set(id,[]);graph.get(id).push(edge);
+ const N=Network,roads=N.roads,ends=[];let length=0;
+ const signals=[];
+ function reset(){ends.length=0;length=0;
+ for(const e of roads){length+=e.len;ends.push(length)}
+ signals.splice(0,signals.length,...roads.filter(e=>e.len>50).map(edge=>{const d=edge.len-9;return {edge,d,p:N.sample(edge,d,4.6),offset:Math.floor(edge.pts[0][0])%38}}));
  }
- const shared=new Map();
- for(const [type,,,,pts] of MitteData.roads)if(isFoot.has(type))for(const pt of pts)shared.set(key(pt),(shared.get(key(pt))||0)+1);
- for(const [type,,width,one,pts] of MitteData.roads){
-   if(!isFoot.has(type))continue;let from=0;
-   for(let i=1;i<pts.length;i++){
-    if(i<pts.length-1&&shared.get(key(pts[i]))<2)continue;
-    const segment=pts.slice(from,i+1);link(walk,segment,width,one,type);if(!one)link(walk,[...segment].reverse(),width,one,type);
-    from=i;
-   }
- }
- for(const pts of MitteData.flows)link(flows,pts,3.5,true);
+ reset();
  function phase(t,offset){const u=((t+offset)%38+38)%38;return {color:u<16?'绿':u<19?'黄':'红',left:Math.ceil((u<16?16:u<19?19:38)-u)}}
- function project(edge,x,z){
-   let best={distance:Infinity};for(let i=1;i<edge.pts.length;i++){
-     const a=edge.pts[i-1],b=edge.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-     if(!len)continue;const f=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(len*len)));
-     const distance=Math.hypot(x-a[0]-dx*f,z-a[1]-dz*f);
-     if(distance<best.distance)best={distance,d:edge.marks[i-1]+len*f,ang:Math.atan2(dz,dx)};
-   }return best;
- }
- for(const e of N.roads.filter(e=>e.type==='network')){
-   const candidates=MitteData.signals.map(([x,z])=>project(e,x,z)).filter(p=>p.distance<6.5).sort((a,b)=>a.d-b.d);
-   for(const q of candidates){if(q.d<4||signals.some(v=>v.edge===e&&Math.abs(v.d-q.d)<18))continue;
-     const p=N.sample(e,q.d,4.9);signals.push({edge:e,d:q.d,p,offset:Math.round(p.x/95)*3+(Math.abs(Math.cos(q.ang))>.7?0:19)});
-   }
- }
- for(const id of ['cross','campusSt','direct','clinicSt']){
-   const edge=N.byId[id],d=edge.len-6,p=N.sample(edge,d,4.6);
-   signals.push({edge,d,p,offset:id==='campusSt'?19:0});
- }
- // Coordinate cross-street traffic with the ego carriageway at the same signal group.
- for(const edge of flows){
-   edge.stops=[];
-   for(const q of signals){
-     const at=project(edge,q.p.x,q.p.z);
-     if(at.distance<20)edge.stops.push({d:at.d,offset:q.offset+(Math.abs(Math.cos(at.ang-q.p.ang))<.65?19:0)});
-   }
- }
- function generator(seed){let state=seed>>>0;return ()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296)}
+ function point(d,lat){let i=ends.findIndex(v=>v>=d);if(i<0)i=ends.length-1;return N.sample(roads[i],d-(ends[i]-roads[i].len),lat)}
  function create(s){
-   const rand=generator(s.cfg.seed^0xa6e2b1),agents=[];
-   if(s.cfg.start==='osm0'){
-    const count=s.cfg.period==='rush'?142:s.cfg.period==='late'?43:89;
-    const placed=[];for(let i=0;i<count;i++){
-     const person=i%3!==0,list=person?walk:flows;
-     // Weight the initial distribution by street length, avoiding piles on tiny segments.
-     let edge;for(let n=0;n<32;n++){edge=list[Math.floor(rand()*list.length)];if(edge.len>15+rand()*50)break}
-     const d=rand()*edge.len,bike=person&&edge.type==='cycleway',v=bike?3.4:person?.85+rand()*.8:4.3+rand()*3.6;
-     const at=N.sample(edge,d,person?.35:oneSide(edge));if(Math.hypot(at.x-1450,at.z-500)<14||placed.some(q=>Math.hypot(at.x-q.x,at.z-q.z)<(person?1.1:9)))continue;placed.push(at);
-     agents.push({id:(bike?'骑手 ':person?'步行者 ':'街区车辆 ')+i,type:bike?'bike':person?'ped':'car',edge,d,v,cruise:v,rand:generator(Math.floor(rand()*2**32))});
-    }
+   let seed=s.cfg.seed>>>0;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+   const corridor=[];for(let d=0;d<length;d+=2)corridor.push(point(d,1.65));
+   const clearShoulder=(p,r)=>corridor.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>r);
+   const users=[];for(let d=30;d<length-8;d+=45+rand()*55){
+     const type=rand()<.45?'ped':rand()<.6?'ebike':'car';
+     if(type==='ped'&&(!clearShoulder(point(d,6),3.8)||!clearShoulder(point(d,-6),3.8)))continue;
+     if(type==='ebike'&&[-14,-7,0,7,14].some(n=>!clearShoulder(point(d+n,5.7),3.4)))continue;
+     if(ends.some(end=>Math.abs(d-end)<16))continue;
+     users.push({d,type,phase:rand()*40,v:.85+rand()*.55});
    }
-   return {agents,history:[],rescueSeed:rand(),delay:6+rand()*4};
- }
- function oneSide(edge){return edge.kind===walk?.35:0}
- function sample(a){
-   const e=a.edge,p=N.sample(e,a.d,e.kind===walk?.35:e.oneWay?0:Math.min(e.width*.24,1.65));
-   if(a.blend){const f=Math.max(0,1-a.d/4);p.x+=a.blend.dx*f;p.z+=a.blend.dz*f;p.ang+=Math.atan2(Math.sin(a.blend.ang-p.ang),Math.cos(a.blend.ang-p.ang))*f}
-   return {id:a.id,type:a.type,x:p.x,y:0,pz:p.z,ang:p.ang,speed:a.v,background:true};
- }
- function advance(a,dt){
-   a.d+=a.v*dt;
-   if(a.edge.kind===flows){if(a.d>=a.edge.len){a.edge=flows[Math.floor(a.rand()*flows.length)];a.d=0}return}
-   if(a.d< a.edge.len)return;
-   const e=a.edge,ends=e.pts,options=graph.get(key(ends.at(-1)))||[];
-   const allowed=options.filter(n=>a.type==='bike'?n.type==='cycleway'||n.type==='path':n.type!=='cycleway');
-   const other=allowed.filter(n=>key(n.pts[1])!==key(ends.at(-2)));
-   const possible=other.length?other:allowed;
-   if(!possible.length){a.d=e.len;a.v=0;return}
-   const old=sample(a);a.blend=null;const next=possible[Math.floor(a.rand()*possible.length)];a.d=Math.min(a.d-e.len,next.len*.5);a.edge=next;const now=sample(a);a.blend={dx:old.x-now.x,dz:old.pz-now.pz,ang:old.ang};
+   if(s.cfg.trip==='rescue'||rand()<.5)users.push({d:Math.min(length-10,Math.max(25,length*.36)),type:'ambulance',phase:0,v:7});
+   if(length>120&&(s.cfg.trip==='works'||rand()<.5)){
+     const d=length*(.25+rand()*.45),cones=Array.from({length:4},(_,i)=>point(d+i*2.8,3.95));
+     let clear=true;
+     for(let at=0;clear&&at<length;at+=1.2){
+       const p=point(at,1.65);
+       clear=cones.every(q=>!DriveChecks.contact(p,{x:q.x,pz:q.z,y:0,ang:q.ang,type:'cone'},2.55));
+     }
+     if(clear)users.push({type:'works',d,v:0,phase:0});
+   }
+   return {users,history:[],positions:new Map()};
  }
  const sampleRate=4000,block=64;
  function tone(t){return Math.floor(t/.6)%2?750:500}
@@ -98,91 +47,68 @@ const StreetLife=(()=>{
    const lo=c1*c1+s1*s1,hi=c2*c2+s2*s2,confidence=Math.min(1,2*Math.max(lo,hi)/(block*total));
    return {hz:hi>lo?750:500,confidence,level};
  }
- function apply(s,e,{obj,limit,stop},lane){
-   const life=s.life,p=Trip.pose(s),dt=Trip.dt;s.siren=null;
-   const signal=signals.find(q=>q.edge===e&&q.d>=s.d-2);
+ function apply(s,e,{limit,stop},lane){
+   const ego=Trip.pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
+   const signal=signals.find(q=>q.edge===e);
    if(signal){
-     const f=phase(s.t,signal.offset);s.actual=f.color+' '+f.left+'s';
-     if(f.color!=='绿'&&s.d<signal.d-3)stop(signal.d-3,'信号控制','按路侧信号在停止线前等待');
+     const f=phase(s.t,signal.offset);s.actual=f.color+' '+f.left+'s';s.cloud=s.cfg.link==='loss'&&Math.floor(s.t/5)%3===0?'消息丢失':phase(s.t+(s.cfg.link==='loss'?-6:3),signal.offset).color+' · 模拟';
+     if(s.cloud==='消息丢失'&&signal.d-s.d<45)limit(4,'路口消息失效','切换到现场信号识别，减速复核');
+     const gap=signal.d-s.d-2.5;
+     if(s.cfg.preview&&gap>0&&gap<40)limit(4,'遮挡路口预瞄','接近停止线时提前观察侧向来车');
+     if(f.color!=='绿'&&gap>0)stop(signal.d-2.8,'信号控制','车头预留停止线距离，等待路口放行');
    }
-   const rescue=(s.cfg.trip==='rescue'||life.rescueSeed>.48)&&(e.id==='fast'||e.type==='network'&&e.len>240&&e.name==='Unter den Linden');
-   if(rescue){
-     const t=s.t-s.startTime-life.delay,d=t*11.5,lat=e.type==='network'?-1.8:1.5;
-     if(d>=0&&d<e.len-3){
-       const fire=s.cfg.seed%2?'消防车':'救护车';obj(fire,s.cfg.seed%2?'fire':'ambulance',d,lat,11.5);
-       const gap=d-s.d,range=Math.hypot(gap,lat-s.lat),heard=listen(s.t,range,s.cfg.seed%17);
-       life.history.push(heard.confidence>.68?heard.hz:0);if(life.history.length>8)life.history.shift();
-       const identified=life.history.includes(500)&&life.history.includes(750)&&heard.confidence>.6;
-       s.siren={...heard,identified,range,gap,vehicle:fire};
-       if(identified&&gap<10&&gap> -85){
-         lane=e.type==='network'?1.8:4.9;limit(2.5,'警笛让行','双音交替且声源接近，保持右侧车道减速，留出左侧通道');s.lamp='右转向灯';
+   for(const [i,u] of s.life.users.entries()){
+     const clock=(u.clock||0)+Trip.dt;u.clock=clock;
+     if(u.type==='works'){
+       if(Math.abs(u.d-along)>150)continue;
+       for(let j=0;j<4;j++){
+         const q=point(u.d+j*2.8,3.95);
+         s.actors.push({id:'施工锥桶'+j,type:'cone',x:q.x,pz:q.z,y:q.h,ang:q.ang,d:u.d+j*2.8-origin,z:3.95,speed:0});
        }
-     }else life.history.length=0;
+       if(along>u.d-30&&along<u.d+13)limit(3.8,'施工区控速','锥桶占用路缘，保持车道中心低速通过');
+       continue;
+     }
+     const cycle=(clock*u.v+u.phase)%48;
+     let d=u.d,z,angle=0,speed=0;
+     if(u.type==='ped'){z=cycle<12?6-cycle:cycle<24?-6:cycle<36?cycle-30:6;angle=cycle<24?-Math.PI/2:Math.PI/2}
+     else if(u.type==='ebike'){d+=14*Math.sin((clock+u.phase)/14);z=5.7;angle=Math.cos((clock+u.phase)/14)<0?Math.PI:0}
+     else {d=length-((length-u.d+clock*(u.type==='ambulance'?7:4))%(length+160));if(d<0)continue;z=-1.85;angle=Math.PI;speed=-4}
+     if(u.retreat){
+       const gap=u.retreat.side*6-u.retreat.z;
+       u.retreat.z+=Math.sign(gap)*Math.min(Math.abs(gap),u.v*Trip.dt);
+       z=u.retreat.z;angle=u.retreat.side*Math.PI/2;
+       if(along>d+8&&Math.abs(gap)<.05){u.clock=0;u.phase=u.retreat.side>0?42:18;u.retreat=null}
+     }
+     const last=s.life.positions.get(i);
+     if(last&&u.type==='ebike'){
+       const lastD=last.d+last.origin;d=lastD+Math.max(-Trip.dt,Math.min(Trip.dt,d-lastD));
+     }
+     if(Math.abs(d-along)>160)continue;
+     const p=point(d,z),id=({ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
+     let a={id,type:u.type,x:p.x,y:p.h,pz:p.z,ang:p.ang+angle,d:d-origin,z,speed};
+     const previous=s.life.positions.get(i);
+     if(!previous&&DriveChecks.contact(ego,a,2.25))continue;
+     if(previous&&DriveChecks.contact(ego,a,2.18)){
+       a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=Trip.dt;
+       if(u.type==='ped'&&!u.retreat)u.retreat={z:previous.z,side:previous.z>lane?1:-1};
+     }
+     a.origin=origin;
+     a.opacity=Math.min(1,(160-Math.abs(d-along))/22);
+     if(['car','ambulance'].includes(u.type))a.opacity*=Math.min(1,d/8,(length-d)/8);
+     s.life.positions.set(i,a);s.actors.push(a);
+     if(u.type==='ped'&&d>along&&d-along<32&&Math.abs(a.z-lane)<3.2)stop(d-origin-4,'横道让行','横穿行人占用通行空间，停车等待净空');
+     if(u.type==='ebike'&&d>along&&d-along<17)limit(4.5,'混行控速','路缘非机动车与本车并行，留出侧向余量');
+     if(u.type==='ambulance'&&Math.abs(d-along)<75){
+       const heard=listen(s.t,Math.abs(d-along),i);s.life.history.push(heard.confidence>.65?heard.hz:0);if(s.life.history.length>8)s.life.history.shift();
+       s.siren={...heard,identified:s.life.history.includes(500)&&s.life.history.includes(750)};
+       if(s.siren.identified)limit(3,'警笛让行','识别交替双音，靠右控速让出通道');
+     }
    }
-   if(e.type!=='network'){
-     // Pedestrians walk back and forth along sidewalks even when ego is waiting at a light.
-     for(const id of ['school','cross','campusSt','farm']){
-       const street=N.byId[id];if(Math.hypot(street.pts[0][0]-p.x,street.pts[0][1]-p.z)>200)continue;
-       const count=s.cfg.period==='rush'?6:3,span=street.len-24;
-       for(let i=0;i<count;i++){
-         const u=(s.t*(.9+(i%3)*.13)+s.cfg.seed%31+i*29)%(2*span),v=u<=span?u:2*span-u;
-         const at=N.sample(street,12+v,(i%2?1:-1)*(id==='cross'&&i%2?6.35:5.05));
-         if(Math.hypot(at.x-p.x,at.z-p.z)<95)s.actors.push({id:street.name+'行人'+i,type:'ped',x:at.x,y:at.h,pz:at.z,ang:at.ang+(u>span?Math.PI:0),speed:1,background:true});
-       }
-     }return lane;
-   }
-   const loc=life.agents.map(sample);
-   for(let i=0;i<life.agents.length;i++){
-     const a=life.agents[i],here=loc[i],dist=Math.hypot(here.x-p.x,here.pz-p.z);
-     let v=a.cruise;
-     if(a.type==='car'){
-       const dx=Math.cos(here.ang),dz=Math.sin(here.ang);
-       function follow(x,z,speed){
-         const u=x-here.x,w=z-here.pz,along=u*dx+w*dz,side=Math.abs(w*dx-u*dz);
-         if(along>0&&along<24&&side<2.15)v=Math.min(v,Math.max(0,(along-6)*.55+speed*.5));
-       }
-       follow(p.x,p.z,s.v);
-       for(const signal of a.edge.stops){
-        const distance=signal.d-a.d;
-        if(distance>4&&distance<35&&phase(s.t,signal.offset).color!=='绿')v=Math.min(v,Math.max(0,(distance-5)*.7));
-       }
-       for(let k=0;k<loc.length;k++){const b=loc[k];if(k===i||b.type!=='car')continue;
-         const parallel=Math.cos(b.ang-here.ang)>.65;
-         if(parallel||k<i)follow(b.x,b.pz,parallel?b.speed:0);
-       }
-     }
-     // A crossing road user also checks the occupied space of the approaching car.
-     const ux=Math.cos(here.ang),uz=Math.sin(here.ang),ex=p.x-here.x,ez=p.z-here.pz;
-     const ahead=ex*ux+ez*uz,across=Math.abs(-ex*uz+ez*ux),rot=here.ang-p.ang;
-     const egoLength=Math.abs(Math.cos(rot))*2.3+Math.abs(Math.sin(rot))*1.05;
-     const egoWidth=Math.abs(Math.sin(rot))*2.3+Math.abs(Math.cos(rot))*1.05;
-     if(ahead>0&&ahead<12&&across<egoWidth+(a.type==='car'?1:.35))
-       v=Math.min(v,Math.max(0,(ahead-egoLength-(a.type==='car'?2.6:.65))*1.1));
-     a.v+=Math.max(-3.8*dt,Math.min(1.4*dt,v-a.v));
-     const before=a.d,oldEdge=a.edge,blend=a.blend;advance(a,dt);
-     // A near-field occupancy check reserves the footprint of a car already in the junction.
-     if(dist<10&&DriveChecks.contact(p,sample(a),2.24)&&!DriveChecks.contact(p,here,2.24)){
-       a.edge=oldEdge;a.d=before;a.blend=blend;a.v=0;
-     }
-     if(dist>110)continue;
-     const actor=sample(a);s.actors.push(actor);
-     const dx=actor.x-p.x,dz=actor.pz-p.z,forward=dx*Math.cos(p.ang)+dz*Math.sin(p.ang),side=dz*Math.cos(p.ang)-dx*Math.sin(p.ang);
-     const direction=actor.ang-p.ang,motor=a.type==='car',length=motor?2.25:.34,width=motor?1:.32;
-     const reach=Math.abs(Math.cos(direction))*length+Math.abs(Math.sin(direction))*width;
-     const halfWidth=Math.abs(Math.sin(direction))*length+Math.abs(Math.cos(direction))*width;
-     if(forward>0&&forward<Math.min(38,s.viewRange)){
-       const longitudinal=a.v*Math.cos(direction),lateral=a.v*Math.sin(direction);
-       for(const horizon of [0,.6,1.2,1.8,2.4,3]){
-         const gap=forward+longitudinal*horizon-reach-2.35;
-         if(gap< -2||Math.abs(side+lateral*horizon)>halfWidth+1.2)continue;
-         const sameLane=Math.abs(direction)<.45||Math.cos(direction)>.9;
-         if(sameLane)limit(Math.max(0,longitudinal+(forward-reach-4.4-s.v*.95)*.62),'动态目标让行','跟踪'+a.id+'的相对距离与速度');
-         else if(horizon===0||gap<s.v*(horizon+1.5)+4)stop(s.d+Math.max(0,gap)-1,'交叉轨迹让行','预测'+a.id+'进入车辆通行空间');
-         break;
-       }
-     }
+   if(s.cfg.leadBrake&&e.len>45){
+     const d=Math.min(e.len-4,22+Math.max(0,s.t-s.startTime-9)*4),p=N.sample(e,d,lane);
+     if(d<e.len-4)s.actors.push({id:'临停前车',type:'car',d,z:lane,x:p.x,pz:p.z,y:p.h,ang:p.ang,speed:s.t-s.startTime>9?4:0});
    }
    return lane;
  }
- return {create,apply,phase,signals,listen};
+ return {create,apply,phase,signals,listen,reset};
 })();

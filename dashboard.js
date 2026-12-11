@@ -6,12 +6,11 @@
     draw();
   }
   panels.forEach(b=>b.onclick=()=>open(b.dataset.panel===panel?'':b.dataset.panel));
-  $('regionSelect').onchange=()=>{$('start').value=$('regionSelect').value;$('trip').value='auto';mapCenter=null;mapFactor=1;build();start();open('navigation')};
-  $('metro').onclick=()=>{const b=$('metro');b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');draw()};
+  document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>open(b.dataset.app));
   $('boxes').onclick=()=>{const on=$('world').dataset.detect!=='on';$('world').dataset.detect=on?'on':'off';$('boxes').setAttribute('aria-pressed',on);$('boxes').textContent=on?'隐藏目标标注':'显示目标标注';draw()};
   $('hearEvent').onclick=()=>{
     let i=frames.findIndex(f=>f.siren?.identified);
-    if(i<0){$('trip').value='rescue';if($('start').value!=='osm0'){$('start').value='round';$('stop').value='none';$('energy').value='normal'}build();i=frames.findIndex(f=>f.siren?.identified)}
+    if(i<0){$('trip').value='rescue';build();i=frames.findIndex(f=>f.siren?.identified)}
     if(i>=0){jump(Math.max(0,i-8));start()}else $('acoustic').textContent='本趟没有声学观测';
   };
   $('cutaway').onclick=()=>document.querySelector('[data-view="inside"]').click();
@@ -36,8 +35,8 @@
   }
   function navigation(s){
     const e=N.byId[s.id],next=N.byId[s.path[1]],remaining=Math.max(0,e.len-s.d);
-    if(s.done)return '已到达终点';
-    if(!next)return Math.round(remaining)+' m　到达目的地';
+    if(s.done)return N.stage+1<N.stages.length?'接续下一段路线':'已到达终点';
+    if(!next)return Math.round(remaining)+(N.stage+1<N.stages.length?' m　继续沿路线行驶':' m　到达目的地');
     const angle=N.sample(next,Math.min(8,next.len)).ang-N.sample(e,e.len-3).ang;
     const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
     return (Math.abs(delta)<.4?'↑ 直行':delta>0?'↱ 右转':'↰ 左转')+'　'+Math.round(remaining)+' m　'+next.name;
@@ -45,7 +44,10 @@
   function update(s){
     if(!s)return;
     const text=navigation(s),sig=s.actual!=='—'?s.actual:'',level=s.id==='bay'&&s.p.h<-.4?'B1 地库':s.id==='express'&&s.surface.includes('隧道')?'隧道':s.p.h>4?'高架':'地面';
-    $('metro').hidden=s.cfg.start!=='osm0';$('maneuver').textContent=text;$('levelBadge').textContent=level+'　'+s.p.h.toFixed(1)+' m';
+    $('metro').hidden=true;$('maneuver').textContent=text;$('levelBadge').textContent=level+'　'+s.p.h.toFixed(1)+' m';
+    const left=s.path.reduce((n,id)=>n+N.byId[id].len,0)-s.d;
+    $('tripETA').textContent='本段剩余 '+Math.max(0,left/1000).toFixed(2)+' km　·　预计 '+Math.ceil(Math.max(0,frames.at(-1).t-s.t)/60)+' 分钟　·　路段 '+(N.stage+1)+' / '+N.stages.length;
+    $('cabRoad').textContent=N.byId[s.id].name;$('cabNav').textContent=text;
     $('hudGuide').textContent=text;$('hudSpeed').textContent=Math.round(s.v*3.6)+' km/h';
     $('hudAlert').textContent=s.siren?.identified?'紧急车辆接近':sig?'现场 '+sig:s.mode;
     document.querySelector('.steer').style.transform='rotate('+(-(s.steer||0)*8)+'rad)';
@@ -58,7 +60,12 @@
       rows($('trackList'),targets.slice(0,10).map(a=>[a.id+' · '+a.source,a.range.toFixed(1)+' m']));
     }else{
       const steer=Math.round((s.steer||0)*180/Math.PI),delay=Number($('latency').value),a=4.6*Tp.climates[s.cfg.weather][2]*(s.cfg.body==='suv'?.92:1);
-      rows($('hardware'),[['感知计算单元',targets.length+' 个目标'],['前轮转角',(steer>0?'右 ':steer<0?'左 ':'')+Math.abs(steer)+'°'],['纵向加速度',(s.accel||0).toFixed(2)+' m/s²'],['制动与挡位',(s.brake?'减速制动':s.v<.1?'保持静止':'驱动')+' · '+s.gear],['灯光与雨刷',s.equip.slice(0,2).join(' / ')],['动力系统',(s.cfg.power==='ev'?'电池':'燃油')+' '+s.energy.toFixed(1)+'%']]);
+      rows($('hardware'),[['视觉有效视距',s.viewRange.toFixed(1)+' m'],['激光测距上限',s.cfg.sensor==='fusion'?((s.cfg.weather==='storm'?42:s.cfg.weather==='fog'?46:76))+' m':'未装配'],['估算电池功率',s.cfg.power==='ev'?s.kw.toFixed(2)+' kW':'燃油动力'],['感知计算单元',targets.length+' 个目标'],['前轮转角',(steer>0?'右 ':steer<0?'左 ':'')+Math.abs(steer)+'°'],['纵向加速度',(s.accel||0).toFixed(2)+' m/s²'],['制动与挡位',(s.brake?'减速制动':s.v<.1?'保持静止':'驱动')+' · '+s.gear],['灯光与雨刷',s.equip.slice(0,2).join(' / ')],['动力系统',(s.cfg.power==='ev'?'电池':'燃油')+' '+s.energy.toFixed(1)+'%']]);
+      $('energyTrace').hidden=s.cfg.power!=='ev';
+      const chart=$('powerChart'),g=chart.getContext('2d'),w=chart.width=310,h=chart.height=48;
+      const last=frames.slice(Math.max(0,idx-100),idx+1),max=Math.max(12,...last.map(f=>Math.abs(f.kw)));
+      g.fillStyle='#e0e9e1';g.fillRect(0,0,w,h);g.fillStyle='#a7b9ad';g.fillRect(0,h/2,w,1);
+      last.forEach((f,i)=>{g.fillStyle=f.kw<0?'#6ca998':'#396e64';g.fillRect((100-last.length+i+1)*w/101,h/2,3,-f.kw/max*22)});
       $('brakingDistance').textContent='当前速度 '+(s.v*3.6).toFixed(1)+' km/h，延迟 '+delay.toFixed(1)+' s，按 '+a.toFixed(1)+' m/s² 减速，预计需 '+(s.v*delay+s.v*s.v/(2*a)).toFixed(1)+' m。';
       $('closeRange').textContent=targets.length?'最近目标　'+targets[0].id+' · 中心距 '+targets[0].range.toFixed(1)+' m':'近场暂无跟踪目标';
     }
@@ -69,9 +76,10 @@
     const job=new Worker('test-worker.js?v=urban-4');
     job.onmessage=({data})=>{if(data.error)out.textContent=data.error;else rows(out,data.rows);job.terminate();btn.disabled=false};
     job.onerror=()=>{job.terminate();btn.disabled=false;out.textContent='计算中断，可重试'};
-    job.postMessage({probe:$('probe').value,weather:s.cfg.weather,period:s.cfg.period,signal:s.actual,speed:s.v*3.6,delay:Number($('latency').value)});
+    job.postMessage({route:N.route,stage:N.stage,config:cfg(),probe:$('probe').value,weather:s.cfg.weather,period:s.cfg.period,signal:s.actual,speed:s.v*3.6,delay:Number($('latency').value)});
   };
   function stopTests(){worker?.terminate();worker=null;$('testStart').disabled=false;$('testStop').disabled=true}
+  document.addEventListener('itinerarychange',()=>{stopTests();$('testRuns').replaceChildren();$('testStatus').textContent='';$('probeOut').replaceChildren()});
   $('testStop').onclick=()=>{stopTests();$('testStatus').textContent='已停止，完成 '+completed+' / 12 趟'};
   $('testStart').onclick=()=>{
     stopTests();completed=0;failures=0;$('testRuns').replaceChildren();$('testStart').disabled=true;$('testStop').disabled=false;$('testStatus').textContent='后台仿真中…';
@@ -81,11 +89,11 @@
       if(r.error){stopTests();$('testStatus').textContent=r.error;return}
       if(r.finished){stopTests();$('testStatus').textContent='完成 '+completed+' 趟 · '+(completed-failures)+' 趟通过 · '+failures+' 趟待复核';return}
       completed++;const ok=r.done&&!r.contacts.length&&!r.red;if(!ok)failures++;
-      const b=document.createElement('button');b.className='testRow';b.textContent=(ok?'通过':'复核')+' · '+(r.c.start==='osm0'?'米特区':'多层路网')+' · '+Tp.climates[r.c.weather][0]+' · '+time(r.t)+(r.contacts.length?' · 接触 '+r.contacts.join('、'):'')+(r.red?' · 红灯越线 '+r.red:'')+(r.heard?' · 警笛已识别':'');
-      b.onclick=()=>{for(const k of Object.keys(fields))$(k).value=k==='dest'&&r.c.start==='osm0'?'lot':r.c[k];$('seed').value=r.c.seed;$('regionSelect').value=r.c.start;mapCenter=null;build({});jump(Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt)));start();open('perception')};
+      const b=document.createElement('button');b.className='testRow';b.textContent=(ok?'通过':'复核')+' · '+N.roads[0].name+' · '+Tp.climates[r.c.weather][0]+' · '+time(r.t)+(r.contacts.length?' · 接触 '+r.contacts.join('、'):'')+(r.red?' · 红灯越线 '+r.red:'')+(r.heard?' · 警笛已识别':'');
+      b.onclick=()=>{for(const k of Object.keys(fields))$(k).value=r.c[k];$('seed').value=r.c.seed;mapCenter=null;build({});jump(Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt)));start();open('perception')};
       $('testRuns').append(b);$('testStatus').textContent='已完成 '+completed+' / 12 趟';
     };
-    worker.postMessage(cfg());
+    worker.postMessage({route:N.route,stage:N.stage,config:cfg()});
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gain)gain.gain.setTargetAtTime(0,audio.currentTime,.02)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel!=='navigation')open('navigation')});

@@ -42,8 +42,8 @@ function buildVehicle(T,k) {
     B(cabin,x-.38,1.31,z,.15,.22,.31,0xb8ab99);
   }
   B(cabin,.81,.99,0,.46,.17,1.57,0x364647);
-  B(cabin,.65,1.15,.03,.065,.25,.44,0x55b6ab);
-  B(cabin,.72,1.13,-.43,.07,.18,.45,0x263537);
+  const display=B(cabin,.65,1.15,.03,.065,.25,.44,0x55b6ab);
+  const cluster=B(cabin,.72,1.13,-.43,.07,.18,.45,0x263537);
   const wheel=new T.Mesh(new T.TorusGeometry(.175,.023,8,24),k.mat(0x263337));
   wheel.rotation.y=Math.PI/2;wheel.position.set(.47,1.04,-.43);cabin.add(wheel);B(wheel,0,0,0,.33,.026,.04,0xacb9b9);
   const compute=B(cabin,-1.67,.68,0,.5,.28,.88,0x457a75);const battery=B(cabin,.05,.34,0,2.6,.12,1.38,0x536a72);const engine=B(cabin,1.46,.69,0,.74,.46,.9,0x616d70);
@@ -55,7 +55,7 @@ function buildVehicle(T,k) {
     k.batch(group);
   }
 
-  return {root,update(s,open){shell.visible=!open;battery.visible=s.cfg.power==='ev';engine.visible=s.cfg.power==='fuel';lidar.visible=s.cfg.sensor==='fusion';cap.visible=lidar.visible;
+  return {root,update(s,open,driver=false){display.visible=cluster.visible=wheel.visible=!driver;shell.visible=!open;battery.visible=s.cfg.power==='ev';engine.visible=s.cfg.power==='fuel';lidar.visible=s.cfg.sensor==='fusion';cap.visible=lidar.visible;
     wheel.rotation.order='YXZ';wheel.rotation.z=-(s.steer||0)*8;
     compute.material=k.mat(s.siren?.identified?0xdf9251:s.tracks.length?0x4fa998:0x45625d);
     for(const w of wheels){w.rotation.order='YXZ';w.rotation.y=w.position.x>0?-(s.steer||0):0;w.rotation.z=-s.km*1000/.37}

@@ -1,38 +1,23 @@
-importScripts('online-road.js','mitte-data.js','network.js?v=urban-4','street-life.js?v=urban-4','traffic-encounters.js?v=urban-4','itinerary.js?v=urban-4','drive-checks.js?v=urban-4');
 onmessage=({data})=>{
  try{
-  if(data.probe){
-   if(typeof Bench==='undefined')importScripts('model.js','traffic.js','journey-model.js');
-   const wet=['storm','drizzle'].includes(data.weather),weather=wet?'rain':data.weather==='fog'?'fog':'dry';
-   let rows;
-   if(data.probe==='brake'){
-    const speed=Math.max(2,data.speed);
-    rows=['open','blind'].map(key=>{const s=Bench.run(key,speed,data.delay);return [key==='open'?'视野开阔':'遮挡',speed.toFixed(1)+' km/h · '+s.phase+' · 余距 '+(-s.x).toFixed(1)+' m']});
-   }else if(data.probe==='junction'){
-    rows=['predict','react'].map(strategy=>{const s=Traffic.run(weather==='dry'?'clear':weather,strategy,data.signal.startsWith('红')?'red':'normal');return [strategy==='predict'?'预测让行':'即时反应',s.mode+' · 最近 '+s.minGap.toFixed(1)+' m']});
-   }else{
-    const choices=data.probe==='fleet'?[['同车队','fleet','full'],['互通网关','gateway','full'],['无通信','off','full']]:[['纯视觉','fleet','vision'],['视觉＋激光','fleet','laser'],['含雷达和超声','fleet','full']];
-    rows=choices.map(([label,link,kit])=>{const s=Journey.create({link,kit,weather,time:data.period==='late'?'night':'morning',stress:data.probe==='fleet'?'loss':data.probe});
-      while(!s.done&&s.t<902)Journey.step(s);
-      const last=s.events.filter(e=>e.who.includes('接触')||e.who.includes('调度')||e.who.includes('超声')).at(-1);
-      return [label,s.done+' · '+s.t.toFixed(0)+' s'+(last?' · '+last.word:'')];
-    });
-   }
-   postMessage({rows});return;
-  }
-  for(let i=0;i<12;i++){
-   const seed=(data.seed+Math.imul(i+1,2654435761))>>>0;
-   const berlin=i%2===0,c={...data,seed,start:berlin?'osm0':'garage',dest:berlin?Network.roads.at(-1).b:'lot',weather:Object.keys(Trip.climates)[i%6],trip:i%3===0?'rescue':'auto',body:i%3?'sedan':'suv',period:i%3===2?'late':'rush'};
-   const s=Trip.create(c),contacts=new Set();let first=null,heard=false,red=0,prevLight=null;
-   while(!s.done&&s.t<1200){
-    const id=s.id,d=s.d;Trip.step(s);const p=Trip.pose(s);heard||=!!s.siren?.identified;
+  self.workerRoute=data.route;self.workerStage=data.stage;
+  importScripts('shanghai-data.js','route-planner.js','network.js','street-life.js','traffic-encounters.js','itinerary.js','drive-checks.js');
+  function simulate(c){
+   const s=Trip.create(c),contacts=new Set();let first=null,visible=0,heard=false,red=0;
+   while(!s.done&&s.t<1500){
+    const id=s.id,d=s.d;Trip.step(s);const p=Trip.pose(s);
+    heard||=!!s.siren?.identified;if(s.tracks.length)visible+=Trip.dt;
     for(const a of s.actors)if(DriveChecks.contact(p,a,c.body==='suv'?2.05:1.92)){contacts.add(a.id);first??=s.t}
-    const signal=StreetLife.signals.find(q=>q.edge.id===id&&d+2.25<q.d-1&&s.d+2.25>=q.d-1);
-    if(signal&&StreetLife.phase(s.t,signal.offset).color==='红'&&prevLight!==signal){red++;first??=s.t;prevLight=signal}
+    const q=StreetLife.signals.find(q=>q.edge.id===id);
+    if(q&&s.id===id&&d+2.25<q.d&&s.d+2.25>=q.d&&StreetLife.phase(s.t,q.offset).color==='红'){red++;first??=s.t}
    }
-   red+=s.violations.filter(v=>v.includes('红灯')).length;
-   postMessage({i,c,done:s.done,t:s.t,contacts:[...contacts],first,red,heard});
+   return {c,t:s.t,done:s.done,contacts:[...contacts],first,heard,red,visible};
   }
+  if(data.probe){
+   const presets={brake:[['开阔视野',{dirty:false,leadBrake:true}],['镜头遮挡',{dirty:true,leadBrake:true,sensor:'camera'}]],junction:[['常规接近',{preview:false}],['提前预瞄',{preview:true}]],fleet:[['正常通信',{link:'full'}],['间歇丢包',{link:'loss'}]],impact:[['标准跟车',{leadBrake:true,headway:1.1}],['加大时距',{leadBrake:true,headway:2.1}]],dirty:[['镜头污损',{dirty:true,sensor:'camera'}],['污损与测距补偿',{dirty:true,sensor:'fusion'}]],sensor:[['纯视觉',{sensor:'camera'}],['融合测距',{sensor:'fusion'}]],visibility:[['柔和日照',{weather:'soft'}],['浓雾',{weather:'fog'}]],surface:[['干燥',{weather:'soft'}],['暴雨',{weather:'storm'}]]};
+   const rows=presets[data.probe].map(([name,patch])=>{const r=simulate({...data.config,...patch});return [name,(r.done?'抵达':'超时')+' '+r.t.toFixed(1)+' s · 跟踪 '+r.visible.toFixed(1)+' s · 接触 '+r.contacts.length]});postMessage({rows});return;
+  }
+  for(let i=0;i<12;i++)postMessage(simulate({...data.config,seed:(data.config.seed+Math.imul(i+1,2654435761))>>>0,weather:Object.keys(Trip.climates)[i%6],trip:i%3?'auto':'rescue',body:i%3?'sedan':'suv',period:i%3?'rush':'late'}));
   postMessage({finished:true});
  }catch(e){postMessage({error:e.message})}
 };
