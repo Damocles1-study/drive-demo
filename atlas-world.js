@@ -1,4 +1,4 @@
-function makeAtlasWorld(canvas,reuse){
+function makeAtlasWorld(canvas,reuse,onTerrainLoad){
  const T=THREE,N=Network,k=streetKit(T),r=reuse||new T.WebGLRenderer({canvas,antialias:!matchMedia('(pointer:coarse)').matches,powerPreference:'high-performance'});
  r.setPixelRatio(Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1:1.35));const scene=new T.Scene(),fixed=new T.Group();scene.add(fixed);
  const hemi=new T.HemisphereLight(0xffffef,0x9caa95,1.9),sun=new T.DirectionalLight(0xffeac9,2);scene.add(hemi,sun,sun.target);
@@ -55,6 +55,8 @@ function makeAtlasWorld(canvas,reuse){
  const shadowSites=[];
  const treeGeo=new T.IcosahedronGeometry(1,1);
  function canopy(x,z,i){
+   if(!Roadside.clear(x,z,2.8) || shadowSites.some(t=>Math.hypot(x-t[0],z-t[1])<5.4)
+      || StreetLife.signals.some(q=>Math.hypot(x-q.p.x,z-q.p.z)<5))return;
    const size=1+.2*Math.sin(x+z);shadowSites.push([x,z,size]);
    box(x,1.65,z,.23,3.3,.25,0x6d6154);
    for(let j=0;j<5;j++){
@@ -65,7 +67,7 @@ function makeAtlasWorld(canvas,reuse){
    }
  }
  function tree(e,d,z,i){const p=N.sample(e,d,z);canopy(p.x,p.z,i)}
- const within=e=>e.pts.some(([x,z])=>Math.abs(x)<1300&&Math.abs(z)<1150);
+ const within=e=>N.surveyFrame && e.pts.some(([x,z])=>Math.abs(x)<1300&&Math.abs(z)<1150);
  if(N.roads.some(within)){
   District.geometry(T,fixed);box(0,-.42,0,2900,.7,2500,0xb7c6ae);
   for(const [i,[x,z]] of ShanghaiData.trees.entries()){
@@ -76,7 +78,7 @@ function makeAtlasWorld(canvas,reuse){
  for(const e of N.roads){
    for(let i=1;i<e.pts.length;i++){
      const a=e.pts[i-1],b=e.pts[i],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
-     if(Math.abs(x)<1170&&Math.abs(z)<990)continue;
+     if(N.surveyFrame && Math.abs(x)<1170&&Math.abs(z)<990)continue;
      const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
      const section=e.sections[i-1],half=section.width/2;
      box(x,-.5,z,len+12,.55,400,0xb6c5ae,ang);box(x,-.085,z,len+.3,.16,section.width,0x56646b,ang);
@@ -89,9 +91,15 @@ function makeAtlasWorld(canvas,reuse){
        const shift=side*(half-.18);box(x-Math.sin(ang)*shift,.016,z+Math.cos(ang)*shift,len,.025,.12,0xf0eee2,ang);
        const walk=side*(half+.85);box(x-Math.sin(ang)*walk,.055,z+Math.cos(ang)*walk,len,.16,1.7,0xbeb9ab,ang);
      }
-     for(let d=8;d<len;d+=24)tree(e,e.marks[i-1]+d,10,Math.floor(d));
+
    }
-   if(e.len>35){const p=N.sample(e,18,-(Routes.roadWidth(e,18)/2+.5));box(p.x,1.35,p.z,.09,2.7,.09,0x6c7574);textSign(e.name,p.x,2.8,p.z,p.ang)}
+   if(e.len>35){
+     const p=N.sample(e,18,-(Routes.roadWidth(e,18)/2+.5));
+     if(Roadside.clear(p.x,p.z,.4)){
+       box(p.x,1.35,p.z,.09,2.7,.09,0x6c7574);
+       textSign(e.name,p.x,2.8,p.z,p.ang);
+     }
+   }
  }
  // Add lane arrows and street furniture along the active corridor.
  const arrowVertices=[];
@@ -105,17 +113,15 @@ function makeAtlasWorld(canvas,reuse){
      const side=i%2?-1:1;
      const width=Routes.roadWidth(e,d);
      const verge=side*(width/2+1.1);
-     at(e,d,verge,2.7,.14,5.4,.14,0x626e70);
-     at(e,d,verge-side*.57,5.38,.32,.13,1.28,0x576567);
-     at(e,d,verge-side,5.28,.38,.07,.56,0xffedbe);
-     tree(e,d+5,verge+side*1.1,i);
-     tree(e,d,-verge-side*.9,i+1);
-     if(d+16<e.len-5)tree(e,d+16,verge+side*1.1,i+3);
-     if(i%4===0){
-       at(e,d+2,verge+side,.51,3,.16,.55,0x9c7756);
-       for(const shift of [.9,3.1])at(e,d+shift,verge+side,.25,.15,.5,.48,0x556164);
-       at(e,d+2,verge+side*1.35,1.45,3.7,2.8,.09,0x809e9f);
-       at(e,d+2,verge+side*.8,2.9,4,.16,1.7,0x405d67);
+     const p=N.sample(e,d,verge);
+     if(Roadside.clear(p.x,p.z,.3)){
+       at(e,d,verge,2.7,.14,5.4,.14,0x626e70);
+       at(e,d,verge-side*.57,5.38,.32,.13,1.28,0x576567);
+       at(e,d,verge-side,5.28,.38,.07,.56,0xffedbe);
+     }
+     if(!N.route.imagery && !(N.surveyFrame && Math.abs(p.x)<1170 && Math.abs(p.z)<990)){
+       const distance=d+5,offset=Routes.roadWidth(e,distance)/2+3.2;
+       tree(e,distance,side*offset,i);
      }
    }
  }
@@ -127,13 +133,19 @@ function makeAtlasWorld(canvas,reuse){
     box(b.x-side*Math.sin(b.ang)*5.02,y,b.z+side*Math.cos(b.ang)*5.02,10,.85,.04,0x6a8088,b.ang);
   }
  }
- const heads=StreetLife.signals.map(({p})=>{
-   box(p.x,1.7,p.z,.13,3.4,.13,0x626d70);box(p.x,3.8,p.z,.32,1.2,.4,0x253237,p.ang);
-   const lights=[0,1,2].map(i=>{const m=new T.Mesh(new T.SphereGeometry(.12,8,6),new T.MeshBasicMaterial());m.position.set(p.x-.19*Math.cos(p.ang),4.16-i*.32,p.z-.19*Math.sin(p.ang));scene.add(m);return m});
+ const heads=StreetLife.signals.map(({p,x,z})=>{
+   const nx=-Math.sin(p.ang),nz=Math.cos(p.ang);
+   const reach=2.5*Math.sign((p.x-x)*nx+(p.z-z)*nz);
+   const hx=p.x-reach*nx,hz=p.z-reach*nz;
+   box(p.x,2.9,p.z,.18,5.8,.18,0x626d70);
+   box((p.x+hx)/2,5.72,(p.z+hz)/2,.14,.16,Math.abs(reach),0x626d70,p.ang);
+   box(hx,5.52,hz,.38,1.45,.53,0x253237,p.ang);
+   const lights=[0,1,2].map(i=>{const m=new T.Mesh(new T.SphereGeometry(.17,10,8),new T.MeshBasicMaterial());m.position.set(hx-.21*Math.cos(p.ang),5.95-i*.44,hz-.21*Math.sin(p.ang));scene.add(m);return m});
    return lights;
  });
  for(const q of StreetLife.signals){
-  at(q.edge,q.d,N.section(q.edge,q.d).center,.067,.28,.02,N.section(q.edge,q.d).laneWidth-.12,0xe9e4d7);
+  const section=N.section(q.edge,q.d),span=section.one||section.count===1?section.width:section.width/2;
+  at(q.edge,q.d,(section.width-span)/2,.067,.28,.02,span-.16,0xe9e4d7);
   for(let z=-Routes.roadWidth(q.edge,q.d)/2+.4;z<Routes.roadWidth(q.edge,q.d)/2-.15;z+=.88)at(q.edge,q.d+3,z,.064,2.4,.018,.45,0xf3f1dc);
  }
  const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=64;
@@ -149,6 +161,7 @@ function makeAtlasWorld(canvas,reuse){
  });
  fixed.add(shadows);
  k.batchCity(fixed);fixed.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
+ const imagery=N.route.imagery?RouteImagery.ground(T,scene,onTerrainLoad):null;
  const tail=[],blink=[];
  function emitter(parent,x,y,z,color){const m=new T.Mesh(new T.BoxGeometry(.065,.16,.34),new T.MeshBasicMaterial({color}));m.position.set(x,y,z);parent.add(m);return m}
  
@@ -349,7 +362,7 @@ function makeAtlasWorld(canvas,reuse){
   r.setScissorTest(false);
  }
  return {draw,renderer:r,dispose(){
-  skyMap.dispose();labels.remove();overlay.remove();focusMaterial.dispose();outlineMat.dispose();
+  imagery?.close();skyMap.dispose();labels.remove();overlay.remove();focusMaterial.dispose();outlineMat.dispose();
   const resources=new Set();
   for(const graph of [scene,cloud,flat,mirrorScene])graph.traverse(m=>{
     if(m.geometry)resources.add(m.geometry);

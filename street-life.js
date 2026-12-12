@@ -4,7 +4,7 @@ const StreetLife=(()=>{
  const signals=[];
  function reset(){ends.length=0;length=0;
  for(const e of roads){length+=e.len;ends.push(length)}
- signals.splice(0,signals.length,...roads.filter(e=>e.len>50).map(edge=>{const d=edge.len-9;return {edge,d,p:N.sample(edge,d,Routes.roadWidth(edge,d)/2+.35),offset:Math.floor(edge.pts[0][0])%38}}));
+ signals.splice(0,signals.length,...Roadside.planSignals());
  }
  reset();
  function phase(t,offset){const u=((t+offset)%38+38)%38;return {color:u<16?'绿':u<19?'黄':'红',left:Math.ceil((u<16?16:u<19?19:38)-u)}}
@@ -69,7 +69,7 @@ const StreetLife=(()=>{
  }
  function apply(s,e,{limit,stop},lane){
    const ego=Trip.pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
-   const signal=signals.find(q=>q.edge===e);
+   const signal=signals.find(q=>q.edge===e && q.d>s.d+2.24);
    s.signalStop=null;
    if(signal){
      const f=phase(s.t,signal.offset);s.actual=f.color+' '+f.left+'s';s.cloud=s.cfg.link==='loss'&&Math.floor(s.t/5)%3===0?'消息丢失':phase(s.t+(s.cfg.link==='loss'?-6:3),signal.offset).color+' · 模拟';

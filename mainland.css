@@ -75,3 +75,5 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 @media(max-width:680px){#cab .console{width:43%;left:54%;padding:3px;gap:1px;grid-template-columns:minmax(32px,.8fr) 1fr}#cab .console b{font-size:10px}}
 #bookLab{display:flex;flex-direction:column;gap:9px}#bookLab>*{flex-shrink:0}#bookPlot{width:100%;height:210px}#bookMode{padding:8px;border-radius:6px}
 #bookTuning input{width:100%;accent-color:#99512f}#bookValue{float:right}#bookNotice:empty{display:none}#bookMethod,#bookResult{line-height:1.65}#bookResult{font-weight:600}.bookLinks{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+
+#imageryCredit{position:absolute;bottom:2px;right:4px;max-width:95%;background:#fff;color:#35434b;font:10px/1.3 system-ui;padding:2px 4px;z-index:4}

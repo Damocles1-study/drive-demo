@@ -1,7 +1,7 @@
 onmessage=({data})=>{
  try{
   self.workerRoute=data.route;self.workerStage=data.stage;
-  importScripts('shanghai-data.js','route-planner.js','network.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js');
+  importScripts('shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js');
   function simulate(c){
    const s=Trip.create(c),contacts=new Set();let first=null,visible=0,heard=false,red=0,laneFrames=0,minMargin=null;
    while(!s.done&&s.t<1500){
@@ -14,7 +14,7 @@ onmessage=({data})=>{
     }
     heard||=!!s.siren?.identified;if(s.tracks.length)visible+=Trip.dt;
     for(const a of s.actors)if(DriveChecks.contact(p,a,c.body==='suv'?2.05:1.92)){contacts.add(a.id);first??=s.t}
-    const q=StreetLife.signals.find(q=>q.edge.id===id);
+    const q=StreetLife.signals.find(q=>q.edge.id===id && q.d>d+2.25);
     if(q&&s.id===id&&d+2.25<q.d&&s.d+2.25>=q.d&&StreetLife.phase(s.t,q.offset).color==='红'){red++;first??=s.t}
    }
    return {c,t:s.t,done:s.done,contacts:[...contacts],first,heard,red,visible,laneFrames,minMargin};

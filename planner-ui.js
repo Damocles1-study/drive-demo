@@ -1,6 +1,6 @@
 (() => {
   const dialog=$('planner');
-  let map,tiles,drawing,overview,markers,path,selection,preview,picking='start',request=0;
+  let map,tiles,imagery,drawing,overview,markers,path,selection,preview,picking='start',request=0;
   let pins={start:N.route.start,end:N.route.end};
   const latLng=([lon,lat])=>[lat,lon];
   const routeLine=r=>r.steps.flatMap(s=>s.coords.map(latLng));
@@ -22,13 +22,20 @@
   function invalidate(){request++;preview=null;paint();message('选好两点后计算路线。')}
   function layers(){
     const online=$('provider').value==='online';
-    if(online){tiles.addTo(map);drawing.remove();overview.remove()}else{tiles.remove();overview.addTo(map);drawing.addTo(map);map.fitBounds([[31.218,121.454],[31.236,121.479]])}
+    for(const layer of [tiles,imagery,drawing,overview])layer.remove();
+    if($('satellite').checked)imagery.addTo(map);
+    else if(online)tiles.addTo(map);
+    else {overview.addTo(map);drawing.addTo(map)}
+    markers.eachLayer(m=>m.bringToFront());path?.bringToFront();
   }
   function open(){
     dialog.showModal();
     if(!map){
       map=L.map('geoMap',{preferCanvas:true,zoomControl:true}).setView([31.227,121.4665],15);
       tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+      imagery=L.tileLayer(RouteImagery.url,{maxZoom:19,attribution:RouteImagery.credit});
+      imagery.on('tileerror',()=>{if(dialog.open && map.hasLayer(imagery))message('部分影像未载入，可取消勾选卫星影像查看街图。')});
+      $('satellite').onchange=layers;
       tiles.on('tileerror',()=>{if(dialog.open&&$('provider').value==='online')message('部分联网底图未载入。可重试或切换上海离线街图。')});
       overview=L.layerGroup();
       L.polyline(MainlandRoads.map(([,pts])=>pts.map(latLng)),{color:'#a7b7a5',weight:1.2,interactive:false,smoothFactor:2}).addTo(overview);
@@ -47,6 +54,7 @@
       $('provider').onchange=()=>{layers();invalidate()};
       $('fitTrip').onclick=()=>map.fitBounds(preview?routeLine(preview):Object.values(pins).map(latLng),{padding:[25,25],maxZoom:17});
     }
+    $('satellite').checked=!!N.route.imagery;
     $('provider').value=N.route.source.includes('联网')?'online':'offline';
     layers();pins={start:N.route.start,end:N.route.end};preview=N.route;mode('start');paint();
     message('点击地图设置起点和终点。离线街图 © OpenStreetMap contributors，干线概图来自 Natural Earth。');
@@ -74,7 +82,7 @@
   };
   $('applyRoute').onclick=()=>{
     if(!preview)return;
-    dialog.close();activateRoute(preview);
+    dialog.close();activateRoute({...preview,imagery:$('satellite').checked});
   };
   $('lookRight').onclick=()=>{
     const cv=$('world'),on=cv.dataset.look!=='right';

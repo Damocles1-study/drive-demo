@@ -23,6 +23,7 @@ const SceneSensing = (() => {
     if(stageEdge===Network.roads[0])return;
     stageEdge=Network.roads[0];generated.clear();
     for(const b of additions)catalog.delete(b.id);additions=[];
+    if(Network.route.imagery)return;
     // Low-detail corridors have illustrative buildings, spaced clear of all drivable segments.
     const segments=Network.roads.flatMap(e=>e.pts.slice(1).map((b,i)=>[e.pts[i],b]));
     for(const e of Network.roads)for(let d=28;d<e.len-14;d+=55){

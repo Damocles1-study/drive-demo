@@ -1,1 +1,1 @@
-维护本项目时，先在本机 .private/journal.json 中原封不动追加用户的项目指令，按上海本地日期记录。实施后补充公开可核验的需求理解、处理结果、功能变化及潜在升级项。运行 node build-journal.cjs 发布明文项目日志。保留 .private 的 Git 忽略规则。页面每次打开均收起日志，访客可主动展开阅读。发布时同步更新 offline-worker.js 的缓存版本。
+维护本项目时，先在本机 .private/journal.json 中原封不动追加用户的项目指令，按上海本地日期记录。实施后补充公开可核验的需求理解、处理结果、功能变化及潜在升级项。运行 node build-journal.cjs 发布明文项目日志。保留 .private 的 Git 忽略规则。页面每次打开均收起日志，访客可主动展开阅读。发布时同步更新 offline-worker.js 的缓存版本。 每次完成项目更新后，默认发布到本项目的 GitHub Pages，并核对线上页面及更新资源。

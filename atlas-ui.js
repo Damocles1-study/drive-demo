@@ -9,7 +9,8 @@ const fields={
 const controls=$('settings');
 for(const [id,[label,choices]] of Object.entries(fields)){const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');sel.id=id;
  for(const [value,name] of Object.entries(choices))sel.add(new Option(name,value));sel.value=Tp.defaults[id];l.append(sel);controls.append(l)}
-let scene;try{scene=makeAtlasWorld($('world'))}catch(err){$('err').hidden=false;console.error(err)}
+function refreshTerrain(){if(!playing && frames[idx])drawWorld(frames[idx])}
+let scene;try{scene=makeAtlasWorld($('world'),undefined,refreshTerrain)}catch(err){$('err').hidden=false;console.error(err)}
 let frames=[],events=[],run,idx=0,playing=false,raf=0,last=0,carry=0,view=matchMedia('(min-width:1100px)').matches?'dual':'driver',reconstruct=false,eventRows=[],learned={};
 try{learned=JSON.parse(localStorage.getItem('atlasTravelCosts')||'{}')||{}}catch{}
 function shuffleSeed(){$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0]||1}
@@ -224,7 +225,7 @@ function activateRoute(route,stage=0,continuing=false,seed=null){
  if(!continuing){arrival={};if(seed==null)shuffleSeed();else $('seed').value=seed}
  N.install(route,stage);StreetLife.reset();mapCenter=null;mapFactor=1;
  const renderer=scene?.renderer;scene?.dispose();
- try{scene=makeAtlasWorld($('world'),renderer);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}
+ try{scene=makeAtlasWorld($('world'),renderer,refreshTerrain);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}
  try{sessionStorage.setItem('drive.route',JSON.stringify(route));sessionStorage.setItem('drive.stage',String(stage));sessionStorage.setItem('drive.config',JSON.stringify(cfg()))}catch{}
  document.dispatchEvent(new Event('itinerarychange'));build();start();
 }

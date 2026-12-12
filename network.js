@@ -69,5 +69,5 @@ const Network=(()=>{
   function drivingPoint(edge,d,reverse=false){return laneSample(edge,d,reverse?reverseLane:forwardLane)}
   function plan(from,to){const i=roads.findIndex(e=>e.a===from),j=roads.findIndex(e=>e.b===to);
     const path=i<0||j<i?[]:roads.slice(i,j+1);return {route:path.map(e=>e.id),cost:path.reduce((v,e)=>v+e.len/e.speed,0)}}
-  return {get route(){return route},get stage(){return stage},get stages(){return stages},get geo(){return geo},install,nodes,roads,byId,sample,section,drivingPoint,laneSample,plan};
+  return {get surveyFrame(){return project===Routes.project},get project(){return project},get route(){return route},get stage(){return stage},get stages(){return stages},get geo(){return geo},install,nodes,roads,byId,sample,section,drivingPoint,laneSample,plan};
 })();
