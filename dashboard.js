@@ -77,9 +77,72 @@
   // Score a separate replay in batches. Never page the entire drive back into
   // the cockpit's checkpoint cache or write audit events into the simulation.
   const scan=$('scanTrip'),info=$('scanInfo'),scanRows=$('scanRows');
+  const decisions=$('driverMoments'),summary=$('driverTotals');
+  function driverName(a){
+    return (a.direction>0?'同向':a.direction<0?'对向':'')+
+      (a.type==='car'?'轿车':a.type==='ambulance'?'救护车':'行人')+' '+a.id.replace(/^\D+/,'');
+  }
+  function showDrivers(s){
+    const box=$('driverLab');
+    box.hidden=s.cfg.meeting!=='traffic';
+    if(box.hidden||panel!=='audit'||!$('contactAudit').open)return;
+    const lines=s.actors.filter(a=>a.direction||a.crossWait).map(a=>{
+      const target=a.crossWait||a.target;
+      const peer=s.actors.find(q=>q.id===target);
+      return driverName(a)+'　'+(a.crossWait?'等待过街':a.action)+
+        (target?' · '+(peer?driverName(peer):target):'')+'　'+Math.abs(a.speed).toFixed(1)+' m/s';
+    });
+    $('driverNow').textContent=lines.join('\n')||'当前没有活跃机动车或等候行人';
+  }
+  $('contactAudit').ontoggle=()=>showDrivers(currentFrame());
+  // Count nose crossings from consecutive positions, independently of
+  // controller actions. Never connect across disappearance or re-entry.
+  function driverReview(){
+    const lines=StreetLife.signals.map(q=>{
+      const offset=N.roads.slice(0,q.edge.index).reduce((n,e)=>n+e.len,0);
+      return {forward:offset+q.d,reverse:offset+q.reverse,phase:q.offset};
+    });
+    const first=new Map();
+    let last=new Map(),red=0,passes=0,yellow=0,entries=0;
+    function add(f,tick){
+      const next=new Map();
+      for(const a of f.actors){
+        const action=a.crossWait?'等待过街':a.action;
+        if(action&&!['进入','起步','巡航'].includes(action)&&!first.has(action))first.set(action,tick);
+        if(!a.direction)continue;
+        const at=a.d+a.origin,old=last.get(a.id);
+        next.set(a.id,at);
+        if(old===undefined){entries++;continue}
+        const dir=Math.sign(at-old),half=DriveChecks.sizes[a.type][0]/2;
+        if(!dir)continue;
+        for(const q of lines){
+          const line=dir>0?q.forward:q.reverse;
+          if(dir*(line-old)<=half||dir*(line-at)>half)continue;
+          passes++;
+          const color=StreetLife.phase(f.t,q.phase).color;
+          if(color==='红')red++;
+          if(color==='黄')yellow++;
+          if(color!=='绿'&&!first.has(color+'灯越线'))first.set(color+'灯越线',tick);
+        }
+      }
+      last=next;
+    }
+    function render(){
+      summary.textContent='机动车进入 '+entries+' 次，拒绝生成 '+run.life.rejected+' 车步。连续可见时越线 '+
+        passes+' 次，其中黄灯 '+yellow+' 次、红灯 '+red+' 次。点击下方按钮查看首次记录。';
+      for(const [action,tick] of first){
+        const b=document.createElement('button');
+        b.textContent=action+' · '+playback.simSeconds(tick/5).toFixed(1)+' s';
+        b.dataset.tick=tick;b.onclick=()=>jump(tick);
+        decisions.append(b);
+      }
+    }
+    return {add,render};
+  }
   let scanning,serial=0;
   function cancelScan(){
     scanning?.abort();scanning=null;
+    decisions.replaceChildren();summary.textContent='复核本段后，可定位每种决策首次出现的时刻。';
     scan.textContent='复核本段';info.textContent='';scanRows.replaceChildren();
   }
   document.addEventListener('tripbuild',cancelScan);
@@ -89,6 +152,7 @@
     cancelScan();
     const controller=scanning=new AbortController();
     const audit=DriveLanes.createAudit(DriveChecks.sizes);
+    const review=run.cfg.meeting==='traffic'?driverReview():null;
     const index=frameIndex();
     scan.textContent='停止复核';
     info.textContent='正在重算本段…';
@@ -98,7 +162,7 @@
           const ref=index[this.frames.length];
           if(!ref||ref.id!==f.id||ref.t!==f.t||ref.p.x!==f.p.x||ref.p.z!==f.p.z)
             throw Error('复算轨迹不一致');
-          audit.add(f);
+          audit.add(f);review?.add(f,this.frames.length);
           this.frames.push(f.t);
         }
       }};
@@ -107,6 +171,7 @@
       if(controller!==scanning)return;
       const r=audit.report();
       if(r.frames!==index.length)throw Error('复算帧数不一致');
+      review?.render();
       const hits=r.findings.filter(e=>e.kind!=='uncertain');
       info.textContent=r.frames+' 帧 · 共 '+hits.length+' 对接触，其中自车 '+hits.filter(e=>e.types.includes('ego')).length+
         ' 对，首次在步间检出 '+hits.filter(e=>e.kind==='between').length+' 对。另有 '+(r.findings.length-hits.length)+
@@ -325,6 +390,7 @@
   document.addEventListener('tripbuild',()=>{inspected=null;clearJunction();$('laneRows').replaceChildren()});
   function update(s){
     scan.disabled=!!pendingTrip||!run;
+    if(s)showDrivers(s);
     showJunctions();
     if(!s)return;
     const text=navigation(s),sig=s.actual!=='—'?s.actual:'',level=s.id==='bay'&&s.p.h<-.4?'B1 地库':s.id==='express'&&s.surface.includes('隧道')?'隧道':s.p.h>4?'高架':'地面';

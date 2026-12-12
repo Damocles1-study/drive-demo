@@ -78,3 +78,9 @@
 - Routes.surveySegments 新增 way（本地道路数组下标）及 part（该条折线的终点下标），均为包内编号。graph.trace(lane,entry) 由路口向外返回 points、ids、width、offset、reason。向 reserve 传 search 为 graph.trace 时，paths 为重建后的试跑曲线，roads 为用于路缘核查的道路，extensions 是搜索到的不同相邻有向段数。越出路缘的 tick 是首次越界所在步的末帧，起点为 0。
 - DriveLanes.createAudit(DriveChecks.sizes) 的 add 按仿真帧顺序输入 p、cfg、actors、mode。report 返回 frames、pairs、steps（有前后帧的对象对步数）、guards、appearances、jumps、unknown、findings。首次接触或待核查的 tick 为步末帧号。kind 区分 endpoint、between、uncertain。jump 标记该步任一对象超过 2.05 m。时刻换算与原离散帧一致。
 - cfg.meeting 新增 smooth。对向车 view 记录距离、视角、建筑、车辆、互见之一，首次出现可能无值。u.seen 为末次互见的里程、速度大小与更新时刻，随同段检查点保存。对向车 speed 仍按逆向取负。原始导出和历史批测字段不变。
+
+## 周边交通
+
+- cfg.meeting 可选 traffic，行程设置中的「周边交通 → 独立驾驶」。沿用 smooth 的会车与保护字段。Roadside 模拟信号增加 reverse，以正向道路起点计算反向停止线里程，可超出原路段。转为全程里程后再比较。
+- 独立驾驶的机动车新增 direction（+1 同向、−1 对向）、cruise（目标速度大小）、action（当前决策）、可选 target 和 yieldTo。actor.id 不因方向改变。行人等待时 crossWait 为正在避让的对象 ID。origin + d 为段内路网累计里程。smooth 与 traffic 的 life.rejected 统计因自车近场保护拒绝生成的机动车车步，单一对象连续多步可重复累计。
+- [逐趟对照](drivers.json)中 generated 为初始用户记录数，含行人、车辆和施工等。motors 为本趟出现过的不同机动车 ID 数，entries 与 exits 计进出活动范围，末帧活跃不计退出。cars、peds 为对象帧数，moving 为连续帧有至少 1 mm 位移的机动车车步。longestWait、longestWalk 为相邻位移小于 1 mm 的最长连续步数。passes 为两方向总越线数，reversePasses 是其中反向次数。abrupt 为报告速度差分越界清单，maxStep 为机动车最大相邻位移。findings、guards、appearances、jumps 沿用全体复核。事件帧乘 0.2 为段内秒数。

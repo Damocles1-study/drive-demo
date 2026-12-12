@@ -1,16 +1,16 @@
 # 接续进度 · 2026-12-12
 
-**Stage 0、1 已通过。Stage 2 已增加连续通行带、全体接触复核与渐进让行。其他车辆与行人接触仍多。** [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261212-16，原始锚点 b476d6f。最近恢复点 codex/pre-conflicts-f240954、codex/pre-meeting-6e46a14、codex/pre-corridor-7b45bd8。
+**Stage 0、1 通过。Stage 2 已有可选的周边交通独立驾驶，仍有 10 对接触、近距保护及异常位移。** [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261212-17。原始锚点 b476d6f。最近恢复点 codex/pre-meeting-6e46a14、codex/pre-corridor-7b45bd8、codex/pre-agents-ee28be3。
 
 ## 下次收到“继续”
 
-1. 按 AGENTS.md 原样记录指令并读交接文档，检查 git status、远端和本地独立 Node 环境。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放在 PATH 前端。按[验收记录](BENCHMARK.md)运行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run traffic、pnpm run weather、pnpm run dynamics。
-2. **下一项为 Stage 2 其他机动车的独立让行、跟驰及守灯**。从[六天气逐趟数据](dynamics.json)的连续路线 0、柔和日照、种子 20261212、舒适度 2、渐进让行开始。步 178 同向轿车42 与过街行人3 接触，步 1815 与对向车9 接触。保留三组对照，另建实验组。从上一步统一观测决策，避免按数组顺序读到未来状态。复核生成、等待和退出，防止靠冻结、隐藏、删除对象或超时规避接触。加测非自车越线、位移和制动力。
-3. 继续排查 5 帧近场停车、7 帧近距出现保护与自车 4 次单步超过 2.05 m。路口原 27 例中 14 例驶离仍越界，13 例仍短。保留原路幅与假设避让带，检查车辆转向与曲线，避免借用相邻路口。推进远区投影和跨段状态。重要改动前建恢复标签。建立真实测量的 tests/stage-2.mjs，未集成时保留 BLOCKED。
-4. 修改 src 相关模块后运行 node build-clock.mjs，生成主站 playback.js、chunks.js、lanes.js。dist 不发布。更新文档、明文日志与缓存版本，回归后发布并核对线上页面和资源。
+1. 按 AGENTS.md 原样记录指令并读交接文档。检查 git status、远端和本地独立 Node。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放在 PATH 前端。按[验收记录](BENCHMARK.md)运行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run traffic、pnpm run weather、pnpm run dynamics 和 pnpm run drivers。
+2. **下一项为 Stage 2 参与者进入范围时的连续性与施工绕行**。保留 [144 趟对照](drivers.json) 与原阈值。连续路线 9、种子 20261212、舒适度 2、traffic，强光及夜间步 1494、小雨步 1497、浓雾步 1621，刚进入 160 m 范围的车或人已重叠。尝试在显示范围外提前统一积分和占用检查，独立计分覆盖提前积分区间。不可只移动裁剪边界、隐藏冲突或延迟生成消除失败。路线 3 的行人22 与施工锥桶0 六天气均接触，保留原锥桶和行人目标，试连续绕行，量化绕行长度、停等、速度和净空。
+3. 复查三帧近距出现保护、暴雨路线 9 的一次拒绝生成、晴天路线 11 步 2740 自车单步 2.05919 m。再做路口预约与独立驾驶集成、接缝、远区投影与交通状态交接。重要改动前建恢复标签。建立真实测量的 tests/stage-2.mjs，未集成时保留 BLOCKED。
+4. 修改 src 下模块后执行 node build-clock.mjs，生成 playback.js、chunks.js、lanes.js。dist 不发布。更新进度、验证记录、明文日志与缓存版本，回归后发布并核对线上页面和资源。
 
 ## 本轮证据与阻塞
 
-- [验收与复现](BENCHMARK.md#stage-2-连续通行带与全体接触复核)覆盖 363 次试跑和三种控制各 72 趟。原路宽单车排队 173 次完成且未检出接触或越界，其中 78 次原长度不足。原控制和原分段仍为默认。提前让行、渐进让行各有 414 对其他参与者接触，均未检出自车接触。渐进模式使用道路和真值保护。[第一版失败补丁](sight-only.patch)仅供独立副本复现。
-- [上轮接缝](continuity.json)为上海同一世界连续行驶，未换图传输。路口预约仍是独立实验，上海包缺法定转向限制。Stage 2–7 缺完整套件。
-- [原始基线](baseline.json)未覆盖。原 15 帧减速超限、2 帧真值保护和 60 次机动车跟踪编号变化仍保留。按需缓存只限制细节，未验证真机、长期内存、安装中断或多标签升级。尚无实采或实车安全结论。
+- [周边交通复核](BENCHMARK.md#stage-2-周边交通独立驾驶)中两组各 72 趟均到达，渐进让行与独立驾驶分别检出 414 对、10 对接触。其他机动车红灯越线 439 / 835 和 0 / 1161，所用反向线和相位都是推算。独立驾驶依赖真值与模拟弯道协商。两组交通活跃时长不同。默认原控制和原分段未变。
+- [连续通行带](corridor.json)原 27 个冲突难例在假设增设避让带时 14 个越出推算路缘、13 个仍短。路口试跑仍独立。上海包缺法定转向限制。[连续接缝](continuity.json)仅在同一世界内验证，未换图传输。
+- [原始基线](baseline.json)未覆盖。原 15 帧减速超限、2 帧真值保护和 60 次机动车跟踪编号变化仍保留。Stage 2–7 缺完整套件。未验证真机、长期内存、安装中断或多标签升级。尚无实采或实车安全结论。

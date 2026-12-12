@@ -249,7 +249,7 @@ function createSimulation(route, stage=0) {
    const previous=s.observations||new Map(), observations=new Map();
    for(const target of s.tracks){
      const gap=target.d-s.d;
-     if(target.type==='ped'&&gap>0&&gap<32&&Math.abs(target.z-laneGoal)<3.2)
+     if(target.type==='ped'&&(!target.crossWait||Math.abs(target.z-laneGoal)<1.8)&&gap>0&&gap<32&&Math.abs(target.z-laneGoal)<3.2)
        stop(target.d-4,'横道让行','跟踪到'+target.id+'占用过街通道，等待净空');
      if(target.type==='ebike'&&gap>0&&gap<17)
        limit(4.5,'混行控速','跟踪到'+target.id+'沿路缘行驶，留出侧向余量');
@@ -277,7 +277,7 @@ function createSimulation(route, stage=0) {
    if(c.sensor==='camera'&&s.viewRange<35)limit(5.8,'视觉降级','低对比目标距离不确定，缩短停车距离');
    // Compare perceived longitudinal envelopes throughout the requested lane change.
    for(const a of s.tracks){
-     if(a.background||a.d<=s.d||a.id==='环内车辆')continue;
+     if(a.background||a.crossWait&&Math.abs(a.z-s.lat)>=1.8||a.d<=s.d||a.id==='环内车辆')continue;
      const motor=a.type==='car'||a.type==='truck',clear=motor?2.12:a.type==='crop'?1.9:1.65;
      if(Math.abs(a.z-s.lat)>clear&&Math.abs(a.z-targetLane)>clear)continue;
      const gap=a.d-s.d-2.3-(motor?(a.type==='truck'?3.15:2.3):.9);

@@ -99,7 +99,7 @@ function createRoadside(Network) {
           const half=edge.sections[i-1].width/2;
           const p=farPole(x,z,ang,depth,half);
           if(!p)continue;
-          signals.push({edge,d,p,x,z,offset:Math.floor(x+z)%38});
+          signals.push({edge,d,reverse:station+depth+4,p,x,z,offset:Math.floor(x+z)%38});
           lastStation=start+station;
         }
       }

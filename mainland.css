@@ -107,3 +107,8 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 @media(max-width:620px){.board #audit:has(#contactAudit[open]){height:auto}}
 #laneAudit .actionrow button,#scanRows button{color:#243f42;background:#f5eee2}
 #laneAudit .actionrow button:hover,#scanRows button:hover{background:#d9ebe6}
+#driverLab{margin:10px 0;padding:10px;background:#e9efea;border:1px solid #b3c8bb;border-radius:7px;color:#23473f}
+#driverNow{font-size:12px;line-height:1.75;white-space:pre-line;font-variant-numeric:tabular-nums}
+#driverMoments{display:flex;gap:5px;flex-wrap:wrap}
+#driverMoments button{background:#fcfaf5;border:1px solid #98b7aa;color:#184d45;padding:4px 7px;font-size:12px}
+#driverMoments button:hover{background:#d0e5de}

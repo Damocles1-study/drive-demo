@@ -132,6 +132,40 @@ try{
     assert.ok(smooth.arrival&&smooth.equal)
     assert.ok(smooth.speeds[0]===-4&&smooth.speeds[1]>-4&&smooth.speeds[2]<0&&smooth.speeds[3]===0)
     assert.equal(smooth.view,'视角')
+    await page.evaluate(async route=>{
+      $('meeting').value='traffic'
+      await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false})
+      pause()
+    },fixedRoutes()[0])
+    await page.click('[data-panel="audit"]')
+    await page.click('#contactAudit summary')
+    await page.click('#scanTrip')
+    await page.waitForFunction(()=>$('scanTrip').textContent==='再次复核')
+    assert.match(await page.textContent('#scanInfo'),/3375 帧 · 共 0 对接触/)
+    assert.match(await page.textContent('#driverTotals'),/越线 15 次.*红灯 0 次/)
+    for(const label of ['让行人','等灯','跟驰','等待过街']){
+      const button=page.locator('#driverMoments button').filter({hasText:label})
+      await button.click()
+      assert.equal(await page.evaluate(()=>playback.tick),Number(await button.getAttribute('data-tick')))
+      assert.ok((await page.textContent('#driverNow')).includes(label))
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&
+      !$('projectLog').open&&!playback.playing&&$('runTag').dataset.engine==='worker'))
+    if(process.env.CAPTURE){
+      await page.locator('#driverLab').screenshot({path:'.bench/drivers-'+mobile+'.png'})
+    }
+    const matched=await page.evaluate(()=>{
+      const sync=simulateHere({config:cfg()})
+      return [178,1815,0,2048,100,frames.length-1].every(i=>
+        JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors))
+    })
+    assert.ok(matched)
+    assert.ok(await page.evaluate(async()=>{
+      $('scanTrip').click()
+      const started=$('scanTrip').textContent==='停止复核'
+      await build()
+      return started&&!$('driverMoments').childElementCount&&!$('scanInfo').textContent
+    }))
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()

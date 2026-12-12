@@ -50,7 +50,9 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    }
    for(const u of users)if(u.type==='car'||u.type==='ambulance')
      u.oncoming=twoWay.find(q=>q.from+10<u.d&&u.d<=q.to);
-   return {users,history:[],positions:new Map()};
+   const life={users,history:[],positions:new Map()};
+   if(s.cfg.meeting==='traffic'||s.cfg.meeting==='smooth')life.rejected=0;
+   return life;
  }
  const sampleRate=4000,block=64;
  function tone(t){return Math.floor(t/.6)%2?750:500}
@@ -77,19 +79,20 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  // Scan potential occupied stations, not the future frames of this run.
  function meetingLimit(s,along,d,u,id,stop,stopping=0){
    const approach=u.type==='ambulance'?7:4,gap=d-along;
-   const range=s.cfg.meeting==='smooth'?5*(10+approach):Math.min(5*(10+approach),s.viewRange);
+   const range=(s.cfg.meeting==='smooth'||s.cfg.meeting==='traffic')?5*(10+approach):Math.min(5*(10+approach),s.viewRange);
    if(u.wait){
      if(along<u.wait.clear)return d<=u.wait.line;
      delete u.wait;
    }
    if(!u.oncoming||gap<0||gap>range)return false;
+   const coordinated=s.cfg.meeting==='traffic';
    const sweep=[];
    for(let at=d;at>=Math.max(u.oncoming.from,along-5);at-=.5){
      const edge=edgeAt(at),p=N.drivingPoint(edge,at-ends[edge.index]+edge.len,true);
      sweep.push({at,x:p.x,pz:p.z,y:p.h,ang:p.ang+Math.PI,type:u.type});
    }
    let first=Infinity,last=0,near=-Infinity;
-   for(let step=0;step<=Math.min(23,gap+5);step+=.5){
+   for(let step=0;step<=Math.min(coordinated?40:23,gap+5);step+=.5){
      const p=point(along+step);
      const hit=sweep.find(a=>DriveChecks.contact(p,a,s.cfg.body==='suv'?2.35:2.22));
      if(!hit)continue;
@@ -98,8 +101,9 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    if(!Number.isFinite(first))return false;
    // Give ego priority only with a 3 m lead. Hold the opposing vehicle
    // until ego clears the last overlap, even on a change of speed.
-   if(d-near>first+3&&d-near-2.25>=stopping){
-     u.wait={line:near+2.25,clear:along+last+1};
+   const buffer=coordinated?DriveChecks.sizes[u.type][0]/2+1:2.25;
+   if(d-near>first+3&&d-near-buffer>=stopping){
+     u.wait={line:near+buffer,clear:along+last+1};
      return false;
    }
    stop(s.d+first-2.25,'弯道会车让行',id+'的车身可能占用前方弯道，提前等待');
@@ -125,6 +129,106 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    if(distance===Infinity)return next;
    const cap=Math.sqrt(Math.max(0,(b*dt/2)**2+2*b*(distance-v*dt/2)))-b*dt/2;
    return Math.max(0,v-b*dt,Math.min(next,cap));
+ }
+ // Independent longitudinal decisions read only the previous tick. Station
+ // increases along the itinerary, including across a change of road name.
+ function driverPlan(car,others,ego,t,grip,range){
+   const dir=car.direction,at=car.origin+car.d,v=Math.abs(car.speed);
+   const half=DriveChecks.sizes[car.type][0]/2,b=4*grip;
+   let room=Infinity,action='巡航',target='';
+   function constrain(distance,reason,id){
+     const bounded=Math.max(0,distance);
+     if(bounded<room||bounded===room&&id<target){
+       room=bounded;action=reason;target=id;
+     }
+   }
+   for(const q of signals){
+     const line=ends[q.edge.index]-q.edge.len+(dir>0?q.d:q.reverse);
+     const gap=dir*(line-at)-half;
+     if(gap<0||gap>range)continue;
+     if(phase(t,q.offset).color!=='绿')constrain(gap-.65,'等灯',q.edge.name);
+   }
+   function follow(ahead,speed,front,id){
+     const gap=dir*(ahead-at);
+     if(gap<=0||gap>range)return;
+     // Retain space for geometry at curved joins. Assume the leader can
+     // brake harder than the follower and reserve 1.1 s of headway.
+     constrain(gap-half-front-3.5-v*1.1+speed*speed/(2*5),'跟驰',id);
+   }
+   if(dir>0)follow(ego.at,ego.v,2.25,'自车');
+   for(const a of others){
+     if(a.id===car.id)continue;
+     const station=a.d+a.origin,gap=dir*(station-at);
+     if(!Number.isFinite(gap)||gap<0||gap>range)continue;
+     if(a.direction===dir){
+       follow(station,a.speed,DriveChecks.sizes[a.type][0]/2,a.id);
+     }else if(a.type==='ped'){
+       const edge=edgeAt(station),local=station-ends[edge.index]+edge.len;
+       const lateral=a.z-dir*N.section(edge,local).center;
+       if(a.crossWait&&Math.abs(lateral)>=1.8)continue;
+       const cross=a.speed*Math.sin(a.ang-N.sample(edge,local).ang);
+       // Predict lateral occupation from nose arrival through rear clearance.
+       // Use a low speed floor while waiting to avoid an infinite prediction.
+       const enter=Math.max(0,(gap-half-1)/Math.max(v,2)-.5);
+       const leave=Math.min(5,(gap+half+1)/Math.max(v,2)+.5);
+       if(enter>leave)continue;
+       const y=lateral+cross*enter,z=lateral+cross*leave;
+       if(Math.min(y,z)<1.8&&Math.max(y,z)>-1.8)
+         constrain(gap-half-2,'让行人',a.id);
+     }
+   }
+   const next=approachSpeed(v,car.cruise,b,room);
+   const limited=next<Math.min(car.cruise,v+2*dt)-1e-6;
+   return {next,room,action:limited?action:next<car.cruise?'起步':'巡航',target:limited?target:''};
+ }
+ // Reserve a bend between two non-ego drivers. Sample each lane separately
+ // and give the driver with more braking space the duty to yield.
+ function reserveBends(actors,plans,grip){
+   const motors=actors.filter(a=>a.direction).sort((a,b)=>a.id<b.id?-1:1);
+   for(const f of motors)for(const r of motors){
+     if(f.direction!==1||r.direction!==-1)continue;
+     const start=f.origin+f.d,end=r.origin+r.d;
+     if(end-start>35||end-start<0)continue;
+     const backwards=[];
+     for(let d=end;d>=start-5;d-=.5){
+       const e=edgeAt(d),p=N.drivingPoint(e,d-ends[e.index]+e.len,true);
+       backwards.push({d,type:r.type,x:p.x,pz:p.z,y:p.h,ang:p.ang+Math.PI});
+     }
+     let front=Infinity,rear=Infinity;
+     for(let d=start;d<=end+5;d+=.5){
+       const p=point(d);
+       const hit=backwards.find(q=>Math.abs(q.d-d)<10&&DriveChecks.contact(p,q,DriveChecks.sizes[f.type][1]+.25));
+       if(hit){
+         front=Math.min(front,d-start);
+         rear=Math.min(rear,end-hit.d);
+       }
+     }
+     if(front===Infinity)continue;
+     const margin=(car,d)=>d-DriveChecks.sizes[car.type][0]/2-car.speed**2/(8*grip);
+     const yieldForward=f.yieldTo===r.id||r.yieldTo!==f.id&&margin(f,front)>margin(r,rear);
+     const car=yieldForward?f:r,plan=plans.get(car.id);
+     const room=Math.max(0,(yieldForward?front:rear)-DriveChecks.sizes[car.type][0]/2);
+     if(room>=plan.room)continue;
+     const v=approachSpeed(Math.abs(car.speed),car.cruise,4*grip,room);
+     plan.room=room;
+     plan.yieldTo=yieldForward?r.id:f.id;
+     if(v<plan.next){plan.next=v;plan.action='弯道避让';plan.target=plan.yieldTo}
+   }
+ }
+ // Do not enter the next occupied lane. A crossing in progress has
+ // priority. Wait outside the vehicle body, then resume the same oval.
+ function crossingBlocked(ped,nextZ,others,ego,grip){
+   const station=ped.origin+ped.d;
+   function committed(at,z,v,half,dir){
+     const gap=(station-at)*dir,side=Math.abs(z-ped.z);
+     if(side<1.8||side>2.5||Math.abs(z-nextZ)>=side)return false;
+     return gap>=-half-.8&&gap<=half+.8+v*dt+v*v/(8*grip);
+   }
+   if(committed(ego.at,ego.z,ego.v,2.25,1))return '自车';
+   let blocker;
+   for(const a of others)if(a.direction&&(!blocker||a.id<blocker)&&
+     committed(a.origin+a.d,a.z,Math.abs(a.speed),DriveChecks.sizes[a.type][0]/2,a.direction))blocker=a.id;
+   return blocker;
  }
  function apply(s,e,{limit,stop},lane,previousActors,grip){
    const ego=pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
@@ -164,6 +268,12 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
        s.actors.push({id,type,d,z:side,x:q.x,y:q.h,pz:q.z,ang:q.ang+Math.atan2(lateral,speed),speed,opacity:Math.min(1,(e.len-d)/7)});
      }
    }
+   const traffic=s.cfg.meeting==='traffic',plans=new Map(),prior=new Map();
+   if(traffic)for(const a of previousActors){
+     prior.set(a.id,a);
+     if(a.direction)plans.set(a.id,driverPlan(a,previousActors,{at:along,v:s.v},s.t,grip,s.viewRange));
+   }
+   if(traffic&&s.cfg.link!=='loss')reserveBends(previousActors,plans,grip);
    for(const [i,u] of s.life.users.entries()){
      const clock=(u.clock||0)+dt;u.clock=clock;
      if(u.type==='works'){
@@ -210,32 +320,58 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      const p=motor?N.drivingPoint(edge,d-ends[edge.index]+edge.len,speed<0):point(d,z),id=({lead:'同向轿车',dog:'路旁小犬',ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
      let a={id,type:u.type==='lead'?'car':u.type,x:p.x,y:p.h,pz:p.z,ang:p.ang+angle,d:d-origin,z,speed};
      const previous=s.life.positions.get(i);
-     const smooth=s.cfg.meeting==='smooth',meeting=(smooth||s.cfg.meeting==='yield')&&motor&&speed<0;
+     if(traffic&&u.type==='ped'&&prior.has(id)&&!u.retreat){
+       const old=prior.get(id),blocked=crossingBlocked(old,z,previousActors,{at:along,z:lane,v:s.v},grip);
+       if(blocked){
+         u.clock-=dt;
+         a={...old,d:old.d+old.origin-origin,speed:0,crossWait:blocked};
+       }
+     }
+     const smooth=s.cfg.meeting==='smooth'||traffic;
+     const meeting=motor&&(traffic||(smooth||s.cfg.meeting==='yield')&&speed<0);
+     if(traffic&&motor)Object.assign(a,{direction:Math.sign(speed),cruise:Math.abs(speed),action:'进入'});
      if(meeting){
        const adjacent=previous&&Math.abs(previous.at+dt-s.t)<1e-6&&
           Math.abs(d-(previous.d+previous.origin)-speed*dt)<1e-5;
        let wait=false;
        if(smooth&&adjacent){
-         const view=mutualView(ego,previous,previousActors,s.viewRange);
          const at=previous.d+previous.origin,v=Math.abs(previous.speed),b=4*grip;
-         if(view==='互见')u.seen={at,v,t:s.t};
-         // Bridge a brief loss with a constant-speed estimate. Existing
-         // reservations are released by ego distance even after sight is lost.
-         if(u.wait||u.seen&&s.t-u.seen.t<=2){
-           const estimate=u.wait?at:u.seen.at-u.seen.v*(s.t-u.seen.t);
-           meetingLimit(s,along,estimate,u,id,stop,v*v/(2*b));
+         const plan=plans.get(id);
+         let next=plan?.next??approachSpeed(v,Math.abs(speed),b,Infinity);
+         if(speed<0){
+           const view=mutualView(ego,previous,previousActors,s.viewRange);
+           a.view=view;
+           if(view==='互见'||traffic&&s.cfg.link!=='loss'&&at>=along&&at-along<=40)
+             u.seen={at,v,t:s.t};
+           // Bridge a brief loss with a constant-speed estimate. Existing
+           // reservations are released by ego distance even after sight is lost.
+           if(u.wait||u.seen&&s.t-u.seen.t<=2){
+             const estimate=u.wait?at:u.seen.at-u.seen.v*(s.t-u.seen.t);
+             meetingLimit(s,along,estimate,u,id,stop,v*v/(2*b));
+           }
+           if(u.wait){
+             const cap=approachSpeed(v,-speed,b,Math.max(0,at-u.wait.line));
+             if(cap<next){next=cap;if(traffic){a.action='会车';a.target='自车'}}
+           }
          }
-         const room=u.wait?Math.max(0,at-u.wait.line):Infinity;
-         const next=approachSpeed(v,-speed,b,room);
+         if(plan?.yieldTo)a.yieldTo=plan.yieldTo;
+         if(plan&&a.action!=='会车'){a.action=plan.action;a.target=plan.target}
          const travel=(v+next)*dt/2;
-         u.clock-=dt-travel/(-speed);
-         d=at-travel;
-         const road=edgeAt(d),q=N.drivingPoint(road,d-ends[road.index]+road.len,true);
-         a={...a,d:d-origin,x:q.x,pz:q.z,y:q.h,ang:q.ang+Math.PI,speed:-next,view};
+         u.clock-=dt-travel/Math.abs(speed);
+         d=at+Math.sign(speed)*travel;
+         const road=edgeAt(d),local=d-ends[road.index]+road.len,q=N.drivingPoint(road,local,speed<0);
+         a={...a,d:d-origin,x:q.x,pz:q.z,y:q.h,ang:q.ang+angle,speed:Math.sign(speed)*next};
+         if(traffic)a.z=Math.sign(speed)*N.section(road,local).center;
          if(u.wait&&next<1e-6)a.waiting='预约让行';
        }else if(!smooth)wait=meetingLimit(s,along,d,u,id,stop);
        else{
          delete u.seen;delete u.wait;
+         if(traffic){
+           const first=driverPlan({...a,origin},previousActors,{at:along,v:s.v},s.t,grip,s.viewRange);
+           const entrySpeed=Math.sqrt(8*grip*Math.max(0,first.room-.1));
+           a.speed=a.direction*Math.min(a.cruise,entrySpeed);
+           if(entrySpeed<a.cruise)a.action='入场限速';
+         }
          // Reappearance within a vehicle length has no previous sensor
          // sample. Retain a separate, explicit simulation protection event.
          if(Math.hypot(a.x-ego.x,a.pz-ego.z)<DriveChecks.sizes[a.type][0]){
@@ -248,12 +384,19 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
          if(wait||DriveChecks.contact(ego,a,2.18)){
            u.clock=clock-dt;
            a={...previous,d:previous.d+previous.origin-origin,speed:0,waiting:wait?'预约让行':'近场占用'};
+           if(traffic){a.action='近场占用';a.target='自车'}
          }
          if(a.waiting&&previous.waiting!==a.waiting)s.events.push({t:s.t,road:s.id,who:'弯道会车',msg:id+' · '+a.waiting});
-       }else if(DriveChecks.contact(ego,a,2.25))continue;
+       }else if(DriveChecks.contact(ego,a,2.25)){
+         if(smooth)s.life.rejected++;
+         continue;
+       }
        a.at=s.t;
      }else{
-       if(!previous&&DriveChecks.contact(ego,a,2.25))continue;
+       if(!previous&&DriveChecks.contact(ego,a,2.25)){
+         if(smooth&&motor)s.life.rejected++;
+         continue;
+       }
        if(previous&&DriveChecks.contact(ego,a,2.18)){
          a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=dt;
          if(u.type==='ped'&&!u.retreat)u.retreat={z:previous.z,side:previous.z>lane?1:-1};
@@ -280,5 +423,5 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    }
    return lane;
  }
- return {create,apply,phase,signals,listen,reset,mutualView,approachSpeed};
+ return {create,apply,phase,signals,listen,reset,mutualView,approachSpeed,driverPlan};
 }
