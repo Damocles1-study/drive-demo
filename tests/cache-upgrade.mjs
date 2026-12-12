@@ -5,7 +5,7 @@ import {read,route} from './fixture.mjs'
 import assert from 'node:assert/strict'
 
 // Optional local test. Keep the old page open through a service worker update.
-const revision=process.argv[2]??'d7724b7166f19c60935e00c42e6285e185a92eff'
+const revision=process.argv[2]??'cf6890b4be21f9b7999cf1b68dde2ae27febbe96'
 const previous=file=>execFileSync('git',['show',revision+':'+file],{maxBuffer:10e6})
 const oldWorker=previous('offline-worker.js').toString()
 const oldFiles=JSON.parse(oldWorker.match(/const files=(\[.*?\]);/)[1])
@@ -20,7 +20,7 @@ try{
  await page.addInitScript(route=>sessionStorage.setItem('drive.route',JSON.stringify(route)),route)
  await page.goto(url)
  await checkCache(page,oldWorker.match(/const version='(.+?)'/)[1],oldFiles)
- assert.equal(await page.evaluate(()=>typeof DrivePlayback),'undefined')
+ assert.equal(await page.evaluate(()=>typeof DrivePlayback !== 'undefined'),oldFiles.includes('playback.js'))
  upgrading=true
  const old=await page.evaluateHandle(()=>navigator.serviceWorker.controller)
  await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()})
@@ -31,6 +31,28 @@ try{
    await page.evaluate(()=>{$('probeRun').click()})
    await page.waitForFunction(()=>!$('probeRun').disabled)
    assert.equal(await page.locator('#probeOut .readout').count(),2)
+   // An unrefreshed page can still request the old automatic replay protocol.
+   await page.evaluate(async()=>{
+     const worker=new Worker('test-worker.js')
+     try{
+       await new Promise((resolve,reject)=>{
+         let next=0
+         const timer=setTimeout(()=>reject(Error('legacy replay timeout')),15000)
+         worker.onerror=e=>reject(Error(e.message))
+         worker.onmessage=({data})=>{
+           if(data.error||data.runId!=='upgrade'||data.stage!==N.stage||data.tick!==next)
+             return reject(Error('invalid legacy batch'))
+           next+=data.frames.length
+           if(data.finished){
+             clearTimeout(timer)
+             if(next!==frames.length)return reject(Error('incomplete legacy replay'))
+             resolve()
+           }
+         }
+         worker.postMessage({route:N.route,stage:N.stage,config:cfg(),replay:'upgrade'})
+       })
+     }finally{worker.terminate()}
+   })
  }
  await probe()
  console.log('old page/new worker offline probe passed')

@@ -7,6 +7,7 @@ function compareFrames() {
     if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b)){
       throw Error(path+' expected '+String(a)+' received '+String(b))
     }
+    if(a instanceof Map && b instanceof Map)return compare([...a],[...b],path+'.entries')
     if(![Array,Object].includes(a.constructor)||a.constructor!==b.constructor)
       throw Error(path+' unsupported or mismatched object')
     if(seen.get(a)===b)return
@@ -20,7 +21,7 @@ function compareFrames() {
   }
 }
 
-async function checkSnapshots(runId,readFrame) {
+async function checkSnapshots(runId,{readFrame,loadReplay}) {
   pause()
   const stage=N.stage,config=cfg(),original=frames
   const at=tick=>runId+'/'+stage+'/'+tick
@@ -37,39 +38,23 @@ async function checkSnapshots(runId,readFrame) {
   try{build()}finally{snapshot=pageSnapshot}
   if(!run.done||count!==original.length||count!==frames.length)throw Error(at(count)+' incomplete rebuild')
 
-  const worker=new Worker('test-worker.js')
-  let next=0,matched=0,forward=0,lastMs,firstMs
-  try{
-    await new Promise((resolve,reject)=>{
-      const timer=setTimeout(()=>reject(Error(at(next)+' worker timeout')),60000)
-      worker.onerror=e=>{clearTimeout(timer);reject(Error(at(next)+' '+e.message))}
-      worker.onmessage=({data})=>{
-        try{
-          if(data.error)throw Error(at(next)+' '+data.error)
-          if(data.runId!==runId||stage!==data.stage||data.tick!==next||!data.frames.length)
-            throw Error(at(next)+' invalid worker sequence')
-          const equal=compareFrames()
-          for(const frame of data.frames){
-            const tick=next++,key=at(tick),ctx={runId,stage,tick}
-            equal(frames[tick],frame,key+' worker')
-            const view=readFrame(frames[tick],ctx)
-            equal(view,readFrame(frame,ctx),key+' telemetry')
-            if(tick&&view.simMs!==lastMs+200)throw Error(key+' clock')
-            if(view.simMs>lastMs)forward++
-            matched++
-            firstMs??=view.simMs
-            lastMs=view.simMs
-          }
-          if(data.finished){
-            if(next!==count)throw Error(at(next)+' missing worker frames')
-            clearTimeout(timer)
-            resolve()
-          }
-        }catch(e){clearTimeout(timer);reject(e)}
-      }
-      worker.postMessage({route:N.route,stage,config,replay:runId})
-    })
-  }finally{worker.terminate()}
-  return {runId,stage,seed:config.seed,count,firstMs,lastMs,
-    mismatches:count-matched,clockRegressions:count-1-forward,replayDrift:count-repeated}
+  let matched=0,forward=0,lastMs,firstMs,batches=0
+  const result=await loadReplay({runId,stage,config,route:N.route},new AbortController().signal,
+    n=>{if(n!==Math.min(++batches*128,count))throw Error(at(n)+' batch size')})
+  if(result.frames.length!==count)throw Error(at(count)+' missing worker frames')
+  const equal=compareFrames()
+  for(const [tick,frame] of result.frames.entries()){
+    const key=at(tick),ctx={runId,stage,tick}
+    equal(frames[tick],frame,key+' worker')
+    const view=readFrame(frames[tick],ctx)
+    equal(view,readFrame(frame,ctx),key+' telemetry')
+    if(tick&&view.simMs!==lastMs+200)throw Error(key+' clock')
+    if(view.simMs>lastMs)forward++
+    matched++
+    firstMs??=view.simMs
+    lastMs=view.simMs
+  }
+  equal(run,result.state,at(count-1)+' final state')
+  return {result,row:{runId,stage,seed:config.seed,count,batches,firstMs,lastMs,
+    mismatches:count-matched,clockRegressions:count-1-forward,replayDrift:count-repeated}}
 }

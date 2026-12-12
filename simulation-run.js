@@ -57,10 +57,24 @@ function createRun() {
     return {runId:r.runId, stage:r.stage, tick:r.tick, frame};
   }
 
+  // Apply after sampling the decision tick, as in atlas-ui.chooseBay.
+  function chooseBay(bay) {
+    const {state} = current();
+    if (!state.dock || state.dock.chosen || !state.available?.includes(bay))
+      throw Error('Invalid parking decision');
+    state.cfg = {...state.cfg, bay};
+  }
+
+  function finalState() {
+    const {state} = current();
+    if (!state.done && state.t < 1500) throw Error('Run not finished');
+    return structuredClone(state);
+  }
+
   function dispose() {
     active = null;
     usedIds.clear();
     disposed = true;
   }
-  return {reset, step, snapshot, dispose};
+  return {reset, step, snapshot, chooseBay, finalState, dispose};
 }

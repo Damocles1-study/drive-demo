@@ -60,12 +60,13 @@ async function checkConsumers(report) {
     HTMLAnchorElement.prototype.click=function(){download=fetch(this.href).then(r=>r.json())}
     $('export').click()
   }finally{HTMLAnchorElement.prototype.click=click}
-  const {trajectory}=await download
+  const file=await download
+  const {trajectory}=file
   if(trajectory.length!==count)throw Error(at(0)+' export length')
   for(const [i,f] of frames.entries()){
     const row={t:f.t,x:f.p.x,z:f.p.z,heading:f.p.ang,gear:f.gear,v:f.v,energy:f.energy,
       road:f.id,mode:f.mode,cloud:f.cloud,signal:f.actual,rules:f.rules}
     check(JSON.stringify(row)===JSON.stringify(trajectory[i]),'export',i)
   }
-  return visits
+  return {visits,file}
 }

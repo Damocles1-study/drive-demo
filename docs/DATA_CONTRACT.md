@@ -18,7 +18,13 @@
 
 页面的 snapshot(s) 保留原调用方式。序列化器只采样当前 Network 和 Trip，不步进、不写状态。保留旧浅复制语义，cfg、ban、dock 有顶层副本，actors、tracks、preview 等仍可能共享引用。调用者不得修改。只有 readFrame 的投影独立冻结，旧导出 JSON 仍为轨迹摘要。
 
-测试 Worker 的独立回放消息为 `{route, stage, config, replay: runId}`，每次运行新建 Worker。响应 `{runId, stage, tick, frames, finished}` 中 tick 是批首索引，每批至多 128 帧，含首帧和末帧。finished 表示传输结束，抵达还需检查末帧 done。测试端核对批次连续、段号、运行标识、帧数与时间。重放以同一逻辑行程键对齐，验证器的场景名只在单次测试内有效。常规十二趟批测及专项对照不传 replay。
+## 回放批次
+
+- 测试端 [loadReplay](../src/chunks.ts) 为每段创建一个独立 Worker，发送 `{route, stage, config, replay: runId, pull: true, fork?}`。响应 `{runId, stage, tick, count, frames, finished, state?}`，tick 为批首序号，首批含第 0 帧。未结束批必须为 128 帧，末批为 1–128 帧，含末帧。finished 表示到达 done 或达到 1500 s 上限。仅最后一批带完整 Trip 末态副本，含 events、waits、history 与内部仿真数据，不作公开导出或可恢复检查点。
+- Worker 等到 `{action:'next',runId,stage,tick}` 才步进至下一批首帧，tick 应为上批 tick + count。错误请求序号、初始化或计算异常终止该任务，返回 `{runId,stage,tick,error}`，tick 指首个未交付批次的起点。已计算的残批不发送。`{action:'cancel',runId,stage}` 在消息间释放实例并确认 cancelled 与下一个 tick。控制消息的编号或段号不符则忽略。
+- 接收端忽略已关闭、编号或段号不匹配的回包。检查批首、数量、种子、逐帧时刻、完成标志及末态关键字段。每批等待上限 60 秒。AbortSignal 直接终止独占 Worker，无需等待取消确认。取消、协议错误、运算或传输失败均拒绝整段，不交付部分结果。进度回调只收到累计帧数。
+- 可选 fork 为 `{tick,bay}`。先保留选择时刻原帧，再确认当前仍可选择指定泊位，修改配置，从下一步生效。非法选择或错过分叉时刻报错。此测试从段首重算。主站常规导航从 osm0 出发，到站直接结束。
+- 旧回放不传 pull 时每批后通过定时任务继续发送，不要求确认，不发送末态。原十二趟批测及专项对照均不传 replay，保持原协议。
 
 ## 运行实例
 

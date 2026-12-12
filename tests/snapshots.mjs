@@ -23,18 +23,36 @@ export async function snapshots(consumers=false){
     await page.evaluate(checkLateReplies)
     await page.addScriptTag({path:'tests/legacy-snapshot.js'})
     await page.addScriptTag({path:'tests/snapshot-check.js'})
+    await page.addScriptTag({path:'tests/chunks.js'})
     await assert.rejects(page.evaluate(()=>{
       const changed=structuredClone(frames[0])
       changed.p.x+=0.001
       compareFrames()(frames[0],changed,'negative/0/0')
     }),/negative\/0\/0\.p\.x expected/)
     if(consumers)await page.addScriptTag({path:'tests/consumers.js'})
-    const results=await page.evaluate(async({longRoute,lib,consumers})=>{
-      const {readFrame}=await import(lib)
+    const {results,chunks}=await page.evaluate(async({longRoute,lib,consumers})=>{
+      const api=await import(lib)
+      const chunks=await checkChunks(api.loadReplay,longRoute)
       const results=[]
       async function collect(id){
-        const row=await checkSnapshots(id,readFrame)
-        if(consumers)row.visits=await checkConsumers(row)
+        const {row,result}=await checkSnapshots(id,api)
+        if(consumers){
+          const original=await checkConsumers(row)
+          const previous={frames,run,events}
+          try{
+            frames=result.frames
+            run=result.state
+            events=run.events
+            refreshJournal()
+            const worker=await checkConsumers(row)
+            compareFrames()(original.file,worker.file,id+' export')
+            compareFrames()(original.visits,worker.visits,id+' visits')
+            row.visits=worker.visits
+          }finally{
+            ;({frames,run,events}=previous)
+            refreshJournal()
+          }
+        }
         results.push(row)
       }
       for(const [label,button] of [['shanghai'],['van','trackingLesson'],['corner','cornerLesson']]){
@@ -52,8 +70,9 @@ export async function snapshots(consumers=false){
           throw Error('stage '+stage+' discontinuity')
         await collect('long')
       }
-      return results
+      return {results,chunks}
     },{longRoute,consumers,lib:'data:text/javascript;base64,'+Buffer.from(read('dist/replay.mjs')).toString('base64')})
+    console.log('Chunks',chunks)
     assert.equal(results[0].count,1204)
     assert.ok(results.length>=5)
     for(let i=4;i<results.length;i++)assert.equal(results[i].firstMs,results[i-1].lastMs)

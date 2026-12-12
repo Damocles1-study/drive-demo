@@ -1,24 +1,72 @@
 importScripts('shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js','snapshot.js','simulation-run.js');
+
+// One active replay per worker. In pull mode no step beyond the last
+// transmitted frame is taken until the reader requests the next batch.
+let activeReplay;
+function release(job) {
+  if (job.timer !== undefined) clearTimeout(job.timer);
+  job.run.dispose();
+  activeReplay = null;
+}
+function fail(job, error) {
+  const {runId, stage, tick} = job;
+  release(job);
+  postMessage({runId, stage, tick, error:String(error.message || error)});
+}
+function produce(job) {
+  if (activeReplay !== job) return;
+  const {runId, stage, tick, run, fork} = job;
+  try {
+    const frames = [];
+    let finished;
+    do {
+      if (job.tick && !run.step()) throw Error('Unexpected end of replay');
+      const sample = run.snapshot();
+      if (sample.tick !== job.tick) throw Error('Replay tick mismatch');
+      frames.push(sample.frame);
+      if (fork && fork.tick === job.tick) run.chooseBay(fork.bay);
+      finished = sample.frame.done || sample.frame.t >= 1500;
+      if (finished && fork && fork.tick > job.tick) throw Error('Missing parking decision tick');
+      job.tick++;
+    } while (!finished && frames.length < 128);
+    const batch = {runId, stage, tick, frames, count:frames.length, finished};
+    if (finished && job.pull) batch.state = run.finalState();
+    postMessage(batch);
+    if (finished) release(job);
+    else if (!job.pull) job.timer = setTimeout(() => produce(job), 0);
+  } catch (error) {
+    job.tick = tick;
+    fail(job, error);
+  }
+}
+function replayMessage(data) {
+  if (data.action === 'cancel' || data.action === 'next') {
+    const job = activeReplay;
+    if (!job || job.runId !== data.runId || job.stage !== data.stage) return;
+    if (data.action === 'cancel') {
+      release(job);
+      postMessage({runId:job.runId, stage:job.stage, tick:job.tick, cancelled:true});
+    } else if (job.pull) {
+      if (job.tick !== data.tick) return fail(job, Error('Unexpected request tick'));
+      produce(job);
+    }
+    return;
+  }
+  if (activeReplay) release(activeReplay);
+  const {replay:runId, stage=0, route, config, fork} = data;
+  const job = activeReplay = {runId, stage, tick:0, run:createRun(), pull:data.pull === true, fork};
+  try {
+    if (fork && (!Number.isSafeInteger(fork.tick) || fork.tick < 0 || typeof fork.bay !== 'string'))
+      throw Error('Invalid parking fork');
+    job.run.reset({runId, stage, route, config});
+    produce(job);
+  } catch (error) { fail(job, error) }
+}
+
 onmessage=({data})=>{
+ if ('replay' in data || data.action === 'next' || data.action === 'cancel') return replayMessage(data);
  const send=message=>postMessage(data.runId===undefined?message:{...message,runId:data.runId});
  try{
-  if(data.replay){
-   const replay=createRun();
-   try{
-    replay.reset({runId:data.replay,route:data.route,stage:data.stage,config:data.config});
-    let batch=[];
-    for(;;){
-     const {runId,stage,tick,frame}=replay.snapshot();
-     batch.push(frame);
-     const finished=!replay.step();
-     if(batch.length===128||finished){
-      postMessage({runId,stage,tick:tick+1-batch.length,frames:batch,finished});
-      batch=[];
-     }
-     if(finished)return;
-    }
-   }finally{replay.dispose()}
-  }
   const {Network,Trip,StreetLife,DriveChecks}=createSimulation(data.route,data.stage);
   function simulate(c){
    const s=Trip.create(c),contacts=new Set();let first=null,visible=0,heard=false,red=0,laneFrames=0,minMargin=null;

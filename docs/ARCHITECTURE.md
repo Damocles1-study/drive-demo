@@ -37,7 +37,9 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
    - 驾驶台当前使用一个兼容实例，切段仍调用 install 和 reset。主线程尚未改用 Worker 预演。
 4. **统一播放时钟已接入驾驶台**。恢复点 `codex/pre-clock-d7724b7`。由 [src/playback.ts](../src/playback.ts) 生成根目录 playback.js，作为经典脚本在 atlas-ui 前加载。修改源文件后执行 `node build-clock.mjs`，`pnpm run build` 会检查产物与源码一致。预缓存 38 个文件，dist 仍不发布。
    - 每次显示从一个游标生成同一份展示帧，三维场景、导航、仪表和当前面板共用。跳转、暂停和切换视角时使镜面缓存失效，下次驾驶席绘制重画三镜，正常播放仍轮换刷新。教学计分、导出及控制读取离散样本。详见[播放时间](DATA_CONTRACT.md#播放时间)。
-5. 下一步将同步预演迁移到 Worker，分批处理、检查取消，建立周期检查点与有限窗口回放。先验证重算、切路、历史入口、离线与导出等价性，再切换常规驾驶入口。
+5. **可取消的分块预演已在测试环境验证**。恢复点 `codex/pre-chunks-cf6890b`。test-worker.js 在一条消息中最多生成 128 帧，按请求继续，兼容旧回放自动发送。新增 [TypeScript 接收端](../src/chunks.ts) 随独立回放库构建，Playwright 在断网页面注入。每次请求独立创建 Worker，先在私有数组校验整段，成功后一次交付。协议和取消边界见[回放批次](DATA_CONTRACT.md#回放批次)。缓存 11 保留原 38 个文件。
+   - [验收](BENCHMARK.md#stage-1-分块预演验证) 在浏览器用两套数据分别驱动七个入口，核对完整导出。正常驾驶台仍由 atlas-ui.build 同步填充 frames、run 与 events。尚未改变首屏响应或内存上限。
+   - 下一步接入主站时，需统一异步完成、失败回退与已取消三种结果。逐一处理 start、finishStage、教学进出、定位到批测异常帧、改配置及泊位选择等依赖 build 立即完成的调用点。避免新路网和上一段画面混用。之后做检查点与有限窗口。
 6. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
 
 本地与远端恢复点为 tag `codex/pre-2.0-b476d6f`。可在干净工作区用 `git switch -c codex/recover-2-0 codex/pre-2.0-b476d6f` 复核。回退发布按提交 revert，保留后续日志，升新缓存版本再发，避免强推或复用旧缓存键。

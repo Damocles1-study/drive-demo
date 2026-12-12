@@ -10,12 +10,15 @@ export const longRoute = maps.offline([121.46,31.23],[121.478,31.22])
 
 // Execute the classic worker and its own dependency list in a fresh realm.
 export function worker(input) {
-  const results=[]
+  const results=[],timers=new Set()
   const ctx=vm.createContext({structuredClone,postMessage:r=>results.push(structuredClone(r)),
+    // Drain legacy auto-push turns synchronously in this Node-only fixture.
+    setTimeout:fn=>{timers.add(fn);return fn},clearTimeout:fn=>timers.delete(fn),
     importScripts:(...files)=>vm.runInContext(load(files),ctx)})
   ctx.self=ctx
   vm.runInContext(read('test-worker.js'),ctx)
   ctx.onmessage({data:input})
+  for(const task of timers){timers.delete(task);task()}
   if(results.at(-1)?.error) throw Error(results.at(-1).error,{cause:results.at(-1)})
   return results
 }

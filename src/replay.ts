@@ -74,3 +74,4 @@ export function readFrame(frame: LegacyFrame, context: ReplayContext) {
 export type ReplayFrame = ReturnType<typeof readFrame>
 
 export {PlaybackClock, displayFrame} from './playback'
+export {loadReplay} from './chunks'
