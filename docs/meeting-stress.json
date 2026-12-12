@@ -1,0 +1,142 @@
+[
+  {
+    "weather": "glare",
+    "meeting": "legacy",
+    "arrivals": 12,
+    "guards": 7,
+    "red": 0,
+    "contacts": [
+      {
+        "route": 5,
+        "t": 352,
+        "id": "救护车39"
+      },
+      {
+        "route": 10,
+        "t": 185.6,
+        "id": "对向车22"
+      }
+    ],
+    "timeouts": []
+  },
+  {
+    "weather": "glare",
+    "meeting": "yield",
+    "arrivals": 12,
+    "guards": 1,
+    "red": 0,
+    "contacts": [],
+    "timeouts": []
+  },
+  {
+    "weather": "drizzle",
+    "meeting": "legacy",
+    "arrivals": 12,
+    "guards": 8,
+    "red": 0,
+    "contacts": [
+      {
+        "route": 10,
+        "t": 185.6,
+        "id": "对向车22"
+      }
+    ],
+    "timeouts": []
+  },
+  {
+    "weather": "drizzle",
+    "meeting": "yield",
+    "arrivals": 12,
+    "guards": 1,
+    "red": 0,
+    "contacts": [],
+    "timeouts": []
+  },
+  {
+    "weather": "storm",
+    "meeting": "legacy",
+    "arrivals": 12,
+    "guards": 9,
+    "red": 0,
+    "contacts": [
+      {
+        "route": 11,
+        "t": 261.4,
+        "id": "对向车26"
+      },
+      {
+        "route": 11,
+        "t": 562.8,
+        "id": "对向车28"
+      }
+    ],
+    "timeouts": []
+  },
+  {
+    "weather": "storm",
+    "meeting": "yield",
+    "arrivals": 12,
+    "guards": 0,
+    "red": 0,
+    "contacts": [],
+    "timeouts": []
+  },
+  {
+    "weather": "fog",
+    "meeting": "legacy",
+    "arrivals": 12,
+    "guards": 8,
+    "red": 0,
+    "contacts": [
+      {
+        "route": 11,
+        "t": 261.4,
+        "id": "对向车26"
+      },
+      {
+        "route": 11,
+        "t": 562.8,
+        "id": "对向车28"
+      }
+    ],
+    "timeouts": []
+  },
+  {
+    "weather": "fog",
+    "meeting": "yield",
+    "arrivals": 12,
+    "guards": 0,
+    "red": 0,
+    "contacts": [],
+    "timeouts": []
+  },
+  {
+    "weather": "night",
+    "meeting": "legacy",
+    "arrivals": 12,
+    "guards": 11,
+    "red": 0,
+    "contacts": [
+      {
+        "route": 5,
+        "t": 352,
+        "id": "救护车39"
+      },
+      {
+        "route": 10,
+        "t": 185.6,
+        "id": "对向车22"
+      }
+    ],
+    "timeouts": []
+  },
+  {
+    "weather": "night",
+    "meeting": "yield",
+    "arrivals": 12,
+    "guards": 2,
+    "red": 0,
+    "contacts": [],
+    "timeouts": []
+  }
+]

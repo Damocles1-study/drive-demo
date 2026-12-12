@@ -1,0 +1,529 @@
+[
+  {
+    "continuous": false,
+    "meeting": "legacy",
+    "arrived": 12,
+    "red": 0,
+    "guard": 7,
+    "yieldTicks": 0,
+    "waitTicks": 0,
+    "emergencyTicks": 0,
+    "contacts": [
+      {
+        "route": 8,
+        "stage": 0,
+        "t": 261.4,
+        "id": "救护车21",
+        "step": 6.68684
+      }
+    ],
+    "oncomingOver2m": [
+      {
+        "route": 8,
+        "stage": 0,
+        "t": 261.4,
+        "id": "救护车21",
+        "step": 6.68684
+      }
+    ],
+    "seams": 0,
+    "commonActors": 0,
+    "actorStepMax": 0,
+    "trackPairs": 0,
+    "changedKeys": 0,
+    "signalPairs": 0,
+    "seamRows": []
+  },
+  {
+    "continuous": false,
+    "meeting": "yield",
+    "arrived": 12,
+    "red": 0,
+    "guard": 1,
+    "yieldTicks": 3,
+    "waitTicks": 23,
+    "emergencyTicks": 0,
+    "contacts": [],
+    "oncomingOver2m": [],
+    "seams": 0,
+    "commonActors": 0,
+    "actorStepMax": 0,
+    "trackPairs": 0,
+    "changedKeys": 0,
+    "signalPairs": 0,
+    "seamRows": []
+  },
+  {
+    "continuous": true,
+    "meeting": "legacy",
+    "arrived": 12,
+    "red": 0,
+    "guard": 7,
+    "yieldTicks": 0,
+    "waitTicks": 0,
+    "emergencyTicks": 0,
+    "contacts": [
+      {
+        "route": 10,
+        "stage": 0,
+        "t": 185.6,
+        "id": "对向车22",
+        "step": 5.79131
+      }
+    ],
+    "oncomingOver2m": [
+      {
+        "route": 5,
+        "stage": 0,
+        "t": 352.4,
+        "id": "救护车39",
+        "step": 683.68852
+      },
+      {
+        "route": 10,
+        "stage": 0,
+        "t": 185.6,
+        "id": "对向车22",
+        "step": 5.79131
+      }
+    ],
+    "seams": 19,
+    "commonActors": 75,
+    "actorStepMax": 1.20146,
+    "trackPairs": 9,
+    "changedKeys": 0,
+    "signalPairs": 273,
+    "seamRows": [
+      {
+        "route": 0,
+        "id": "net5",
+        "t": 244.4,
+        "step": 0.45666,
+        "speed": 4.20003,
+        "keys": []
+      },
+      {
+        "route": 0,
+        "id": "net9",
+        "t": 571.2,
+        "step": 0.34501,
+        "speed": 3.48279,
+        "keys": []
+      },
+      {
+        "route": 1,
+        "id": "net6",
+        "t": 313.2,
+        "step": 0.72766,
+        "speed": 4.20052,
+        "keys": [
+          [
+            "对向车4",
+            "T06",
+            "T06"
+          ]
+        ]
+      },
+      {
+        "route": 1,
+        "id": "net11",
+        "t": 671.2,
+        "step": 0.21391,
+        "speed": 4.22888,
+        "keys": [
+          [
+            "对向车4",
+            "T07",
+            "T07"
+          ]
+        ]
+      },
+      {
+        "route": 2,
+        "id": "net5",
+        "t": 305.6,
+        "step": 0.48684,
+        "speed": 4.00511,
+        "keys": [
+          [
+            "对向车4",
+            "T04",
+            "T04"
+          ]
+        ]
+      },
+      {
+        "route": 3,
+        "id": "net5",
+        "t": 309.6,
+        "step": 0.8382,
+        "speed": 4.17975,
+        "keys": []
+      },
+      {
+        "route": 4,
+        "id": "net4",
+        "t": 304.6,
+        "step": 0.30535,
+        "speed": 4.2,
+        "keys": [
+          [
+            "对向车4",
+            "T04",
+            "T04"
+          ]
+        ]
+      },
+      {
+        "route": 5,
+        "id": "net4",
+        "t": 277.2,
+        "step": 0.8415,
+        "speed": 4.2662,
+        "keys": []
+      },
+      {
+        "route": 5,
+        "id": "net12",
+        "t": 538.4,
+        "step": 0.32837,
+        "speed": 4.20432,
+        "keys": [
+          [
+            "对向车36",
+            "T14",
+            "T14"
+          ]
+        ]
+      },
+      {
+        "route": 6,
+        "id": "net7",
+        "t": 299.4,
+        "step": 0.31945,
+        "speed": 4.16932,
+        "keys": []
+      },
+      {
+        "route": 7,
+        "id": "net7",
+        "t": 275.8,
+        "step": 0.68631,
+        "speed": 4.24861,
+        "keys": []
+      },
+      {
+        "route": 8,
+        "id": "net4",
+        "t": 286.2,
+        "step": 0.12122,
+        "speed": 4.16694,
+        "keys": []
+      },
+      {
+        "route": 8,
+        "id": "net8",
+        "t": 590.8,
+        "step": 0.55847,
+        "speed": 4.18664,
+        "keys": [
+          [
+            "对向车29",
+            "T14",
+            "T14"
+          ]
+        ]
+      },
+      {
+        "route": 9,
+        "id": "net4",
+        "t": 256.8,
+        "step": 0.74743,
+        "speed": 4.19009,
+        "keys": []
+      },
+      {
+        "route": 9,
+        "id": "net8",
+        "t": 568.2,
+        "step": 0.19161,
+        "speed": 4.2,
+        "keys": [
+          [
+            "对向车27",
+            "T16",
+            "T16"
+          ]
+        ]
+      },
+      {
+        "route": 10,
+        "id": "net2",
+        "t": 254.8,
+        "step": 0.29676,
+        "speed": 4.19998,
+        "keys": []
+      },
+      {
+        "route": 10,
+        "id": "net8",
+        "t": 535.4,
+        "step": 0.34401,
+        "speed": 4.76515,
+        "keys": []
+      },
+      {
+        "route": 11,
+        "id": "net5",
+        "t": 237,
+        "step": 0.74449,
+        "speed": 4.2,
+        "keys": [
+          [
+            "对向车28",
+            "T10",
+            "T10"
+          ],
+          [
+            "同向轿车45",
+            "T05",
+            "T05"
+          ]
+        ]
+      },
+      {
+        "route": 11,
+        "id": "net10",
+        "t": 578.8,
+        "step": 0.58486,
+        "speed": 4.18055,
+        "keys": []
+      }
+    ]
+  },
+  {
+    "continuous": true,
+    "meeting": "yield",
+    "arrived": 12,
+    "red": 0,
+    "guard": 1,
+    "yieldTicks": 0,
+    "waitTicks": 24,
+    "emergencyTicks": 0,
+    "contacts": [],
+    "oncomingOver2m": [],
+    "seams": 19,
+    "commonActors": 75,
+    "actorStepMax": 1.20146,
+    "trackPairs": 9,
+    "changedKeys": 0,
+    "signalPairs": 273,
+    "seamRows": [
+      {
+        "route": 0,
+        "id": "net5",
+        "t": 244.4,
+        "step": 0.45666,
+        "speed": 4.20003,
+        "keys": []
+      },
+      {
+        "route": 0,
+        "id": "net9",
+        "t": 571.2,
+        "step": 0.34501,
+        "speed": 3.48279,
+        "keys": []
+      },
+      {
+        "route": 1,
+        "id": "net6",
+        "t": 313.2,
+        "step": 0.72766,
+        "speed": 4.20052,
+        "keys": [
+          [
+            "对向车4",
+            "T06",
+            "T06"
+          ]
+        ]
+      },
+      {
+        "route": 1,
+        "id": "net11",
+        "t": 671.2,
+        "step": 0.21391,
+        "speed": 4.22888,
+        "keys": [
+          [
+            "对向车4",
+            "T07",
+            "T07"
+          ]
+        ]
+      },
+      {
+        "route": 2,
+        "id": "net5",
+        "t": 305.6,
+        "step": 0.48684,
+        "speed": 4.00511,
+        "keys": [
+          [
+            "对向车4",
+            "T04",
+            "T04"
+          ]
+        ]
+      },
+      {
+        "route": 3,
+        "id": "net5",
+        "t": 309.6,
+        "step": 0.8382,
+        "speed": 4.17975,
+        "keys": []
+      },
+      {
+        "route": 4,
+        "id": "net4",
+        "t": 304.6,
+        "step": 0.30535,
+        "speed": 4.2,
+        "keys": [
+          [
+            "对向车4",
+            "T04",
+            "T04"
+          ]
+        ]
+      },
+      {
+        "route": 5,
+        "id": "net4",
+        "t": 277.2,
+        "step": 0.8415,
+        "speed": 4.2662,
+        "keys": []
+      },
+      {
+        "route": 5,
+        "id": "net12",
+        "t": 538.4,
+        "step": 0.32837,
+        "speed": 4.20432,
+        "keys": [
+          [
+            "对向车36",
+            "T14",
+            "T14"
+          ]
+        ]
+      },
+      {
+        "route": 6,
+        "id": "net7",
+        "t": 299.4,
+        "step": 0.31945,
+        "speed": 4.16932,
+        "keys": []
+      },
+      {
+        "route": 7,
+        "id": "net7",
+        "t": 275.8,
+        "step": 0.68631,
+        "speed": 4.24861,
+        "keys": []
+      },
+      {
+        "route": 8,
+        "id": "net4",
+        "t": 286.2,
+        "step": 0.12122,
+        "speed": 4.16694,
+        "keys": []
+      },
+      {
+        "route": 8,
+        "id": "net8",
+        "t": 590.8,
+        "step": 0.55847,
+        "speed": 4.18664,
+        "keys": [
+          [
+            "对向车29",
+            "T14",
+            "T14"
+          ]
+        ]
+      },
+      {
+        "route": 9,
+        "id": "net4",
+        "t": 256.8,
+        "step": 0.74743,
+        "speed": 4.19009,
+        "keys": []
+      },
+      {
+        "route": 9,
+        "id": "net8",
+        "t": 568.2,
+        "step": 0.19161,
+        "speed": 4.2,
+        "keys": [
+          [
+            "对向车27",
+            "T16",
+            "T16"
+          ]
+        ]
+      },
+      {
+        "route": 10,
+        "id": "net2",
+        "t": 254.8,
+        "step": 0.65963,
+        "speed": 4.19997,
+        "keys": []
+      },
+      {
+        "route": 10,
+        "id": "net8",
+        "t": 535.4,
+        "step": 0.34401,
+        "speed": 4.76515,
+        "keys": []
+      },
+      {
+        "route": 11,
+        "id": "net5",
+        "t": 237,
+        "step": 0.74449,
+        "speed": 4.2,
+        "keys": [
+          [
+            "对向车28",
+            "T10",
+            "T10"
+          ],
+          [
+            "同向轿车45",
+            "T05",
+            "T05"
+          ]
+        ]
+      },
+      {
+        "route": 11,
+        "id": "net10",
+        "t": 578.8,
+        "step": 0.58486,
+        "speed": 4.18055,
+        "keys": []
+      }
+    ]
+  }
+]

@@ -43,6 +43,7 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 7. **检查点与按需恢复**。恢复点 `codex/pre-window-720565c`。默认以 [ReplayWindow](../src/window.ts) 保存段内索引、周期检查点和至多两批完整细节。frameIndex() 用于全段检索、导航轨迹和原格式导出，frames[i] 供当前时刻和邻近帧使用。行程设置可切换整段保留。见[回放窗口](DATA_CONTRACT.md#回放窗口)与[实测](BENCHMARK.md#stage-1-驾驶台与回放窗口)。
 8. **Stage 2 路口连接核查**。恢复点 `codex/pre-lanes-ee2df07`。按需从 Routes.surveySegments 的上海离线段副本构建[有向车道图](../src/lanes.ts)，行驶记录可从当前段的几何接点定位采样。独立于原规划、控制、相位和碰撞检测。构建经典脚本统一执行 `node build-clock.mjs` 生成 playback.js、chunks.js 和 lanes.js。缓存 13 包含 40 个文件，dist 不发布。
 9. **路口仿真对照**。恢复点 `codex/pre-conflicts-f240954`。由 lanes.js 一并发布 [冲突区与独立试跑](../src/conflicts.ts)，缓存 14。dashboard 按选中的路口计算，展示与主时钟分离。没有灯杆也可核对地图点和试跑。测试专用的 createContinuous 仅在独立脚本作用域组装路网时临时将原分段铺平，保留道路切点，随后恢复原函数。此对照没有跨段检查点交接，也未在生产使用。
-10. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
+10. **独立预约及可选的主驾驶对照**。恢复点 `codex/pre-meeting-6e46a14`，缓存 15。路口 [预约](../src/meeting.ts) 由 lanes.js 导出。行程设置中的提前让行由 StreetLife 读取 cfg.meeting，独立于路口试跑。Routes.stages 在可选的上海连续模式中合并原道路列表，主线程、Worker、按需恢复和批测共用 route.continuous。切换时从原起点重算。原始分段和会车控制仍为默认，旧连续参考函数保留在测试侧。
+11. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
 
 本地与远端恢复点为 tag `codex/pre-2.0-b476d6f`。可在干净工作区用 `git switch -c codex/recover-2-0 codex/pre-2.0-b476d6f` 复核。回退发布按提交 revert，保留后续日志，升新缓存版本再发，避免强推或复用旧缓存键。

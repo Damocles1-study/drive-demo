@@ -67,6 +67,44 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
    const lo=c1*c1+s1*s1,hi=c2*c2+s2*s2,confidence=Math.min(1,2*Math.max(lo,hi)/(block*total));
    return {hz:hi>lo?750:500,confidence,level};
  }
+ function updateHeading(a,previous){
+   const dx=a.x-previous.x,dz=a.pz-previous.pz;
+   const yaw=Math.hypot(dx,dz)>.005?Math.atan2(dz,dx):previous.ang;
+   const turn=Math.atan2(Math.sin(yaw-previous.ang),Math.cos(yaw-previous.ang));
+   a.ang=previous.ang+Math.max(-2.4*dt,Math.min(2.4*dt,turn));
+ }
+ // Optional simulation comparison: both participants know the road geometry.
+ // Scan potential occupied stations, not the future frames of this run.
+ function meetingLimit(s,along,d,u,id,stop){
+   const approach=u.type==='ambulance'?7:4,gap=d-along;
+   const range=Math.min(5*(10+approach),s.viewRange);
+   if(u.wait){
+     if(along<u.wait.clear)return d<=u.wait.line;
+     delete u.wait;
+   }
+   if(!u.oncoming||gap<0||gap>range)return false;
+   const sweep=[];
+   for(let at=d;at>=Math.max(u.oncoming.from,along-5);at-=.5){
+     const edge=edgeAt(at),p=N.drivingPoint(edge,at-ends[edge.index]+edge.len,true);
+     sweep.push({at,x:p.x,pz:p.z,y:p.h,ang:p.ang+Math.PI,type:u.type});
+   }
+   let first=Infinity,last=0,near=-Infinity;
+   for(let step=0;step<=Math.min(23,gap+5);step+=.5){
+     const p=point(along+step);
+     const hit=sweep.find(a=>DriveChecks.contact(p,a,s.cfg.body==='suv'?2.35:2.22));
+     if(!hit)continue;
+     first=Math.min(first,step);last=step;near=Math.max(near,hit.at);
+   }
+   if(!Number.isFinite(first))return false;
+   // Give ego priority only with a 3 m lead. Hold the opposing vehicle
+   // until ego clears the last overlap, even on a change of speed.
+   if(d-near>first+3){
+     u.wait={line:near+2.25,clear:along+last+1};
+     return false;
+   }
+   stop(s.d+first-2.25,'弯道会车让行',id+'的车身可能占用前方弯道，提前等待');
+   return false;
+ }
  function apply(s,e,{limit,stop},lane){
    const ego=pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
    const signal=signals.find(q=>q.edge===e && q.d>s.d+2.24);
@@ -151,18 +189,30 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
      const p=motor?N.drivingPoint(edge,d-ends[edge.index]+edge.len,speed<0):point(d,z),id=({lead:'同向轿车',dog:'路旁小犬',ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
      let a={id,type:u.type==='lead'?'car':u.type,x:p.x,y:p.h,pz:p.z,ang:p.ang+angle,d:d-origin,z,speed};
      const previous=s.life.positions.get(i);
-     if(!previous&&DriveChecks.contact(ego,a,2.25))continue;
-     if(previous&&DriveChecks.contact(ego,a,2.18)){
-       a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=dt;
-       if(u.type==='ped'&&!u.retreat)u.retreat={z:previous.z,side:previous.z>lane?1:-1};
-     }
-     if(previous){
-       const dx=a.x-previous.x,dz=a.pz-previous.pz;
-       const yaw=Math.hypot(dx,dz)>.005?Math.atan2(dz,dx):previous.ang;
-       const turn=Math.atan2(Math.sin(yaw-previous.ang),Math.cos(yaw-previous.ang));
-       a.ang=previous.ang+Math.max(-2.4*dt,Math.min(2.4*dt,turn));
+     const meeting=s.cfg.meeting==='yield'&&motor&&speed<0;
+     if(meeting){
+       const wait=meetingLimit(s,along,d,u,id,stop);
+       // A wrapped itinerary or re-entry after culling has no adjacent pose.
+       if(previous&&Math.abs(previous.at+dt-s.t)<1e-6&&
+          Math.abs(d-(previous.d+previous.origin)-speed*dt)<1e-5){
+         updateHeading(a,previous);
+         if(wait||DriveChecks.contact(ego,a,2.18)){
+           u.clock-=dt;
+           a={...previous,d:previous.d+previous.origin-origin,speed:0,waiting:wait?'预约让行':'近场占用'};
+           if(previous.waiting!==a.waiting)s.events.push({t:s.t,road:s.id,who:'弯道会车',msg:id+' · '+a.waiting});
+         }
+       }else if(DriveChecks.contact(ego,a,2.25))continue;
+       a.at=s.t;
+     }else{
+       if(!previous&&DriveChecks.contact(ego,a,2.25))continue;
+       if(previous&&DriveChecks.contact(ego,a,2.18)){
+         a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=dt;
+         if(u.type==='ped'&&!u.retreat)u.retreat={z:previous.z,side:previous.z>lane?1:-1};
+       }
+       if(previous)updateHeading(a,previous);
      }
      a.origin=origin;
+     if(meeting)d=a.d+origin;
      a.opacity=Math.min(1,u.type==='lead'?(length-d)/8:1,(160-Math.abs(d-along))/22);
      if(['car','ambulance'].includes(u.type)){
        const from=u.oncoming?.from||0,to=u.oncoming?.to||length;

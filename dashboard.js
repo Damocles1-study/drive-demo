@@ -77,7 +77,10 @@
   // Inspect the active Shanghai route only on demand. This never edits a plan
   // or supplies turn permissions to control.
   let graph,inspected;
+  const discHelp=$('trialHelp').textContent;
+  const meetingFields=['strip','queueSize','trialSight'];
   function clearJunction(){
+    for(const id of meetingFields)$(id).onchange=null;
     $('junctionLab').hidden=true;
     $('trialMode').onchange=$('trialTick').oninput=$('trialHit').onclick=null;
   }
@@ -98,20 +101,34 @@
       ' 组。'+(paths.some(p=>p.short)?'短路段，停止线或出口超出原线段。':'')+
       (zone?'本线与其他进口的 '+example.conflicts+' 条路径冲突，选一条试跑。':'未找到其他进口的冲突路径，仅试跑本线。');
     mode.value='separate';
-    mode.disabled=!zone;
+    mode.disabled=false;
+    mode.querySelector('option[value="together"]').disabled=!zone;
+    for(const id of meetingFields)$(id).selectedIndex=0;
     const cv=$('trialMap'),g=cv.getContext('2d'),colors=['#006962','#9e4819'];
-    const scale=100/(model.reach+4);
+    let scale,sample;
     function line(points,color,width){
       g.beginPath();
       for(const [x,y] of points)g.lineTo(x,y);
       g.strokeStyle=color;g.lineWidth=width;g.stroke();
     }
     function paint(){
-      const sample=example[mode.value],tick=Number(slider.value),cars=sample.frames[tick];
+      const tick=Number(slider.value),cars=sample.frames[tick];
       g.setTransform(2,0,0,2,0,0);
       g.fillStyle='#f8f6ee';g.fillRect(0,0,320,216);
       g.save();g.translate(160,108);g.scale(scale,scale);g.translate(-model.center[0],-model.center[1]);
       g.lineCap='round';
+      if(sample.bay){
+        for(const [i,p] of paths.entries()){
+          const first=sample.frames[0].filter(c=>c.approach===i),last=first.at(-1);
+          const start=p.points[0],end=p.points.at(-1);
+          const extend=(q,ang,d)=>[q[0]+Math.cos(ang)*d,q[1]+Math.sin(ang)*d];
+          line([start,extend(start,p.inAngle,last.d-2.2)],'#e2e1d9',p.entryWidth);
+          line([end,extend(end,p.outAngle,Math.min(p.exitLength-model.reach,sample.setback+6))],'#e2e1d9',p.exitWidth);
+          if(sample.bay[i]&&$('strip').value==='added'){
+            line([last.point,first[0].point,start],'#d2dfcd',2.45);
+          }
+        }
+      }
       for(const p of model.paths)line(p.points,'#e2e1d9',2);
       for(const p of model.paths)line(p.points,'#bcc3bd',.8/scale);
       if(zone)for(const p of paths){
@@ -129,6 +146,13 @@
       }
       for(const [i,car] of cars.entries()){
         if(car.cleared)continue;
+        if(sample.bay){
+          g.save();g.translate(...car.point);g.rotate(car.angle);
+          g.fillStyle=colors[car.approach];g.fillRect(-2.2,-.96,4.4,1.92);
+          g.fillStyle='#fff';g.fillRect(.9,-.7,.48,1.4);
+          if(car.granted){g.strokeStyle='#da9820';g.lineWidth=1.4/scale;g.strokeRect(-2.2,-.96,4.4,1.92)}
+          g.restore();continue;
+        }
         const overlap=cars.length===2&&!cars.some(c=>c.cleared)&&
           Math.hypot(cars[0].point[0]-cars[1].point[0],cars[0].point[1]-cars[1].point[1])<.6;
         g.beginPath();g.arc(...car.point,1,0,2*Math.PI);
@@ -138,20 +162,36 @@
       }
       g.restore();g.fillStyle='#645d50';g.font='12px sans-serif';g.fillText('北 ↑',12,20);
       g.fillText((tick/5).toFixed(1)+' s',264,20);
+      if(sample.bay){
+        const owner=cars.find(c=>c.granted);
+        $('trialReadout').textContent=(owner?(owner.approach?'橙':'青')+'线第 '+(owner.row+1)+' 辆获准 · '+owner.v.toFixed(1)+' m/s':'当前无车占用')+
+          '　已驶离 '+cars.filter(c=>c.cleared).length+'/'+cars.length;
+        return;
+      }
       $('trialReadout').textContent=cars.map((c,i)=>(i?'橙线':'青线')+' · '+(c.cleared?'已驶离':c.color+'灯 '+c.v.toFixed(1)+' m/s')).join('　');
     }
     function change(){
-      const sample=example[mode.value],event=sample.events.find(e=>e.kind==='接触');
+      const reservation=mode.value==='reserve';
+      $('meetingOptions').hidden=!reservation;
+      $('trialHelp').textContent=reservation?
+        '青线为本线，橙线为另一进口。矩形车身 4.4 × 1.92 米，金边表示占用通行权。绿灯并看清信号后依次出发，车尾驶离才释放。避让带为假设，空间不足时仅显示拟议位置。':discHelp;
+      sample=reservation?DriveLanes.reserve(model,example.ids,example.phases,{
+        strip:$('strip').value==='added',depth:Number($('queueSize').value),visibility:Number($('trialSight').value)
+      }):example[mode.value];
+      scale=100/(model.reach+(reservation?sample.setback+8:4));
+      const event=sample.events.find(e=>e.kind==='接触');
       const crossed=sample.events.filter(e=>e.kind==='绿').length;
       slider.max=sample.frames.length-1;
+      slider.disabled=sample.frames.length===1;
       slider.value=event?event.tick+1:Math.min(10,Number(slider.max));
       hit.hidden=!event;
       hit.onclick=event?()=>{slider.value=event.tick+1;paint()}:null;
       const result=$('trialResult');
-      result.textContent='全程 '+crossed+' / '+paths.length+' 绿灯越线 · '+(event?'发生接触':sample.completed?'全部驶离，未检出接触':'到时仍有车未驶离');
+      result.textContent=sample.reason?sample.reason+' · 未完成':'全程 '+crossed+' / '+sample.frames[0].length+' 绿灯越线 · '+(event?'发生接触':sample.completed?'全部驶离，未检出接触':'到时仍有车未驶离');
       result.dataset.warning=String(!!event||!sample.completed);
       paint();
     }
+    for(const id of meetingFields)$(id).onchange=change;
     slider.oninput=paint;mode.onchange=change;change();
     lab.scrollIntoView({block:'nearest'});
   }

@@ -2,6 +2,7 @@
 // A possible geometric connection is never evidence of legal turn permission.
 import {buildIntersection,type Arm,type Point} from './conflicts'
 export {compare,checkPhases,light,trial,contact,crossing,overlaps} from './conflicts'
+export {reserve,bodyContact,sweptContact} from './meeting'
 interface Segment { id:number, a:Point, b:Point, count:number, one:boolean, laneWidth?:number }
 interface Arc extends Arm {
   from:string

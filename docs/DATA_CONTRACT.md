@@ -66,3 +66,9 @@
 `createLaneGraph(segments, rules, signals).intersection(node)` 按需计算一个多臂节点。坐标为上海东、南米，路径 ID 为两端车道 ID 用 > 连接。line 为停止线两端，points 为路径点，marks 为弧长，short 标记需外推。zones 的 first、second 是 a、b 两条路径上包含边界的点索引范围。phases 是互斥放行的路径分组。signal 仅指地图点的空间匹配。
 
 `compare(model,id)` 返回 separate、together、guarded 三次独立运行，未建模路径返回 undefined。frames 的数组下标为试跑 tick，0 为各车起点。d 自停止线起算，v 为 m/s，cleared 后保留末值且不再绘制。events.tick 表示发生事件的步起点，定位接触显示 tick + 1。completed 只表示均已驶离，接触另记。试跑时钟与主行程无换算关系，重算、切路或进入教学时清理。试跑不写回主行程或导出的轨迹摘要。
+
+## 连续预演与会车实验
+
+- `route.continuous` 为可选布尔值。仅有上海离线来源、路线点在同一上海投影区、所有线段均带本地编号且非教学的路线允许合段。Routes.stages 保留原道路切点、顺序和编号数组，将原各段列表铺成一个 stage 0。原接缝在后一段首条道路第一次出现时定位。切换模式用原种子重算，清除上一趟的里程、电量和时间偏移。整趟共用 1,500 s 上限。未实现跨坐标系的状态传输。
+- `cfg.meeting` 取 legacy 或 yield，缺省沿用原行为。对向车在新模式中另带 at 秒和可选 waiting 原因。u.wait 存等待线及释放里程，随 Trip 状态进入检查点。对向车开始等待时写入行程事件。按需恢复仍复用原 Worker 请求、快照和导出协议。
+- `DriveLanes.reserve(model,ids,groups,{strip,depth,visibility})` 的输出与主时钟无关。帧内每车有 approach、row、angle、granted、cleared 和原试跑运动字段。授权、越线和接触取步起点，释放取首次满足清空条件的帧号。reason 区分可用路段不足、缺少避让空间、视距不足和等待超时。没有可用空间的单帧样本不纳入通行成功数。

@@ -94,3 +94,7 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #trialHit{font-size:12px;padding:4px 7px}
 @media(max-width:620px){.board #audit:has(#laneAudit[open]){height:auto}}
 #narrowExample{margin-top:8px}
+#meetingOptions{padding:6px 0 2px}
+#meetingOptions label{margin:5px 0;font-size:12px}
+#seamList{flex-wrap:wrap;margin-top:6px}
+#travelLab{margin:10px 0}

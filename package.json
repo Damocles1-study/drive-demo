@@ -2,8 +2,9 @@
   "name": "zhixian-sim",
   "private": true,
   "scripts": {
-    "lanes": "pnpm run build && node --test tests/lanes.test.mjs tests/conflicts.test.mjs",
-    "traffic": "pnpm run lanes && node tests/boundaries.mjs && node tests/junction-ui.mjs",
+    "lanes": "pnpm run build && node --test tests/lanes.test.mjs tests/conflicts.test.mjs tests/meeting.test.mjs",
+    "traffic": "pnpm run lanes && node tests/boundaries.mjs && node tests/continuity.mjs && node tests/junction-ui.mjs",
+    "weather": "node tests/meeting-stress.mjs",
     "baseline": "node tests/baseline.mjs",
     "browser": "node tests/browser.mjs",
     "build": "tsc && vite build && node build-clock.mjs --check",

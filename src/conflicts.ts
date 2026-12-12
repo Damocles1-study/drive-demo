@@ -24,10 +24,11 @@ function path(center:Point,reach:number,a:Arm,b:Arm,i:number,j:number) {
   }
   const from=a.lanes[i]!,to=b.lanes[j]!
   return {id:from+'>'+to,from,to,entry:a.key,exit:b.key,points,marks,length:marks.at(-1)!,
+    entryLength:a.length,exitLength:b.length,entryWidth:a.width,exitWidth:b.width,
     inAngle:a.angle,outAngle:b.angle,short:a.length<reach||b.length<reach,
     line:[shift(start,a.angle,0,-a.width/2),shift(start,a.angle,0,a.width/2)]}
 }
-type Path=ReturnType<typeof path>
+export type Path=ReturnType<typeof path>
 
 function near(p:Point,a:Point,b:Point){
   const x=b[0]-a[0],y=b[1]-a[1]
@@ -89,14 +90,14 @@ export function buildIntersection(center:Point,incoming:Arm[],outgoing:Arm[],
   }
   return {center,reach,signal,paths,zones,phases}
 }
-type Intersection=ReturnType<typeof buildIntersection>
+export type Intersection=ReturnType<typeof buildIntersection>
 export function light(groups:string[][],id:string,tick:number){
   if(!Number.isSafeInteger(tick)||tick<0)throw Error('Invalid signal tick')
   const phase=Math.floor(tick/60)%groups.length
   if(!groups[phase]?.includes(id))return '红'
   return tick%60<40?'绿':tick%60<50?'黄':'红'
 }
-function position(p:Path,d:number):Point {
+export function position(p:Path,d:number):Point {
   if(d<=0)return shift(p.points[0]!,p.inAngle,d)
   if(d>=p.length)return shift(p.points.at(-1)!,p.outAngle,d-p.length)
   const i=p.marks.findIndex(s=>s>=d),lo=p.marks[i-1]!

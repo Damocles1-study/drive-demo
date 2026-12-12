@@ -6,6 +6,7 @@ const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encoun
 })();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
+ meeting:['弯道会车',{legacy:'原始控制',yield:'提前让行 · 仿真真值'}],
  trip:['训练工况',{auto:'混合交通',rescue:'紧急车辆让行',works:'施工占道控速'}],
  period:['出发时段',{rush:'上学高峰',day:'日间平峰',late:'夜间'}],weather:['环境强度',Object.fromEntries(Object.entries(Tp.climates).map(([k,v])=>[k,v[0]]))],
  body:['车身',{sedan:'轿车',suv:'SUV'}],drive:['驱动',{front:'前驱',rear:'后驱',all:'四驱'}],
@@ -14,7 +15,7 @@ const fields={
 };
 const controls=$('settings');
 for(const [id,[label,choices]] of Object.entries(fields)){const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');sel.id=id;
- for(const [value,name] of Object.entries(choices))sel.add(new Option(name,value));sel.value=Tp.defaults[id];l.append(sel);controls.append(l)}
+ for(const [value,name] of Object.entries(choices))sel.add(new Option(name,value));sel.value=Tp.defaults[id]??sel.options[0].value;l.append(sel);controls.append(l)}
 function refreshTerrain(){if(playback && !playback.playing)drawWorld(currentFrame())}
 let frames=[],events=[],run,playback,runSequence=0,raf=0,view=matchMedia('(min-width:1100px)').matches?'dual':'driver',reconstruct=false,eventRows=[],learned={};
 let scene;try{scene=makeAtlasWorld($('world'),undefined,refreshTerrain)}catch(err){$('err').hidden=false;console.error(err)}
@@ -75,7 +76,34 @@ function simulateHere({config,fork}){
  if(fork&&fork.tick>=samples.length)throw Error('Missing parking decision tick');
  return {frames:samples,state};
 }
+function showSeams(){
+ const toggle=$('joinRoute'),list=$('seamList'),joined=!!N.route.continuous;
+ const parts=Routes.canJoin(N.route)?Routes.stages({...N.route,continuous:false}):[];
+ list.replaceChildren();
+ toggle.disabled=parts.length<2;
+ toggle.textContent=joined?'恢复分段并从起点重算':'连续预演整条路线';
+ $('joinInfo').textContent=parts.length<2?'多段上海离线行程可切换连续预演。':
+   (joined?'已连续预演，点击接缝可暂停定位。':'原分段会停车并重建交通。切换后从起点重算，保持同一时钟、车速和交通状态。')+
+   ' 整条路线共 '+parts.length+' 段，连续预演上限 1500 秒，交通分布可能变化。';
+ if(!joined)return;
+ if(!run.done)$('joinInfo').textContent+=' 已到时间上限，未完成全程。';
+ let edge=0;
+ for(const [i,part] of parts.slice(0,-1).entries()){
+   edge+=part.length;
+   const tick=frameIndex().findIndex(f=>f.id===N.roads[edge].id);
+   const button=document.createElement('button');
+   button.disabled=tick<0;
+   button.textContent='接缝 '+(i+1)+' · '+(tick<0?'未到达':time(frameIndex()[tick].t)+' · '+(frameIndex()[tick].v*3.6).toFixed(1)+' km/h');
+   button.onclick=()=>jump(tick);
+   list.append(button);
+ }
+}
+$('joinRoute').onclick=()=>{
+ const route={...N.route,continuous:!N.route.continuous};
+ activateRoute(route,0,false,cfg().seed,0,{play:false});
+};
 function loading(busy){
+ if(busy){$('joinRoute').disabled=true;$('seamList').replaceChildren();$('joinInfo').textContent='正在计算行程…'}
  for(const id of ['export','go','chapters','bookNext','bookPrev','bookFind','nextDecision','findBend','inspectMoment']){
    $(id).disabled=busy;
  }
@@ -135,7 +163,7 @@ async function computeTrip(input,job){
  if(storage)Object.freeze(storage.index);
  pendingTrip=null;replayWindow=storage;
  frames=result.frames;run=result.state;events=run.events;
- resetClock(input.runId);loading(false);refreshJournal();
+ resetClock(input.runId);loading(false);refreshJournal();showSeams();
  $('runTag').dataset.engine=engine;
  $('runTag').title=engine==='worker'?'后台分块预演':'后台不可用，已使用同步预演';
  if(!job.sought)job.prepare?.(job);

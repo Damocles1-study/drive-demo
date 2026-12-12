@@ -88,7 +88,13 @@ const Routes = (() => {
         }
       }
     }
+    if(route.continuous&&canJoin(route))return [result.flat()];
     return result;
+  }
+  function canJoin(route){
+    return route.source==='上海离线街图'&&!route.trackingLesson&&route.steps.every(s=>
+      s.ids?.length===s.coords.length-1&&s.ids.every(id=>Number.isInteger(id)&&id>=0&&id<localCount)&&
+      s.coords.every(([x,y])=>Math.abs(x-origin[0])<.06&&Math.abs(y-origin[1])<.05));
   }
   function crossSection(width,one){
     const count=width<5.9?1:one?Math.max(1,Math.round(width/3.2)):2*Math.max(1,Math.round(width/7));
@@ -118,5 +124,5 @@ const Routes = (() => {
       id,a:[...a],b:[...b],...crossSection(width,one)
     }));
   }
-  return {surveySegments,roadWidth,crossSection,sectionFor,geo:geographic,project,offline,random,stages};
+  return {surveySegments,canJoin,roadWidth,crossSection,sectionFor,geo:geographic,project,offline,random,stages};
 })();

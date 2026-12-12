@@ -9,7 +9,10 @@ try{
     const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:900},isMobile:mobile,hasTouch:mobile})
     const page=await context.newPage(),errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    await page.addInitScript(route=>sessionStorage.setItem('drive.route',JSON.stringify(route)),fixedRoutes()[0])
+    await page.addInitScript(route=>{
+      sessionStorage.setItem('drive.route',JSON.stringify(route))
+      sessionStorage.setItem('drive.config',JSON.stringify({seed:20261212}))
+    },fixedRoutes()[0])
     await page.goto(url,{waitUntil:'networkidle'})
     await checkCache(page)
     await context.setOffline(true)
@@ -34,10 +37,61 @@ try{
     assert.match(await result(),/未驶离/)
     await page.selectOption('#trialMode','together')
     assert.match(await result(),/发生接触/)
+    await page.selectOption('#trialMode','reserve')
+    assert.match(await result(),/缺少避让空间/)
+    await page.selectOption('#strip','added')
+    assert.match(await result(),/2 \/ 2.*全部驶离/)
+    await page.selectOption('#trialSight','8')
+    assert.match(await result(),/视距不足/)
+    await page.selectOption('#trialSight','40')
+    await page.selectOption('#queueSize','3')
+    assert.match(await result(),/路段不足/)
+    await page.selectOption('#queueSize','1')
     assert.ok(await page.evaluate(tick=>!playback.playing&&tick===playback.tick&&
       !$('projectLog').open&&document.documentElement.scrollWidth===innerWidth&&
       $('trialMap').getBoundingClientRect().width>180,tick))
     if(process.env.CAPTURE)await page.screenshot({path:'.bench/lab-'+mobile+'.png'})
+    await page.click('[data-panel="config"]')
+    await page.selectOption('#meeting','yield')
+    assert.ok(await page.evaluate(()=>tripReady))
+    await page.click('#travelLab summary')
+    await page.click('#joinRoute')
+    assert.ok(await page.evaluate(()=>tripReady))
+    const joined=await page.evaluate(()=>N.route.continuous&&N.stages.length===1&&
+      run.done&&run.cfg.meeting==='yield'&&$('runTag').dataset.engine==='worker'&&
+      $('seamList').childElementCount===2)
+    assert.ok(joined)
+    await page.locator('#seamList button').first().click()
+    assert.ok(await page.evaluate(()=>!playback.playing&&currentFrame().v>0&&
+      frames[playback.tick-1].id!==currentFrame().id&&Math.abs(frames[playback.tick-1].t+.2-currentFrame().t)<1e-6))
+    await page.click('#joinRoute')
+    assert.ok(await page.evaluate(()=>tripReady))
+    assert.ok(await page.evaluate(()=>N.stages.length===3&&N.stage===0&&!N.route.continuous&&
+      playback.tick===0&&!$('seamList').childElementCount))
+    if(!mobile){
+      await page.addScriptTag({path:'tests/snapshot-check.js'})
+      for(const [index,continuous,t,id] of [[8,false,261.4,'救护车21'],[10,true,185.6,'对向车22']]){
+        const probe=await page.evaluate(async({route,t,id})=>{
+          $('meeting').value='legacy'
+          await activateRoute(route,0,false,20261212,0,{play:false})
+          const tick=Math.round(t*5),old=frames[tick]
+          const original=old.actors.some(a=>a.id===id&&DriveChecks.contact(old.p,a,1.92))
+          $('meeting').value='yield'
+          $('meeting').dispatchEvent(new Event('change'))
+          await tripReady
+          const actual=frames[tick],check=compareFrames()
+          const sync=simulateHere({config:cfg()})
+          const waiting=sync.frames.findIndex(f=>f.actors.some(a=>a.id===id&&a.waiting))
+          for(const i of [tick,0,frames.length-1,waiting,waiting+1,tick-1]){
+            if(i>=0)check(frames[i],sync.frames[i],'yield/'+i)
+          }
+          return {original,waiting,engine:$('runTag').dataset.engine,done:run.done,
+            contact:actual.actors.some(a=>DriveChecks.contact(actual.p,a,1.92))}
+        },{route:{...fixedRoutes()[index],continuous},t,id})
+        console.log(index,probe)
+        assert.ok(probe.original&&!probe.contact&&probe.done&&probe.waiting>0&&probe.engine==='worker')
+      }
+    }
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()
