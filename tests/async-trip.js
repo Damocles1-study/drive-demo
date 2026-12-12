@@ -67,7 +67,22 @@ async function checkAsyncTrip(longRoute){
     $('trip').value=config.trip
     await build()
     check(engine()==='worker'&&fallback===2,'unexpected fallback')
-    return {fallback,cancelled:2,siren}
+    document.querySelector('[data-panel="audit"]').click()
+    $('laneAudit').open=true
+    draw(false)
+    const junctions=$('laneRows').children.length
+    check(junctions===16&&$('laneSummary').textContent.includes('未知'),'junction list')
+    $('laneRows').lastElementChild.click()
+    check(!playback.playing&&playback.tick>128,'junction seek')
+    $('trackingLesson').click()
+    await tripReady
+    document.querySelector('[data-panel="audit"]').click()
+    check(!$('laneRows').childElementCount&&$('laneSummary').textContent.includes('缺少'),'unmapped lesson')
+    $('returnTrip').click()
+    await tripReady
+    check($('laneRows').children.length===16,'junction list after return')
+    $('laneAudit').open=false
+    return {fallback,cancelled:2,siren,junctions}
   }finally{
     window.Worker=Native
     simulateHere=local

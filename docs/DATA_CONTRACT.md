@@ -16,15 +16,22 @@
 
 ## 经典脚本的快照边界
 
-页面的 snapshot(s) 保留原调用方式。序列化器只采样当前 Network 和 Trip，不步进、不写状态。保留旧浅复制语义，cfg、ban、dock 有顶层副本，actors、tracks、preview 等仍可能共享引用。调用者不得修改。只有 readFrame 的投影独立冻结，旧导出 JSON 仍为轨迹摘要。
+页面的 snapshot(s) 保留原调用方式。序列化器只采样当前 Network 和 Trip，不步进、不写状态。保留旧浅复制语义，cfg、ban、dock 有顶层副本，actors、tracks、preview 等仍可能共享引用。调用者不得修改。当前驾驶台接收后冻结离散帧的普通对象与数组，恢复的帧也同样冻结。原始快照函数仍保持兼容，旧导出 JSON 仍为轨迹摘要。
 
 ## 回放批次
 
-- 测试端 [loadReplay](../src/chunks.ts) 为每段创建一个独立 Worker，发送 `{route, stage, config, replay: runId, pull: true, fork?}`。响应 `{runId, stage, tick, count, frames, finished, state?}`，tick 为批首序号，首批含第 0 帧。未结束批必须为 128 帧，末批为 1–128 帧，含末帧。finished 表示到达 done 或达到 1500 s 上限。仅最后一批带完整 Trip 末态副本，含 events、waits、history 与内部仿真数据，不作公开导出或可恢复检查点。
+- 驾驶台与测试端 [loadReplay](../src/chunks.ts) 为每段创建一个独立 Worker，发送 `{route, stage, config, replay: runId, pull: true, fork?, checkpoints?}`。响应 `{runId, stage, tick, count, frames, finished, state?, checkpoint?}`，tick 为批首序号，首批含第 0 帧。未结束批必须为 128 帧，末批为 1–128 帧，含末帧。finished 表示到达 done 或达到 1500 s 上限。仅最后一批带完整 Trip 末态副本，含 events、waits、history 与内部仿真数据，不作公开导出或可恢复检查点。
 - Worker 等到 `{action:'next',runId,stage,tick}` 才步进至下一批首帧，tick 应为上批 tick + count。错误请求序号、初始化或计算异常终止该任务，返回 `{runId,stage,tick,error}`，tick 指首个未交付批次的起点。已计算的残批不发送。`{action:'cancel',runId,stage}` 在消息间释放实例并确认 cancelled 与下一个 tick。控制消息的编号或段号不符则忽略。
 - 接收端忽略已关闭、编号或段号不匹配的回包。检查批首、数量、种子、逐帧时刻、完成标志及末态关键字段。每批等待上限 60 秒。AbortSignal 直接终止独占 Worker，无需等待取消确认。取消、协议错误、运算或传输失败均拒绝整段，不交付部分结果。进度回调只收到累计帧数。
 - 可选 fork 为 `{tick,bay}`。先保留选择时刻原帧，再确认当前仍可选择指定泊位，修改配置，从下一步生效。非法选择或错过分叉时刻报错。此测试从段首重算。主站常规导航从 osm0 出发，到站直接结束。
 - 旧回放不传 pull 时每批后通过定时任务继续发送，不要求确认，不发送末态。原十二趟批测及专项对照均不传 replay，保持原协议。
+
+## 回放窗口
+
+- 开启 checkpoints 时，Worker 每批起点（0、128、256…）在采样和该 tick 的选位指令前保存 `{version:1,runId,stage,tick,state}`。state 是一次结构化克隆的 Trip 状态图，保留参与者位置 Map、观测历史及速度剖面与路径的引用关系。只在当前段内存中使用，不写入导出文件、站点缓存或会话存储。
+- createRun.checkpoint() 与 restore(point) 独立复制状态。校验版本、编号、段号、tick、时刻、种子、道路和位置表。配对由独占请求和段内缓存保证，尚未建立跨会话签名或地图哈希。不能用于加载访客提供的存档。
+- 预演仍在 Worker 完整执行一次。主线程保存全段轻量索引、每 128 帧一个检查点和最多两批完整只读样本。首次保留首批，按最近访问逐出。缺帧时用独立运行实例从对应检查点在主线程同步恢复，单次索引访问最多补 127 步。选位先保留决策帧，再应用选择。恢复不推进播放时钟。
+- 256 帧是单段细节缓存上限。索引、检查点、Worker 消息、渲染缓存、末态和计算中的临时对象另占空间。索引仍随行程增长。整段保留模式及同步回退不受此帧数上限约束。加载期进度条按千分比记录最后一次拖动，结果到达后四舍五入至对应离散帧。就绪后按原 tick 定位。
 
 ## 运行实例
 

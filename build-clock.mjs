@@ -1,9 +1,9 @@
-// Publish the clock and the replay reader as independent classic scripts.
+// Publish the clock, replay reader and lane graph as independent classic scripts.
 import {build} from 'vite'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
-for(const [file,name] of [['playback','DrivePlayback'],['chunks','DriveChunks']]){
+for(const [file,name] of [['playback','DrivePlayback'],['chunks','DriveChunks'],['lanes','DriveLanes']]){
   const entry='src/'+file+'.ts',path=file+'.js'
   const result=await build({
     configFile:false,logLevel:'error',publicDir:false,

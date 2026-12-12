@@ -30,12 +30,12 @@ let pendingTrip=null,tripReady,replayWindow=null,tripInput;
 // Long-range searches, chart histories and export must not page in detail.
 function frameIndex(){return replayWindow?.frames===frames?replayWindow.index:frames}
 function indexSample(f){
- const {t,id,p,v,mode,reason,gear,energy,cloud,actual,rules,kw,steer,brake,dock,available}=f;
+ const {t,id,d,p,v,mode,reason,gear,energy,cloud,actual,rules,kw,steer,brake,dock,available}=f;
  const sight=f.sight&&{corner:f.sight.corner,
    staticHits:f.sight.rays.filter(ray=>SceneSensing.catalog.has(ray.id)).length};
  const tracks=f.tracks.map(({source,vx,vz})=>({source,vx,vz}));
  const motorTracks=f.motorTracks.map(({phase,match,seen,key,obstruction,age})=>({phase,match,seen,key,obstruction,age}));
- return {t,id,p,v,mode,reason,gear,energy,cloud,actual,rules,kw,steer,brake,dock,available,
+ return {t,id,d,p,v,mode,reason,gear,energy,cloud,actual,rules,kw,steer,brake,dock,available,
    tracks,motorTracks,sight,siren:f.siren?.identified?{identified:true}:null};
 }
 function updateCacheDetail(){

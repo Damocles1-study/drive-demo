@@ -113,5 +113,10 @@ const Routes = (() => {
     return crossSection(segment?.width||9,segment?.one||false);
   }
   function roadWidth(edge,d){return Network.section(edge,d).width}
-  return {roadWidth,crossSection,sectionFor,geo:geographic,project,offline,random,stages};
+  function surveySegments(){
+    return segments.slice(0,localCount).map(({id,a,b,width,one})=>({
+      id,a:[...a],b:[...b],...crossSection(width,one)
+    }));
+  }
+  return {surveySegments,roadWidth,crossSection,sectionFor,geo:geographic,project,offline,random,stages};
 })();

@@ -34,12 +34,14 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 2. **共享快照已落地**。恢复点 `codex/pre-snapshot-a5c4b39`。页面与测试 Worker 都加载 snapshot.js，该版预缓存 36 个文件。先在原页面旁路对照，随后将 snapshot(s) 改为薄包装。实验和导出继续读同一 frames。测试保留旧函数作参照，按 runId、stage、tick 定位首个字段差异。Worker 分批传输仅供一致性验证，主站仍同步预演。详见[离散帧验证](BENCHMARK.md#stage-1-离散帧验证)。
 3. **运行实例已在回放 Worker 验证**。恢复点 `codex/pre-runtime-c636bbd`。createSimulation(route, stage) 显式组装 Network、DriveChecks、Roadside、SceneSensing、MotorTracking、StreetLife、Encounters 与 Trip。位姿函数和 dt 注入交通模块，消除对全局 Trip 的反向读取。运行时只读上海地物和 Routes 的切段与断面查询，寻路图和原始底图仍在同一脚本环境共享。页面单独恢复会话或随机选路，Worker 无需 self.workerRoute。该版缓存增至 37 个文件。
    - [createRun](../simulation-run.js) 封装单趟回放和 200 ms 步进，详见[生命周期](DATA_CONTRACT.md#运行实例)。正常批测和专项对照各自使用独立 Worker，同一批内各趟串行创建 Trip 状态并复用该批地图。dashboard 按任务持有 Worker 和编号，重算取消在途任务，切路清空列表，忽略过期消息与错误。
-   - 驾驶台当前使用一个兼容实例，切段仍调用 install 和 reset。主线程尚未改用 Worker 预演。
+   - 此版本驾驶台使用一个兼容实例，切段调用 install 和 reset。
 4. **统一播放时钟已接入驾驶台**。恢复点 `codex/pre-clock-d7724b7`。由 [src/playback.ts](../src/playback.ts) 生成根目录 playback.js，作为经典脚本在 atlas-ui 前加载。修改源文件后执行 `node build-clock.mjs`，`pnpm run build` 会检查产物与源码一致。预缓存 38 个文件，dist 仍不发布。
    - 每次显示从一个游标生成同一份展示帧，三维场景、导航、仪表和当前面板共用。跳转、暂停和切换视角时使镜面缓存失效，下次驾驶席绘制重画三镜，正常播放仍轮换刷新。教学计分、导出及控制读取离散样本。详见[播放时间](DATA_CONTRACT.md#播放时间)。
 5. **可取消的分块预演已在测试环境验证**。恢复点 `codex/pre-chunks-cf6890b`。test-worker.js 在一条消息中最多生成 128 帧，按请求继续，兼容旧回放自动发送。新增 [TypeScript 接收端](../src/chunks.ts) 随独立回放库构建，Playwright 在断网页面注入。每次请求独立创建 Worker，先在私有数组校验整段，成功后一次交付。协议和取消边界见[回放批次](DATA_CONTRACT.md#回放批次)。缓存 11 保留原 38 个文件。
-   - [验收](BENCHMARK.md#stage-1-分块预演验证) 在浏览器用两套数据分别驱动七个入口，核对完整导出。正常驾驶台仍由 atlas-ui.build 同步填充 frames、run 与 events。尚未改变首屏响应或内存上限。
-   - 下一步接入主站时，需统一异步完成、失败回退与已取消三种结果。逐一处理 start、finishStage、教学进出、定位到批测异常帧、改配置及泊位选择等依赖 build 立即完成的调用点。避免新路网和上一段画面混用。之后做检查点与有限窗口。
-6. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
+   - [验收](BENCHMARK.md#stage-1-分块预演验证) 在浏览器用两套数据分别驱动七个入口，核对完整导出。该版本正常驾驶台由 atlas-ui.build 同步填充 frames、run 与 events。尚未改变首屏响应或内存上限。
+6. **分块预演已接入驾驶台**。恢复点 `codex/pre-async-f6c0e4e`。atlas-ui.build 停止旧请求及播放，生成新路网的静止起点。tripReady 是本次请求的 Promise，成功返回 true，被取代或失败返回 false。仅当前任务可以提交。用户最后一次拖动优先于自动定位，播放意图与时钟位置分离。跨段余量在结果就绪时应用，加载用时不计入仿真。Worker 异常时同步重算，取消不会回退。设置中的感知方案对照仍独立同步运行。
+7. **检查点与按需恢复**。恢复点 `codex/pre-window-720565c`。默认以 [ReplayWindow](../src/window.ts) 保存段内索引、周期检查点和至多两批完整细节。frameIndex() 用于全段检索、导航轨迹和原格式导出，frames[i] 供当前时刻和邻近帧使用。行程设置可切换整段保留。见[回放窗口](DATA_CONTRACT.md#回放窗口)与[实测](BENCHMARK.md#stage-1-驾驶台与回放窗口)。
+8. **Stage 2 路口连接核查**。恢复点 `codex/pre-lanes-ee2df07`。按需从 Routes.surveySegments 的上海离线段副本构建[有向车道图](../src/lanes.ts)，行驶记录可从当前段的几何接点定位采样。独立于原规划、控制、相位和碰撞检测。构建经典脚本统一执行 `node build-clock.mjs` 生成 playback.js、chunks.js 和 lanes.js。缓存 13 包含 40 个文件，dist 不发布。
+9. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
 
 本地与远端恢复点为 tag `codex/pre-2.0-b476d6f`。可在干净工作区用 `git switch -c codex/recover-2-0 codex/pre-2.0-b476d6f` 复核。回退发布按提交 revert，保留后续日志，升新缓存版本再发，避免强推或复用旧缓存键。

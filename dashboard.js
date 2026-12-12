@@ -74,7 +74,41 @@
     const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
     return (Math.abs(delta)<.4?'↑ 直行':delta>0?'↱ 右转':'↰ 左转')+'　'+Math.round(remaining)+' m　'+next.name;
   }
+  // Inspect the active Shanghai route only on demand. This never edits a plan
+  // or supplies turn permissions to control.
+  let graph,inspected;
+  function showJunctions(){
+    if(!$('laneAudit').open||panel!=='audit'||inspected===frames)return;
+    const box=$('laneRows'),summary=$('laneSummary');
+    box.replaceChildren();
+    if(pendingTrip){summary.textContent='等待本段预演完成…';return}
+    inspected=frames;
+    if(N.route.source!=='上海离线街图'||!N.roads.some(e=>e.ids?.length)){
+      summary.textContent='此路线缺少上海离线道路编号，无法核对路口连接。';return;
+    }
+    graph??=DriveLanes.createLaneGraph(Routes.surveySegments());
+    const parts=N.roads.flatMap(e=>e.pts.slice(1).map((b,i)=>({
+      id:e.ids?.[i],a:e.pts[i],b,road:e.id,d:e.marks[i],name:e.name
+    })));
+    const {junctions,issues}=graph.inspect(parts);
+    summary.textContent='本段经过 '+junctions.length+' 个多臂路口，'+issues.length+' 处需核查。车道数和转向由路宽与折线推算，法定转向限制未知。点击可定位到驶入路口的采样帧。';
+    const labels={unknown:'缺少道路编号',geometry:'坐标不符',gap:'道路端点有间隙',wrongWay:'单行道方向不符',forbidden:'转向受限',disconnected:'未找到后继车道'};
+    function add(at,title,detail){
+      const tick=frameIndex().findIndex(f=>f.id===at.road&&f.d>=at.d);
+      const button=document.createElement('button'),stamp=document.createElement('time'),name=document.createElement('b'),sub=document.createElement('span');
+      stamp.textContent=tick<0?'未到达':time(playback.simSeconds(frameIndex()[tick].t));
+      name.textContent=title;sub.textContent=detail;
+      button.append(stamp,name,sub);button.disabled=tick<0;button.onclick=()=>jump(tick);
+      box.append(button);
+    }
+    for(const {reason,at} of issues)add(at,at.name,labels[reason]);
+    for(const j of junctions)add(j.at,j.from===j.at.name?j.from:j.from+' → '+j.at.name,
+      j.movement+' · '+j.degree+' 个路口分支 · 本方向 '+j.entry+' → '+j.exit+' 车道');
+  }
+  $('laneAudit').ontoggle=showJunctions;
+  document.addEventListener('tripbuild',()=>{inspected=null;$('laneRows').replaceChildren()});
   function update(s){
+    showJunctions();
     if(!s)return;
     const text=navigation(s),sig=s.actual!=='—'?s.actual:'',level=s.id==='bay'&&s.p.h<-.4?'B1 地库':s.id==='express'&&s.surface.includes('隧道')?'隧道':s.p.h>4?'高架':'地面';
     $('metro').hidden=true;$('maneuver').textContent=text;$('levelBadge').textContent=level+'　'+s.p.h.toFixed(1)+' m';

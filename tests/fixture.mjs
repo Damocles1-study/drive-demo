@@ -4,7 +4,7 @@ import vm from 'node:vm'
 export const read = path => readFileSync(path,'utf8')
 export const config = {seed:20261212, comfort:2}
 const load = names => names.map(f=>read(f)).join('\n;\n')
-const maps = new Function(load(['shanghai-data.js','mainland-roads.js','route-planner.js'])+';return Routes')()
+export const maps = new Function(load(['shanghai-data.js','mainland-roads.js','route-planner.js'])+';return Routes')()
 export const route = maps.offline([121.46,31.23],[121.47,31.225])
 export const longRoute = maps.offline([121.46,31.23],[121.478,31.22])
 

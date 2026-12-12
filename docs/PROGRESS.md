@@ -1,16 +1,16 @@
 # 接续进度 · 2026-12-12
 
-**Stage 0 已完成。Stage 1 已验证可取消的 Worker 分块预演，驾驶台默认仍在主线程同步预演。** [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 沿用经典脚本，缓存 drive-mainland-20261212-11。原始审计锚点 b476d6f，本次改动前本地及远端标签 codex/pre-chunks-cf6890b。
+**Stage 0、1 已通过。Stage 2 已开始上海离线车道连接核查。** [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 沿用经典脚本，缓存 drive-mainland-20261212-13。原始锚点 b476d6f。最近恢复点 codex/pre-async-f6c0e4e、codex/pre-window-720565c、codex/pre-lanes-ee2df07。
 
 ## 下次收到“继续”
 
-1. 按 AGENTS.md 原样记录指令并读交接文档。检查 git status、远端及本地独立 Node 环境。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放在 PATH 前端。按[验收记录](BENCHMARK.md) 复跑 pnpm test、pnpm run contract、pnpm run stage 1。
-2. **下一项为 Stage 1 将分块预演接入主驾驶台**。重要改动前另建标签。参考 [loadReplay](../src/chunks.ts) 和[分块协议](DATA_CONTRACT.md#回放批次)。当前 TS 接收端只在测试中注入。主站需单独构建经典脚本并预缓存。保持同步路径用于对照与 Worker 不可用时的回退。重算、切路时取消旧请求，仅当前段完整结果可提交，取消不得触发回退。处理加载中的暂停、拖动、导出和重复操作。
-3. 核查 atlas-ui、dashboard、tracking-view 等所有依赖 build 同步完成的入口，保留跨段余量、教学返回、泊位选择与批测定位。验证启动失败、中途异常、断网和缓存升级、旧入口、七个消费者及完整导出。保留 200 ms、原积分顺序、碰撞和困难样本。后续再做周期检查点与有限窗口回放。时钟改动只编辑 src/playback.ts，执行 node build-clock.mjs 同步生成 playback.js。
-4. 每次更新进度、公开日志和缓存，回归后发布并核对线上资源。后续按路线图推进 Stage 2–7，实测套件未齐仍返回 BLOCKED。
+1. 按 AGENTS.md 原样记录指令并读交接文档。检查 git status、远端和本地独立 Node 环境。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放在 PATH 前端。按[验收记录](BENCHMARK.md) 运行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run lanes。
+2. **下一项为 Stage 2 路口转向路径、冲突区及信号相位验证**。重要改动前另建恢复标签。沿用 [车道图](../src/lanes.ts) 和 [12 条固定路线](../tests/lanes.test.mjs)。先独立于灯杆绘制和现有控制计算进口、出口、停止线与转向扫掠路径。加入相交与不相交、冲突放行、禁转、无标注法规负例。区分仿真规则与地图证据，保留旧控制及失败样本，改算法时新旧并跑。
+3. 之后接入独立交通参与者，处理跨段投影、速度、交通与跟踪连续性。建立实测的 tests/stage-2.mjs。按路线图覆盖至少 12 个路口、20 个智能体和 10 次物理跨段。几何接缝不能替代动态检查，缺完整套件时保留 BLOCKED。
+4. 修改 src 下相关模块后运行 node build-clock.mjs，生成主站 playback.js、chunks.js、lanes.js。dist 不发布。每次更新文档、明文日志与缓存版本，回归后发布并核对线上页面和资源。
 
 ## 本轮证据与阻塞
 
-- [分块预演验证](BENCHMARK.md#stage-1-分块预演验证) 覆盖 4 路线、5 段、32 批、3,867 帧，完整末态、七入口及导出一致。另测 1,273 帧泊位分叉。切路与重算取消绑定只在测试环境验证。分批传输仍保留整段数组。
-- 旧缓存 8、9、10 分别升级至 11 已本地断网验证。未测安装中断和多标签竞态。保留[播放时钟验证](BENCHMARK.md#stage-1-播放时钟验证)，播放中三镜仍分时刷新。设备实测及长期泄漏尚未验证。
-- [原始基线](baseline.json) 未覆盖。仍有 15 帧减速超限、2 帧真值保护和 60 次机动车跟踪编号变化。保留信号急停、近场停车、到达归零等样本。尚无实采、长期泄漏或实车安全结论。
+- [驾驶台验证](BENCHMARK.md#stage-1-驾驶台与回放窗口) 覆盖 Worker 取消与回退、七入口、整段导出、140 个检查点和 17,363 帧。按需缓存只限制完整细节，检查点及索引随段长增长。整段就绪慢于原同步调用，随机跳转有同步恢复成本。
+- [路口核查](BENCHMARK.md#stage-2-车道连接核查) 仅供观察。12 条路线覆盖 153 个不同路口、19 处几何接缝。上海包缺真实转向限制。原有信号、驾驶决策和碰撞判定未改。Stage 2–7 仍缺完整套件。
+- [原始基线](baseline.json) 未覆盖。仍有 15 帧减速超限、2 帧真值保护和 60 次机动车跟踪编号变化。未验证真机、长期内存、安装中断或多标签升级。尚无实采或实车安全结论。

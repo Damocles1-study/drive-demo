@@ -2,6 +2,7 @@
   "name": "zhixian-sim",
   "private": true,
   "scripts": {
+    "lanes": "pnpm run build && node --test tests/lanes.test.mjs",
     "baseline": "node tests/baseline.mjs",
     "browser": "node tests/browser.mjs",
     "build": "tsc && vite build && node build-clock.mjs --check",
