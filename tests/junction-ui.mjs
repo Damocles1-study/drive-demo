@@ -19,6 +19,16 @@ try{
     assert.ok((await page.reload()).fromServiceWorker())
     await page.evaluate(()=>tripReady)
     await page.click('[data-panel="audit"]')
+    await page.click('#contactAudit summary')
+    const initial=await page.evaluate(()=>{pause();return playback.tick})
+    await page.click('#scanTrip')
+    await page.waitForFunction(()=>$('scanTrip').textContent==='再次复核')
+    assert.match(await page.textContent('#scanInfo'),/帧 · 共 [1-9]/)
+    assert.equal(await page.evaluate(()=>playback.tick),initial)
+    const first=page.locator('#scanRows button').first()
+    await first.click()
+    assert.equal(await page.evaluate(()=>playback.tick),Number(await first.getAttribute('data-tick')))
+    await page.click('#contactAudit summary')
     await page.click('#laneAudit summary')
     await page.locator('#laneRows button').first().click()
     await page.waitForSelector('#trialMap')
@@ -50,10 +60,23 @@ try{
     assert.ok(await page.evaluate(tick=>!playback.playing&&tick===playback.tick&&
       !$('projectLog').open&&document.documentElement.scrollWidth===innerWidth&&
       $('trialMap').getBoundingClientRect().width>180,tick))
+    await page.selectOption('#laneSearch','chain')
+    assert.match(await result(),/越出推算路缘/)
+    await page.click('#trialHit')
+    assert.equal(await page.inputValue('#trialTick'),'6')
+    await page.click('#shortExample')
+    assert.match(await result(),/未检出接触或越界/)
+    await page.selectOption('#laneSearch','single')
+    assert.match(await result(),/路段不足/)
+    await page.selectOption('#laneSearch','chain')
+    assert.match(await result(),/2 \/ 2/)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth&&
+      $('meetingOptions').scrollWidth<=$('meetingOptions').clientWidth+1))
     if(process.env.CAPTURE)await page.screenshot({path:'.bench/lab-'+mobile+'.png'})
     await page.click('[data-panel="config"]')
     await page.selectOption('#meeting','yield')
     assert.ok(await page.evaluate(()=>tripReady))
+    assert.equal(await page.locator('#scanRows button').count(),0)
     await page.click('#travelLab summary')
     await page.click('#joinRoute')
     assert.ok(await page.evaluate(()=>tripReady))
@@ -92,6 +115,23 @@ try{
         assert.ok(probe.original&&!probe.contact&&probe.done&&probe.waiting>0&&probe.engine==='worker')
       }
     }
+    await page.evaluate(async route=>{
+      $('meeting').value='smooth'
+      await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false})
+    },fixedRoutes()[10])
+    const smooth=await page.evaluate(()=>{
+      const sync=simulateHere({config:cfg()})
+      const read=(frames,i)=>frames[i].actors.find(a=>a.id==='对向车22')
+      const ticks=[905,910,911,915,930,940]
+      return {engine:$('runTag').dataset.engine,mode:run.cfg.meeting,arrival:run.done,
+        equal:ticks.every(i=>JSON.stringify(read(frames,i))===JSON.stringify(read(sync.frames,i))),
+        speeds:ticks.map(i=>read(frames,i)?.speed),view:read(frames,911).view}
+    })
+    assert.equal(smooth.engine,'worker')
+    assert.equal(smooth.mode,'smooth')
+    assert.ok(smooth.arrival&&smooth.equal)
+    assert.ok(smooth.speeds[0]===-4&&smooth.speeds[1]>-4&&smooth.speeds[2]<0&&smooth.speeds[3]===0)
+    assert.equal(smooth.view,'视角')
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()

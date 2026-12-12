@@ -74,11 +74,65 @@
     const delta=Math.atan2(Math.sin(angle),Math.cos(angle));
     return (Math.abs(delta)<.4?'↑ 直行':delta>0?'↱ 右转':'↰ 左转')+'　'+Math.round(remaining)+' m　'+next.name;
   }
+  // Score a separate replay in batches. Never page the entire drive back into
+  // the cockpit's checkpoint cache or write audit events into the simulation.
+  const scan=$('scanTrip'),info=$('scanInfo'),scanRows=$('scanRows');
+  let scanning,serial=0;
+  function cancelScan(){
+    scanning?.abort();scanning=null;
+    scan.textContent='复核本段';info.textContent='';scanRows.replaceChildren();
+  }
+  document.addEventListener('tripbuild',cancelScan);
+  scan.onclick=async()=>{
+    if(scanning){cancelScan();return}
+    if(pendingTrip||!run)return;
+    cancelScan();
+    const controller=scanning=new AbortController();
+    const audit=DriveLanes.createAudit(DriveChecks.sizes);
+    const index=frameIndex();
+    scan.textContent='停止复核';
+    info.textContent='正在重算本段…';
+    try{
+      const storage={frames:[],append(batch){
+        for(const f of batch){
+          const ref=index[this.frames.length];
+          if(!ref||ref.id!==f.id||ref.t!==f.t||ref.p.x!==f.p.x||ref.p.z!==f.p.z)
+            throw Error('复算轨迹不一致');
+          audit.add(f);
+          this.frames.push(f.t);
+        }
+      }};
+      await DriveChunks.loadReplay({...tripInput,runId:'audit-'+(++serial)},controller.signal,
+        n=>info.textContent='已核查 '+n+' / '+index.length+' 帧',storage);
+      if(controller!==scanning)return;
+      const r=audit.report();
+      if(r.frames!==index.length)throw Error('复算帧数不一致');
+      const hits=r.findings.filter(e=>e.kind!=='uncertain');
+      info.textContent=r.frames+' 帧 · 共 '+hits.length+' 对接触，其中自车 '+hits.filter(e=>e.types.includes('ego')).length+
+        ' 对，首次在步间检出 '+hits.filter(e=>e.kind==='between').length+' 对。另有 '+(r.findings.length-hits.length)+
+        ' 对待核查，'+r.guards.length+' 帧近场保护，'+r.appearances.length+' 帧近距出现保护，'+r.jumps.length+' 次单步位移超过 2.05 米。'+
+        (r.unknown.length?'未覆盖类型 '+r.unknown.join('、')+'。':'')+'位移异常时，插值接触需单独复查。';
+      const items=r.findings.map(e=>({tick:e.tick,label:e.ids.join(' × ')+' · '+
+        ({endpoint:'采样帧',between:'步间',uncertain:'待核查'})[e.kind]+(e.jump?' · 位移异常':'')}));
+      for(const tick of r.appearances)items.push({tick,label:'近距出现保护'});
+      for(const tick of r.guards)items.push({tick,label:'近场占用停车'});
+      for(const e of r.jumps)items.push({tick:e.tick,label:e.id+' · 单步 '+e.metres.toFixed(3)+' 米'});
+      for(const {tick,label} of items.sort((a,b)=>a.tick-b.tick)){
+        const button=document.createElement('button');
+        button.textContent=playback.simSeconds(index[tick].t).toFixed(1)+' s　'+label;
+        button.onclick=()=>jump(tick);button.dataset.tick=tick;scanRows.append(button);
+      }
+    }catch(error){
+      if(!controller.signal.aborted)info.textContent='复核未完成 · '+error.message;
+    }finally{
+      if(scanning===controller){scanning=null;scan.textContent='再次复核'}
+    }
+  };
   // Inspect the active Shanghai route only on demand. This never edits a plan
   // or supplies turn permissions to control.
   let graph,inspected;
   const discHelp=$('trialHelp').textContent;
-  const meetingFields=['strip','queueSize','trialSight'];
+  const meetingFields=['laneSearch','strip','queueSize','trialSight'];
   function clearJunction(){
     for(const id of meetingFields)$(id).onchange=null;
     $('junctionLab').hidden=true;
@@ -93,7 +147,8 @@
     $('trialTitle').textContent=!button?'固定难例 · 窄道会车':j.from+' → '+j.at.name+' · '+j.movement;
     $('trialInputs').hidden=!example;
     if(!example){$('trialInfo').textContent='这条连接未建模，暂不试跑。';return}
-    const paths=example.ids.map(id=>model.paths.find(p=>p.id===id));
+    const original=example.ids.map(id=>model.paths.find(p=>p.id===id));
+    let paths=original;
     const zone=model.zones.find(z=>example.ids.includes(z.a)&&example.ids.includes(z.b));
     const legacy=StreetLife.signals.some(q=>q.x===model.center[0]&&q.z===model.center[1]);
     $('trialInfo').textContent=(model.signal?'匹配到地图信号点':'未匹配地图信号点')+
@@ -117,7 +172,23 @@
       g.fillStyle='#f8f6ee';g.fillRect(0,0,320,216);
       g.save();g.translate(160,108);g.scale(scale,scale);g.translate(-model.center[0],-model.center[1]);
       g.lineCap='round';
-      if(sample.bay){
+      const chain=sample.roads?.length;
+      if(chain){
+        g.lineJoin='round';
+        for(const {points,width,added} of sample.roads){
+          if(added){
+            let station=0;
+            for(let i=1;i<points.length;i++){
+              const a=points[i-1],b=points[i],angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+              const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+              const offset=d=>[a[0]+d*Math.cos(angle)+2.65*Math.sin(angle),a[1]+d*Math.sin(angle)-2.65*Math.cos(angle)];
+              if(station+len>model.reach)line([offset(Math.max(0,model.reach-station)),offset(len)],'#c1d6b8',2.5);
+              station+=len;
+            }
+          }
+          line(points,'#e2e1d9',width);
+        }
+      }else if(sample.bay){
         for(const [i,p] of paths.entries()){
           const first=sample.frames[0].filter(c=>c.approach===i),last=first.at(-1);
           const start=p.points[0],end=p.points.at(-1);
@@ -129,9 +200,9 @@
           }
         }
       }
-      for(const p of model.paths)line(p.points,'#e2e1d9',2);
-      for(const p of model.paths)line(p.points,'#bcc3bd',.8/scale);
-      if(zone)for(const p of paths){
+      if(!chain)for(const p of model.paths)line(p.points,'#e2e1d9',2);
+      if(!chain)for(const p of model.paths)line(p.points,'#bcc3bd',.8/scale);
+      if(zone&&!chain)for(const p of paths){
         const [a,b]=zone.a===p.id?zone.first:zone.second;
         line(p.points.slice(a,b+1),'#efc371',2);
       }
@@ -150,7 +221,9 @@
           g.save();g.translate(...car.point);g.rotate(car.angle);
           g.fillStyle=colors[car.approach];g.fillRect(-2.2,-.96,4.4,1.92);
           g.fillStyle='#fff';g.fillRect(.9,-.7,.48,1.4);
-          if(car.granted){g.strokeStyle='#da9820';g.lineWidth=1.4/scale;g.strokeRect(-2.2,-.96,4.4,1.92)}
+          if(sample.events.some(e=>e.id===car.id&&e.kind==='越出路缘'&&e.tick===tick)){
+            g.strokeStyle='#bd2920';g.lineWidth=2.5/scale;g.strokeRect(-2.2,-.96,4.4,1.92);
+          }else if(car.granted){g.strokeStyle='#da9820';g.lineWidth=1.4/scale;g.strokeRect(-2.2,-.96,4.4,1.92)}
           g.restore();continue;
         }
         const overlap=cars.length===2&&!cars.some(c=>c.cleared)&&
@@ -175,19 +248,32 @@
       $('meetingOptions').hidden=!reservation;
       $('trialHelp').textContent=reservation?
         '青线为本线，橙线为另一进口。矩形车身 4.4 × 1.92 米，金边表示占用通行权。绿灯并看清信号后依次出发，车尾驶离才释放。避让带为假设，空间不足时仅显示拟议位置。':discHelp;
+      const chain=reservation&&$('laneSearch').value==='chain';
       sample=reservation?DriveLanes.reserve(model,example.ids,example.phases,{
-        strip:$('strip').value==='added',depth:Number($('queueSize').value),visibility:Number($('trialSight').value)
+        search:chain?graph.trace:undefined,strip:$('strip').value==='added',depth:Number($('queueSize').value),visibility:Number($('trialSight').value)
       }):example[mode.value];
+      paths=sample.paths||original;
+      if(chain)$('trialHelp').textContent='灰色为所选进出口推算路幅，浅绿为假设避让带。沿同一道路折线查找，遇路口或来源不明即停。红框标记首次越出推算路缘的车。沿用原模拟相位，未验证实际路权。';
       scale=100/(model.reach+(reservation?sample.setback+8:4));
-      const event=sample.events.find(e=>e.kind==='接触');
+      const contact=sample.events.find(e=>e.kind==='接触');
+      const edge=sample.events.find(e=>e.kind==='越出路缘');
+      const event=contact||edge||sample.events.find(e=>e.kind==='待核查');
+      const target=event?Math.min(sample.frames.length-1,event.tick+(edge===event?0:1)):0;
+      hit.textContent=event?'定位'+event.kind:'定位接触';
       const crossed=sample.events.filter(e=>e.kind==='绿').length;
       slider.max=sample.frames.length-1;
       slider.disabled=sample.frames.length===1;
-      slider.value=event?event.tick+1:Math.min(10,Number(slider.max));
+      slider.value=event?target:Math.min(10,Number(slider.max));
       hit.hidden=!event;
-      hit.onclick=event?()=>{slider.value=event.tick+1;paint()}:null;
+      hit.onclick=event?()=>{slider.value=target;paint()}:null;
       const result=$('trialResult');
       result.textContent=sample.reason?sample.reason+' · 未完成':'全程 '+crossed+' / '+sample.frames[0].length+' 绿灯越线 · '+(event?'发生接触':sample.completed?'全部驶离，未检出接触':'到时仍有车未驶离');
+      if(chain){
+        const detail=sample.reason?sample.reason+' · 未完成':crossed+' / '+sample.frames[0].length+' 绿灯越线';
+        result.textContent='搜索到 '+sample.extensions+' 条相邻有向路段 · '+detail+
+          (contact?' · 发生接触':'')+(edge?' · 越出推算路缘':'')+
+          (event?.kind==='待核查'?' · 步间待核查':!event&&sample.completed?' · 未检出接触或越界':'');
+      }
       result.dataset.warning=String(!!event||!sample.completed);
       paint();
     }
@@ -223,6 +309,14 @@
     for(const j of junctions)add(j.at,j.from===j.at.name?j.from:j.from+' → '+j.at.name,
       j.movement+' · '+j.degree+' 个路口分支 · 本方向 '+j.entry+' → '+j.exit+' 车道',j);
   }
+  $('shortExample').onclick=()=>{
+    graph??=DriveLanes.createLaneGraph(Routes.surveySegments(),[],ShanghaiData.signals);
+    inspectJunction({node:'-338.78,199.64',pairs:[['2-/0','1-/0']]});
+    $('trialTitle').textContent='短路段排队 · 切换等待空间看对照';
+    $('trialMode').value='reserve';
+    $('laneSearch').value='chain';
+    $('trialMode').onchange();
+  };
   $('narrowExample').onclick=()=>{
     graph??=DriveLanes.createLaneGraph(Routes.surveySegments(),[],ShanghaiData.signals);
     inspectJunction({node:'-993.51,694.92',pairs:[['1579+/0','1580+/0']]});
@@ -230,6 +324,7 @@
   $('laneAudit').ontoggle=showJunctions;
   document.addEventListener('tripbuild',()=>{inspected=null;clearJunction();$('laneRows').replaceChildren()});
   function update(s){
+    scan.disabled=!!pendingTrip||!run;
     showJunctions();
     if(!s)return;
     const text=navigation(s),sig=s.actual!=='—'?s.actual:'',level=s.id==='bay'&&s.p.h<-.4?'B1 地库':s.id==='express'&&s.surface.includes('隧道')?'隧道':s.p.h>4?'高架':'地面';

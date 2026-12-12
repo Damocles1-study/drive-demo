@@ -98,3 +98,12 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #meetingOptions label{margin:5px 0;font-size:12px}
 #seamList{flex-wrap:wrap;margin-top:6px}
 #travelLab{margin:10px 0}
+#contactAudit summary{font-weight:650;cursor:pointer}
+#contactAudit p{font-size:12px;line-height:1.6;color:#445e61}
+#scanRows{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;max-height:32vh;overflow:auto}
+#scanRows button{text-align:left;white-space:normal;line-height:1.5;font-variant-numeric:tabular-nums}
+#laneAudit .actionrow{flex-wrap:wrap;align-items:baseline}
+#meetingOptions select{max-width:74%;min-width:0}
+@media(max-width:620px){.board #audit:has(#contactAudit[open]){height:auto}}
+#laneAudit .actionrow button,#scanRows button{color:#243f42;background:#f5eee2}
+#laneAudit .actionrow button:hover,#scanRows button:hover{background:#d9ebe6}

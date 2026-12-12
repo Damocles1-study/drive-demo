@@ -1,0 +1,41 @@
+--- a/street-life.js
++++ b/street-life.js
+@@ -77,7 +77,7 @@
+  // Scan potential occupied stations, not the future frames of this run.
+  function meetingLimit(s,along,d,u,id,stop,stopping=0){
+    const approach=u.type==='ambulance'?7:4,gap=d-along;
+-   const range=s.cfg.meeting==='smooth'?5*(10+approach):Math.min(5*(10+approach),s.viewRange);
++   const range=Math.min(5*(10+approach),s.viewRange);
+    if(u.wait){
+      if(along<u.wait.clear)return d<=u.wait.line;
+      delete u.wait;
+@@ -218,13 +218,7 @@
+        if(smooth&&adjacent){
+          const view=mutualView(ego,previous,previousActors,s.viewRange);
+          const at=previous.d+previous.origin,v=Math.abs(previous.speed),b=4*grip;
+-         if(view==='互见')u.seen={at,v,t:s.t};
+-         // Bridge a brief loss with a constant-speed estimate. Existing
+-         // reservations are released by ego distance even after sight is lost.
+-         if(u.wait||u.seen&&s.t-u.seen.t<=2){
+-           const estimate=u.wait?at:u.seen.at-u.seen.v*(s.t-u.seen.t);
+-           meetingLimit(s,along,estimate,u,id,stop,v*v/(2*b));
+-         }
++         if(u.wait||view==='互见')meetingLimit(s,along,at,u,id,stop,v*v/(2*b));
+          const room=u.wait?Math.max(0,at-u.wait.line):Infinity;
+          const next=approachSpeed(v,-speed,b,room);
+          const travel=(v+next)*dt/2;
+@@ -234,14 +228,6 @@
+          a={...a,d:d-origin,x:q.x,pz:q.z,y:q.h,ang:q.ang+Math.PI,speed:-next,view};
+          if(u.wait&&next<1e-6)a.waiting='预约让行';
+        }else if(!smooth)wait=meetingLimit(s,along,d,u,id,stop);
+-       else{
+-         delete u.seen;delete u.wait;
+-         // Reappearance within a vehicle length has no previous sensor
+-         // sample. Retain a separate, explicit simulation protection event.
+-         if(Math.hypot(a.x-ego.x,a.pz-ego.z)<DriveChecks.sizes[a.type][0]){
+-           limit(0,'近距出现保护',id+'首次出现时已在一车长内');
+-         }
+-       }
+        // A wrapped itinerary or re-entry after culling has no adjacent pose.
+        if(adjacent){
+          updateHeading(a,previous);

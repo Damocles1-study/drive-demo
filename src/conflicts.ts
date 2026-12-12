@@ -6,14 +6,12 @@ export interface Arm {
 }
 const radius=1
 const dist=(a:Point,b:Point)=>Math.hypot(a[0]-b[0],a[1]-b[1])
-function shift(p:Point,angle:number,d:number,lateral=0):Point {
+export function shift(p:Point,angle:number,d:number,lateral=0):Point {
   const c=Math.cos(angle),s=Math.sin(angle)
   return [p[0]+c*d-s*lateral,p[1]+s*d+c*lateral]
 }
-function path(center:Point,reach:number,a:Arm,b:Arm,i:number,j:number) {
-  const start=shift(center,a.angle,-reach,a.offset+i*a.width)
-  const end=shift(center,b.angle,reach,b.offset+j*b.width)
-  const u=shift(start,a.angle,reach*.6),v=shift(end,b.angle,-reach*.6)
+export function curve(start:Point,end:Point,inAngle:number,outAngle:number,reach:number){
+  const u=shift(start,inAngle,reach*.6),v=shift(end,outAngle,-reach*.6)
   const points:Point[]=[start],marks=[0]
   for(let k=1;k<=32;k++){
     const t=k/32,w=1-t
@@ -22,8 +20,13 @@ function path(center:Point,reach:number,a:Arm,b:Arm,i:number,j:number) {
     marks.push(marks[k-1]!+dist(points[k-1]!,p))
     points.push(p)
   }
+  return {points,marks,length:marks.at(-1)!}
+}
+function path(center:Point,reach:number,a:Arm,b:Arm,i:number,j:number) {
+  const start=shift(center,a.angle,-reach,a.offset+i*a.width)
+  const end=shift(center,b.angle,reach,b.offset+j*b.width)
   const from=a.lanes[i]!,to=b.lanes[j]!
-  return {id:from+'>'+to,from,to,entry:a.key,exit:b.key,points,marks,length:marks.at(-1)!,
+  return {id:from+'>'+to,from,to,entry:a.key,exit:b.key,...curve(start,end,a.angle,b.angle,reach),
     entryLength:a.length,exitLength:b.length,entryWidth:a.width,exitWidth:b.width,
     inAngle:a.angle,outAngle:b.angle,short:a.length<reach||b.length<reach,
     line:[shift(start,a.angle,0,-a.width/2),shift(start,a.angle,0,a.width/2)]}

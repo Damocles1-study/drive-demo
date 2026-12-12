@@ -9,15 +9,15 @@ const Routes = (() => {
     if(!graph.has(a))graph.set(a,[]);
     graph.get(a).push({a,b,id,name,length});
   }
-  function addRoad(name,one,pts,width=9){
+  function addRoad(name,one,pts,width=9,way){
     for(let i=1;i<pts.length;i++){
       const a=pts[i-1],b=pts[i],length=distance(a,b);if(length<.2)continue;
       const id=segments.length,from=a.join(','),to=b.join(',');
-      segments.push({a,b,from,to,length,one,width,name:name||'街区支路',id});
+      segments.push({a,b,from,to,length,one,width,way,part:i,name:name||'街区支路',id});
       link(from,to,id,name,length);if(!one)link(to,from,id,name,length);
     }
   }
-  for(const [type,name,width,one,pts] of ShanghaiData.roads)if(!foot.has(type))addRoad(name,one,pts,width);
+  for(const [way,[type,name,width,one,pts]] of ShanghaiData.roads.entries())if(!foot.has(type))addRoad(name,one,pts,width,way);
   const localCount=segments.length;
   const inSurvey=p=>Math.abs(p[0]-origin[0])<.0127&&Math.abs(p[1]-origin[1])<.0092;
   function snap(ll,regional){
@@ -120,8 +120,8 @@ const Routes = (() => {
   }
   function roadWidth(edge,d){return Network.section(edge,d).width}
   function surveySegments(){
-    return segments.slice(0,localCount).map(({id,a,b,width,one})=>({
-      id,a:[...a],b:[...b],...crossSection(width,one)
+    return segments.slice(0,localCount).map(({id,a,b,width,one,way,part})=>({
+      id,way,part,a:[...a],b:[...b],...crossSection(width,one)
     }));
   }
   return {surveySegments,canJoin,roadWidth,crossSection,sectionFor,geo:geographic,project,offline,random,stages};

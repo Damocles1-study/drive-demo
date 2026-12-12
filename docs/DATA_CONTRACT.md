@@ -72,3 +72,9 @@
 - `route.continuous` 为可选布尔值。仅有上海离线来源、路线点在同一上海投影区、所有线段均带本地编号且非教学的路线允许合段。Routes.stages 保留原道路切点、顺序和编号数组，将原各段列表铺成一个 stage 0。原接缝在后一段首条道路第一次出现时定位。切换模式用原种子重算，清除上一趟的里程、电量和时间偏移。整趟共用 1,500 s 上限。未实现跨坐标系的状态传输。
 - `cfg.meeting` 取 legacy 或 yield，缺省沿用原行为。对向车在新模式中另带 at 秒和可选 waiting 原因。u.wait 存等待线及释放里程，随 Trip 状态进入检查点。对向车开始等待时写入行程事件。按需恢复仍复用原 Worker 请求、快照和导出协议。
 - `DriveLanes.reserve(model,ids,groups,{strip,depth,visibility})` 的输出与主时钟无关。帧内每车有 approach、row、angle、granted、cleared 和原试跑运动字段。授权、越线和接触取步起点，释放取首次满足清空条件的帧号。reason 区分可用路段不足、缺少避让空间、视距不足和等待超时。没有可用空间的单帧样本不纳入通行成功数。
+
+## 连续通行带与全体复核
+
+- Routes.surveySegments 新增 way（本地道路数组下标）及 part（该条折线的终点下标），均为包内编号。graph.trace(lane,entry) 由路口向外返回 points、ids、width、offset、reason。向 reserve 传 search 为 graph.trace 时，paths 为重建后的试跑曲线，roads 为用于路缘核查的道路，extensions 是搜索到的不同相邻有向段数。越出路缘的 tick 是首次越界所在步的末帧，起点为 0。
+- DriveLanes.createAudit(DriveChecks.sizes) 的 add 按仿真帧顺序输入 p、cfg、actors、mode。report 返回 frames、pairs、steps（有前后帧的对象对步数）、guards、appearances、jumps、unknown、findings。首次接触或待核查的 tick 为步末帧号。kind 区分 endpoint、between、uncertain。jump 标记该步任一对象超过 2.05 m。时刻换算与原离散帧一致。
+- cfg.meeting 新增 smooth。对向车 view 记录距离、视角、建筑、车辆、互见之一，首次出现可能无值。u.seen 为末次互见的里程、速度大小与更新时刻，随同段检查点保存。对向车 speed 仍按逆向取负。原始导出和历史批测字段不变。

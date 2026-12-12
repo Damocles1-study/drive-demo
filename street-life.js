@@ -1,5 +1,5 @@
 // Persistent road users follow a continuous itinerary in metre coordinates.
-function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
+function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  const N=Network,roads=N.roads,ends=[];let length=0;
  const signals=[];
  function reset(){ends.length=0;length=0;
@@ -75,9 +75,9 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
  }
  // Optional simulation comparison: both participants know the road geometry.
  // Scan potential occupied stations, not the future frames of this run.
- function meetingLimit(s,along,d,u,id,stop){
+ function meetingLimit(s,along,d,u,id,stop,stopping=0){
    const approach=u.type==='ambulance'?7:4,gap=d-along;
-   const range=Math.min(5*(10+approach),s.viewRange);
+   const range=s.cfg.meeting==='smooth'?5*(10+approach):Math.min(5*(10+approach),s.viewRange);
    if(u.wait){
      if(along<u.wait.clear)return d<=u.wait.line;
      delete u.wait;
@@ -98,14 +98,35 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
    if(!Number.isFinite(first))return false;
    // Give ego priority only with a 3 m lead. Hold the opposing vehicle
    // until ego clears the last overlap, even on a change of speed.
-   if(d-near>first+3){
+   if(d-near>first+3&&d-near-2.25>=stopping){
      u.wait={line:near+2.25,clear:along+last+1};
      return false;
    }
    stop(s.d+first-2.25,'弯道会车让行',id+'的车身可能占用前方弯道，提前等待');
    return false;
  }
- function apply(s,e,{limit,stop},lane){
+ // Both centres must lie in the other's simulated camera cone. Test the
+ // common line of sight against the previous tick, independent of user order.
+ function mutualView(ego,other,actors,range){
+   const x=other.x-ego.x,z=other.pz-ego.z,r=Math.hypot(x,z);
+   if(!r||r>range)return '距离';
+   const dx=x/r,dz=z/r;
+   if(dx*Math.cos(ego.ang)+dz*Math.sin(ego.ang)<Math.cos(1.08)||
+      dx*Math.cos(other.ang)+dz*Math.sin(other.ang)>-Math.cos(1.08))return '视角';
+   sensing.prepare();
+   if(sensing.cast(ego,dx,dz,r,sensing.nearby(ego,r)).building)return '建筑';
+   for(const a of actors)if(a.id!==other.id&&['car','truck','ambulance','fire'].includes(a.type)&&
+       sensing.motorRange(ego,dx,dz,a)<r)return '车辆';
+   return '互见';
+ }
+ // Solve distance >= (v+w)*dt/2 + w²/(2*b) for the next speed w.
+ function approachSpeed(v,cruise,b,distance){
+   const next=Math.min(cruise,v+2*dt);
+   if(distance===Infinity)return next;
+   const cap=Math.sqrt(Math.max(0,(b*dt/2)**2+2*b*(distance-v*dt/2)))-b*dt/2;
+   return Math.max(0,v-b*dt,Math.min(next,cap));
+ }
+ function apply(s,e,{limit,stop},lane,previousActors,grip){
    const ego=pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
    const signal=signals.find(q=>q.edge===e && q.d>s.d+2.24);
    s.signalStop=null;
@@ -189,18 +210,46 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
      const p=motor?N.drivingPoint(edge,d-ends[edge.index]+edge.len,speed<0):point(d,z),id=({lead:'同向轿车',dog:'路旁小犬',ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
      let a={id,type:u.type==='lead'?'car':u.type,x:p.x,y:p.h,pz:p.z,ang:p.ang+angle,d:d-origin,z,speed};
      const previous=s.life.positions.get(i);
-     const meeting=s.cfg.meeting==='yield'&&motor&&speed<0;
+     const smooth=s.cfg.meeting==='smooth',meeting=(smooth||s.cfg.meeting==='yield')&&motor&&speed<0;
      if(meeting){
-       const wait=meetingLimit(s,along,d,u,id,stop);
+       const adjacent=previous&&Math.abs(previous.at+dt-s.t)<1e-6&&
+          Math.abs(d-(previous.d+previous.origin)-speed*dt)<1e-5;
+       let wait=false;
+       if(smooth&&adjacent){
+         const view=mutualView(ego,previous,previousActors,s.viewRange);
+         const at=previous.d+previous.origin,v=Math.abs(previous.speed),b=4*grip;
+         if(view==='互见')u.seen={at,v,t:s.t};
+         // Bridge a brief loss with a constant-speed estimate. Existing
+         // reservations are released by ego distance even after sight is lost.
+         if(u.wait||u.seen&&s.t-u.seen.t<=2){
+           const estimate=u.wait?at:u.seen.at-u.seen.v*(s.t-u.seen.t);
+           meetingLimit(s,along,estimate,u,id,stop,v*v/(2*b));
+         }
+         const room=u.wait?Math.max(0,at-u.wait.line):Infinity;
+         const next=approachSpeed(v,-speed,b,room);
+         const travel=(v+next)*dt/2;
+         u.clock-=dt-travel/(-speed);
+         d=at-travel;
+         const road=edgeAt(d),q=N.drivingPoint(road,d-ends[road.index]+road.len,true);
+         a={...a,d:d-origin,x:q.x,pz:q.z,y:q.h,ang:q.ang+Math.PI,speed:-next,view};
+         if(u.wait&&next<1e-6)a.waiting='预约让行';
+       }else if(!smooth)wait=meetingLimit(s,along,d,u,id,stop);
+       else{
+         delete u.seen;delete u.wait;
+         // Reappearance within a vehicle length has no previous sensor
+         // sample. Retain a separate, explicit simulation protection event.
+         if(Math.hypot(a.x-ego.x,a.pz-ego.z)<DriveChecks.sizes[a.type][0]){
+           limit(0,'近距出现保护',id+'首次出现时已在一车长内');
+         }
+       }
        // A wrapped itinerary or re-entry after culling has no adjacent pose.
-       if(previous&&Math.abs(previous.at+dt-s.t)<1e-6&&
-          Math.abs(d-(previous.d+previous.origin)-speed*dt)<1e-5){
+       if(adjacent){
          updateHeading(a,previous);
          if(wait||DriveChecks.contact(ego,a,2.18)){
-           u.clock-=dt;
+           u.clock=clock-dt;
            a={...previous,d:previous.d+previous.origin-origin,speed:0,waiting:wait?'预约让行':'近场占用'};
-           if(previous.waiting!==a.waiting)s.events.push({t:s.t,road:s.id,who:'弯道会车',msg:id+' · '+a.waiting});
          }
+         if(a.waiting&&previous.waiting!==a.waiting)s.events.push({t:s.t,road:s.id,who:'弯道会车',msg:id+' · '+a.waiting});
        }else if(DriveChecks.contact(ego,a,2.25))continue;
        a.at=s.t;
      }else{
@@ -231,5 +280,5 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
    }
    return lane;
  }
- return {create,apply,phase,signals,listen,reset};
+ return {create,apply,phase,signals,listen,reset,mutualView,approachSpeed};
 }

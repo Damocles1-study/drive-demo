@@ -3,8 +3,9 @@
 import {buildIntersection,type Arm,type Point} from './conflicts'
 export {compare,checkPhases,light,trial,contact,crossing,overlaps} from './conflicts'
 export {reserve,bodyContact,sweptContact} from './meeting'
-interface Segment { id:number, a:Point, b:Point, count:number, one:boolean, laneWidth?:number }
+interface Segment { way?:number,part?:number,id:number, a:Point, b:Point, count:number, one:boolean, laneWidth?:number }
 interface Arc extends Arm {
+  segment:Segment
   from:string
   to:string
 }
@@ -28,7 +29,7 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = [], signals
     const width=s.laneWidth??3.5
     if(!Number.isFinite(width)||width<=0)throw Error('Invalid lane width')
     const offset=(s.one?(1-n)/2:s.count===1?0:.5)*width
-    const arc = {key:id,from,to,width,offset,length:gap(a,b),angle:Math.atan2(b[1]-a[1],b[0]-a[0]),lanes}
+    const arc = {segment:s,key:id,from,to,width,offset,length:gap(a,b),angle:Math.atan2(b[1]-a[1],b[0]-a[0]),lanes}
     arcs.set(id,arc)
     if(!incoming.has(to)) incoming.set(to,[])
     incoming.get(to)!.push(arc)
@@ -88,6 +89,42 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = [], signals
     }))
   }
 
+  // Walk away from the junction. A degree-two bend inside one source
+  // polyline is geometry only. Never infer authority to turn onto another way.
+  function trace(lane:string,entry:boolean){
+    let arc=arcs.get(lane.split('/')[0]!)
+    if(!arc||!arc.lanes.includes(lane))throw Error('Unknown lane')
+    const index=arc.lanes.indexOf(lane),points:Point[]=[],ids:string[]=[]
+    const offset=arc.offset+index*arc.width,width=arc.segment.count*arc.width
+    let reason='',distance=0
+    while(true){
+      const {segment:s,key:id}=arc
+      const forward=id.endsWith('+')!==entry
+      if(!ids.length)points.push(forward?s.a:s.b)
+      points.push(forward?s.b:s.a)
+      distance+=arc.length
+      ids.push(id)
+      const node=entry?arc.from:arc.to
+      if(distance>=100)break
+      if(arms.get(node)?.size!==2){reason=centers.has(node)?'相邻路口':'道路尽头';break}
+      const candidates=((entry?incoming:outgoing).get(node)??[]).filter(a=>a.segment!==s)
+      if(candidates.length!==1){reason='方向或连接不明';break}
+      const next:Arc=candidates[0]!,t=next.segment
+      if(permission(...(entry?[next.key,id] as const:[id,next.key] as const))==='forbidden'){
+        reason='禁止转向';break
+      }
+      if(s.way===undefined||s.way!==t.way||s.part===undefined||t.part!==s.part+(forward?1:-1)||
+          next.key.at(-1)!==id.at(-1)||s.one!==t.one||s.count!==t.count||arc.width!==next.width){
+        reason='通行带不明';break
+      }
+      if(!links.get(arc.lanes[index]!)![entry?'prev':'next'].includes(next.lanes[index]!)||
+          ids.includes(next.key)){reason='车道断链';break}
+      if(Math.cos(arc.angle-next.angle)<Math.cos(Math.PI/6)){reason='折角过大';break}
+      arc=next
+    }
+    return {points,ids,reason,offset:entry?-offset:offset,width}
+  }
+
   // Snapped starts, destinations and stage seams can be inside a source segment.
   function locate(p:Piece) {
     const s=p.id===undefined ? undefined : source.get(p.id)
@@ -125,5 +162,6 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = [], signals
     }
     return {issues,junctions}
   }
-  return {inspect,intersection,links,arcCount:arcs.size}
+  return {inspect,intersection,trace,links,arcCount:arcs.size}
 }
+export {createAudit,sweep} from './audit'

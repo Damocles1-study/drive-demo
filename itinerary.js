@@ -2,7 +2,7 @@ function createSimulation(route, stage=0) {
  const N=createNetwork(route,stage),dt=.2;
  const DriveChecks=createDriveChecks(N),Roadside=createRoadside(N);
  const SceneSensing=createSceneSensing(N),MotorTracking=createMotorTracking(SceneSensing,dt);
- const StreetLife=createStreetLife(N,Roadside,DriveChecks,pose,dt),Encounters=createEncounters(N,dt);
+ const StreetLife=createStreetLife(N,Roadside,DriveChecks,pose,dt,SceneSensing),Encounters=createEncounters(N,dt);
  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
  const defaults={start:'osm0',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'auto',seed:1,stop:'none',bay:'auto'};
  const climates={soft:['柔和日照',85,1,0],glare:['低角度强光',27,.97,0],drizzle:['小雨',62,.83,1],storm:['暴雨',24,.58,3],fog:['浓雾',17,.72,0],night:['夜间',32,.86,0]};
@@ -97,6 +97,7 @@ function createSimulation(route, stage=0) {
  }
  function step(s){
    if(s.done)return;const e=N.byId[s.id],c=s.cfg,cl=climates[c.weather],wet=cl[3],suv=c.body==='suv',traction={front:.93,rear:.86,all:1}[c.drive];
+   const previousActors=s.actors;
    s.motorTracks=[];s.preview=null;s.siren=null;s.t=+(s.t+dt).toFixed(1);s.actors=[];s.tracks=[];s.rules=[];s.marks=[];
    const age=s.t-s.startTime,frac=s.d/e.len;
    const tunnel=e.type==='express'&&frac>.66&&frac<.93,garage=e.type==='garage'&&frac<.56;
@@ -219,7 +220,7 @@ function createSimulation(route, stage=0) {
      if(s.d>40&&s.d<74){s.surface=wet?'浅积水与坑洼':'坑洼与晾晒区';limit(suv?3.6:2.8,'低速绕开硬物','薄层作物位于路外，布下凸起占道，保留侧向间距');targetLane=.55;s.feedback='制动灯提示后车减速'}
    }
    targetLane=Encounters.apply(s,e,{at,obj,stop,limit},targetLane);
-   targetLane=StreetLife.apply(s,e,{obj,limit,stop},targetLane);
+   targetLane=StreetLife.apply(s,e,{obj,limit,stop},targetLane,previousActors,cl[2]);
    if(c.trip==='jam'&&e.id==='cross'&&!s.flags.jam){s.costs.fast=90;once(s,'jam','路况更新','队列延误，上调大道行驶代价')}
    // A visibility-limited observation stream, with different coverage per sensor kit.
    const p=pose(s),fusion=c.sensor==='fusion',motors=s.actors.filter(MotorTracking.motor);

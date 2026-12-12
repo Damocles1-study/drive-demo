@@ -6,7 +6,7 @@ const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encoun
 })();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
- meeting:['弯道会车',{legacy:'原始控制',yield:'提前让行 · 仿真真值'}],
+ meeting:['弯道会车',{legacy:'原始控制',yield:'提前让行 · 仿真真值',smooth:'渐进让行 · 互见实验'}],
  trip:['训练工况',{auto:'混合交通',rescue:'紧急车辆让行',works:'施工占道控速'}],
  period:['出发时段',{rush:'上学高峰',day:'日间平峰',late:'夜间'}],weather:['环境强度',Object.fromEntries(Object.entries(Tp.climates).map(([k,v])=>[k,v[0]]))],
  body:['车身',{sedan:'轿车',suv:'SUV'}],drive:['驱动',{front:'前驱',rear:'后驱',all:'四驱'}],

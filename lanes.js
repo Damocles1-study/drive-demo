@@ -2,16 +2,14 @@
 var DriveLanes = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// src/conflicts.ts
-	var radius = 1;
+	var radius$1 = 1;
 	var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 	function shift(p, angle, d, lateral = 0) {
 		const c = Math.cos(angle), s = Math.sin(angle);
 		return [p[0] + c * d - s * lateral, p[1] + s * d + c * lateral];
 	}
-	function path(center, reach, a, b, i, j) {
-		const start = shift(center, a.angle, -reach, a.offset + i * a.width);
-		const end = shift(center, b.angle, reach, b.offset + j * b.width);
-		const u = shift(start, a.angle, reach * .6), v = shift(end, b.angle, -reach * .6);
+	function curve(start, end, inAngle, outAngle, reach) {
+		const u = shift(start, inAngle, reach * .6), v = shift(end, outAngle, -reach * .6);
 		const points = [start], marks = [0];
 		for (let k = 1; k <= 32; k++) {
 			const t = k / 32, w = 1 - t;
@@ -20,6 +18,15 @@ var DriveLanes = (function(exports) {
 			marks.push(marks[k - 1] + dist(points[k - 1], p));
 			points.push(p);
 		}
+		return {
+			points,
+			marks,
+			length: marks.at(-1)
+		};
+	}
+	function path(center, reach, a, b, i, j) {
+		const start = shift(center, a.angle, -reach, a.offset + i * a.width);
+		const end = shift(center, b.angle, reach, b.offset + j * b.width);
 		const from = a.lanes[i], to = b.lanes[j];
 		return {
 			id: from + ">" + to,
@@ -27,9 +34,7 @@ var DriveLanes = (function(exports) {
 			to,
 			entry: a.key,
 			exit: b.key,
-			points,
-			marks,
-			length: marks.at(-1),
+			...curve(start, end, a.angle, b.angle, reach),
 			entryLength: a.length,
 			exitLength: b.length,
 			entryWidth: a.width,
@@ -127,7 +132,7 @@ var DriveLanes = (function(exports) {
 		return near([0, 0], [a[0] - c[0], a[1] - c[1]], [b[0] - d[0], b[1] - d[1]]);
 	}
 	function crossing(before, after, color) {
-		return before + radius <= 0 && after + radius > 0 ? color : null;
+		return before + radius$1 <= 0 && after + radius$1 > 0 ? color : null;
 	}
 	function trial(model, ids, groups = model.phases, guard = false) {
 		const cars = ids.map((id, i) => {
@@ -170,7 +175,7 @@ var DriveLanes = (function(exports) {
 					id: c.p.id
 				});
 				c.d = d;
-				if (d > c.p.length + radius) c.cleared = true;
+				if (d > c.p.length + radius$1) c.cleared = true;
 			}
 			const next = sample(tick + 1);
 			for (let i = 0; i < cars.length; i++) for (let j = 0; j < i; j++) {
@@ -210,6 +215,239 @@ var DriveLanes = (function(exports) {
 			together: trial(model, ids, [ids])
 		};
 	}
+	// src/corridor.ts
+	var angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+	var length = (a, b) => Math.hypot(b[1] - a[1], b[0] - a[0]);
+	function band(trace) {
+		const { points, offset, width } = trace;
+		const angles = points.slice(1).map((b, i) => angle(points[i], b));
+		const lane = points.map((q, i) => {
+			const a = angles[i - 1] ?? angles[0], b = angles[i] ?? a;
+			const half = Math.atan2(Math.sin(b - a), Math.cos(b - a)) / 2;
+			return shift(q, a + half, 0, offset / Math.cos(half));
+		});
+		const marks = [0];
+		for (let i = 1; i < lane.length; i++) {
+			const a = lane[i - 1], b = lane[i], d = length(a, b);
+			if (d < .01 || Math.cos(angle(a, b) - angles[i - 1]) < .99) {
+				trace.reason = "车道折返";
+				lane.length = i;
+				break;
+			}
+			marks.push(marks[i - 1] + d);
+		}
+		const size = marks.at(-1);
+		function at(s) {
+			const i = marks.findIndex((m, j) => j > 0 && m >= s);
+			const k = i < 0 ? Math.max(0, marks.length - 2) : i - 1;
+			return {
+				point: shift(lane[k], angles[k], s - marks[k]),
+				angle: angles[k]
+			};
+		}
+		let station = 0;
+		const strips = angles.slice(0, lane.length - 1).map((a, i) => {
+			const p = points[i], d = length(p, points[i + 1]), c = Math.cos(a), s = Math.sin(a);
+			const start = station;
+			station += d;
+			return (q, bayStart) => {
+				const x = q[0] - p[0], y = q[1] - p[1], u = c * x + s * y, v = c * y - s * x;
+				if (u > d) return false;
+				const w = start + u >= bayStart && v < 0 ? Math.max(width / 2, 3.9) : width / 2;
+				return v * v + Math.min(0, u) ** 2 <= w * w;
+			};
+		});
+		return {
+			...trace,
+			at,
+			size,
+			contains: (q, bayStart) => strips.some((test) => test(q, bayStart))
+		};
+	}
+	function follow(p, reach, search) {
+		const entry = band(search(p.from, true)), exit = band(search(p.to, false));
+		const incoming = entry.at(reach), outgoing = exit.at(reach);
+		const inAngle = incoming.angle + Math.PI, outAngle = outgoing.angle;
+		const start = incoming.point, end = outgoing.point;
+		return {
+			path: {
+				...p,
+				...curve(start, end, inAngle, outAngle, reach),
+				inAngle,
+				outAngle,
+				line: [shift(start, inAngle, 0, -p.entryWidth / 2), shift(start, inAngle, 0, p.entryWidth / 2)],
+				entryLength: entry.size,
+				exitLength: exit.size
+			},
+			entry,
+			exit
+		};
+	}
+	// src/audit.ts
+	var delta = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+	var distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+	var radius = (a) => Math.hypot(a.l, a.w);
+	function gap$2(a, b) {
+		let result = Math.abs(a.h - b.h) - 1.8;
+		for (const angle of [
+			a.ang,
+			b.ang,
+			a.ang + Math.PI / 2,
+			b.ang + Math.PI / 2
+		]) {
+			const reach = (q) => q.l * Math.abs(Math.cos(angle - q.ang)) + q.w * Math.abs(Math.sin(angle - q.ang));
+			const d = (a.x - b.x) * Math.cos(angle) + (a.z - b.z) * Math.sin(angle);
+			result = Math.max(result, Math.abs(d) - reach(a) - reach(b));
+		}
+		return result;
+	}
+	function sweep(a, b, c, d) {
+		const reach = radius(a) + radius(c);
+		if (distance(a, c) > reach + distance(a, b) + distance(c, d)) return "clear";
+		if (gap$2(a, c) <= 0 || gap$2(b, d) <= 0) return "endpoint";
+		const r = delta(a.ang, b.ang), s = delta(c.ang, d.ang);
+		if (!r && !s) {
+			let lo = 0, hi = 1;
+			function clip(start, end, span) {
+				if (start === end) return Math.abs(start) <= span;
+				const u = (-span - start) / (end - start), v = (span - start) / (end - start);
+				lo = Math.max(lo, Math.min(u, v));
+				hi = Math.min(hi, Math.max(u, v));
+				return lo <= hi;
+			}
+			if (!clip(a.h - c.h, b.h - d.h, 1.8)) return "clear";
+			for (const angle of [
+				a.ang,
+				c.ang,
+				a.ang + Math.PI / 2,
+				c.ang + Math.PI / 2
+			]) {
+				const along = (p, q) => (p.x - q.x) * Math.cos(angle) + (p.z - q.z) * Math.sin(angle);
+				const extent = (q) => q.l * Math.abs(Math.cos(angle - q.ang)) + q.w * Math.abs(Math.sin(angle - q.ang));
+				if (!clip(along(a, c), along(b, d), extent(a) + extent(c))) return "clear";
+			}
+			return "between";
+		}
+		const speed = Math.max(Math.abs(a.h - b.h - (c.h - d.h)), Math.hypot(a.x - b.x - (c.x - d.x), a.z - b.z - (c.z - d.z)) + Math.abs(r) * radius(a) + Math.abs(s) * radius(c));
+		function at(p, q, yaw, t) {
+			return {
+				x: p.x + (q.x - p.x) * t,
+				z: p.z + (q.z - p.z) * t,
+				h: p.h + (q.h - p.h) * t,
+				ang: p.ang + yaw * t,
+				l: p.l,
+				w: p.w
+			};
+		}
+		function check(t, half) {
+			const g = gap$2(at(a, b, r, t), at(c, d, s, t));
+			if (g <= 0) return "between";
+			if (g > speed * half) return "clear";
+			if (half <= 1 / 2048) return "uncertain";
+			const left = check(t - half / 2, half / 2);
+			if (left === "between") return left;
+			const right = check(t + half / 2, half / 2);
+			return right === "clear" ? left : right;
+		}
+		return check(.5, .5);
+	}
+	function createAudit(sizes) {
+		let previous = /* @__PURE__ */ new Map();
+		const found = /* @__PURE__ */ new Map(), unknown = /* @__PURE__ */ new Set();
+		const guards = [], appearances = [], jumps = [];
+		let frames = 0, pairs = 0, steps = 0;
+		function add(f) {
+			const tick = frames++, now = /* @__PURE__ */ new Map();
+			const ego = {
+				...f.p,
+				l: 2.25,
+				w: f.cfg.body === "suv" ? 1.025 : .96,
+				id: "自车",
+				type: "ego"
+			};
+			now.set(ego.id, ego);
+			for (const a of f.actors) {
+				const size = sizes[a.type];
+				if (!size) {
+					unknown.add(a.type);
+					continue;
+				}
+				if (now.has(a.id)) throw Error("Duplicate actor " + a.id);
+				now.set(a.id, {
+					id: a.id,
+					type: a.type,
+					x: a.x,
+					z: a.pz,
+					h: a.y,
+					ang: a.ang,
+					l: size[0] / 2,
+					w: size[1] / 2
+				});
+			}
+			if (f.mode === "近场占用停车") guards.push(tick);
+			if (f.mode === "近距出现保护") appearances.push(tick);
+			const moved = /* @__PURE__ */ new Set();
+			for (const q of now.values()) {
+				if (![
+					q.x,
+					q.z,
+					q.h,
+					q.ang,
+					q.l,
+					q.w
+				].every(Number.isFinite)) throw Error("Invalid pose " + q.id);
+				const p = previous.get(q.id);
+				if (!p || p.type !== q.type) continue;
+				const metres = distance(p, q);
+				if (metres > 2.05) {
+					jumps.push({
+						tick,
+						id: q.id,
+						metres
+					});
+					moved.add(q.id);
+				}
+			}
+			for (const b of now.values()) for (const d of now.values()) {
+				if (d === b) break;
+				pairs++;
+				const a = previous.get(b.id), c = previous.get(d.id);
+				let kind;
+				if (a && c && a.type === b.type && c.type === d.type) {
+					steps++;
+					kind = sweep(a, b, c, d);
+				} else kind = distance(b, d) <= radius(b) + radius(d) && gap$2(b, d) <= 0 ? "endpoint" : "clear";
+				if (kind === "clear") continue;
+				const row = b.id < d.id ? [b, d] : [d, b], ids = row.map((q) => q.id), types = row.map((q) => q.type);
+				const key = JSON.stringify(ids);
+				const prior = found.get(key);
+				if (!prior || prior.kind === "uncertain" && kind !== "uncertain") found.set(key, {
+					tick,
+					ids,
+					types,
+					kind,
+					jump: moved.has(b.id) || moved.has(d.id)
+				});
+			}
+			previous = now;
+		}
+		function report() {
+			return {
+				frames,
+				pairs,
+				steps,
+				guards,
+				appearances,
+				jumps,
+				unknown: [...unknown],
+				findings: [...found.values()].sort((a, b) => a.tick - b.tick)
+			};
+		}
+		return {
+			add,
+			report
+		};
+	}
 	// src/meeting.ts
 	var half = 2.2;
 	var side = .96;
@@ -243,11 +481,17 @@ var DriveLanes = (function(exports) {
 		for (let k = 0; k <= 4; k++) if (bodyContact(blend(a, b, k / 4), blend(c, d, k / 4))) return true;
 		return false;
 	}
-	function location(p, d, offset) {
+	function location(p, d, offset, band, reach = 0) {
 		function at(s) {
-			const q = position(p, s), f = Math.max(0, Math.min(1, (-s - 2.5) / 8));
+			if (band && s >= p.length) return band.exit.at(reach + s - p.length).point;
+			const f = Math.max(0, Math.min(1, (-s - 2.5) / 8));
 			const x = offset * f * f * (3 - 2 * f);
-			return [q[0] - x * Math.sin(p.inAngle), q[1] + x * Math.cos(p.inAngle)];
+			if (band && s <= 0) {
+				const q = band.entry.at(reach - s);
+				const a = band.entry.at(reach - s - .5).point, b = band.entry.at(reach - s + .5).point;
+				return shift(q.point, Math.atan2(a[1] - b[1], a[0] - b[0]), 0, x);
+			}
+			return shift(position(p, s), p.inAngle, 0, x);
 		}
 		const a = at(d - .05), b = at(d + .05);
 		return {
@@ -255,22 +499,36 @@ var DriveLanes = (function(exports) {
 			angle: Math.atan2(b[1] - a[1], b[0] - a[0])
 		};
 	}
-	function reserve(model, ids, groups, { strip = false, depth = 1, visibility = 40 } = {}) {
+	function reserve(model, ids, groups, { search, strip = false, depth = 1, visibility = 40 } = {}) {
 		if (!Number.isInteger(depth) || depth < 1 || depth > 3 || !Number.isFinite(visibility) || visibility < 0 || !ids.length || !groups.length) throw Error("Invalid meeting options");
-		const paths = ids.map((id) => {
+		const original = ids.map((id) => {
 			const p = model.paths.find((p) => p.id === id);
 			if (!p || groups.filter((g) => g.includes(id)).length !== 1) throw Error("Invalid reservation path");
 			return p;
 		});
+		const bands = search ? original.map((p) => follow(p, model.reach, search)) : [];
+		const paths = search ? bands.map((b) => b.path) : original;
 		if (new Set(paths.map((p) => p.entry)).size !== paths.length) throw Error("Duplicate entry");
 		const opposing = (a, b) => a.entry.slice(0, -1) === b.exit.slice(0, -1) && a.entry !== b.exit;
-		const needsStrip = (p) => paths.some((q) => opposing(p, q) && gap$1(p.points[0], q.points.at(-1)) < 2.4);
+		const needsStrip = (path) => {
+			const p = original[paths.indexOf(path)];
+			return original.some((q) => opposing(p, q) && gap$1(p.points[0], q.points.at(-1)) < 2.4);
+		};
 		const bay = paths.map(needsStrip);
 		const start = (p) => needsStrip(p) ? 10.5 : 2.75;
 		const last = (p) => start(p) + (depth - 1) * 6;
 		const setback = Math.max(...paths.map(last));
 		const exit = (p) => Math.max(half, ...paths.filter((q) => opposing(q, p)).map((q) => last(q) + 2 * half + 1));
-		const issue = paths.some((p) => p.entryLength < model.reach + last(p) + half || p.exitLength < model.reach + exit(p) + half || Math.min(p.entryWidth, p.exitWidth) < 2 * side) ? "可用路段不足" : bay.some(Boolean) && !strip ? "缺少避让空间" : "";
+		const short = paths.some((p) => p.entryLength < model.reach + last(p) + half || p.exitLength < model.reach + exit(p) + half || Math.min(p.entryWidth, p.exitWidth) < 2 * side);
+		const limits = bands.flatMap(({ path: p, entry, exit: out }) => [{
+			arm: entry,
+			need: model.reach + last(p) + half
+		}, {
+			arm: out,
+			need: model.reach + exit(p) + half
+		}]);
+		const stop = limits.find((q) => q.arm.size < q.need);
+		const issue = short ? "可用路段不足" + (stop ? " · " + stop.arm.reason + "，缺 " + (stop.need - stop.arm.size).toFixed(1) + " 米" : "") : bay.some(Boolean) && !strip ? "缺少避让空间" : "";
 		const cars = Array.from({ length: depth }, (_, row) => paths.map((p, i) => ({
 			p,
 			row,
@@ -286,7 +544,7 @@ var DriveLanes = (function(exports) {
 		let owner = -1;
 		const events = [];
 		const sample = (tick) => cars.map((c, i) => ({
-			...location(c.p, c.d, c.offset),
+			...location(c.p, c.d, c.offset, bands[c.approach], model.reach),
 			id: c.id,
 			approach: c.approach,
 			row: c.row,
@@ -297,7 +555,47 @@ var DriveLanes = (function(exports) {
 			granted: i === owner
 		}));
 		const frames = [sample(0)];
-		const hits = /* @__PURE__ */ new Set();
+		const outside = /* @__PURE__ */ new Set();
+		const roads = bands.flatMap((b, i) => [{
+			arm: b.entry,
+			added: !!bay[i] && strip
+		}, {
+			arm: b.exit,
+			added: false
+		}]);
+		function checkEdge(p, id, tick) {
+			if (!roads.length || outside.has(id)) return;
+			for (const x of [
+				-2.2,
+				0,
+				half
+			]) for (const y of [
+				-.96,
+				0,
+				side
+			]) {
+				const q = shift(p.point, p.angle, x, y);
+				if (!roads.some((r) => r.arm.contains(q, r.added ? model.reach : 1e400))) {
+					outside.add(id);
+					events.push({
+						tick,
+						kind: "越出路缘",
+						id
+					});
+					return;
+				}
+			}
+		}
+		if (!issue) for (const c of frames[0]) checkEdge(c, c.id, 0);
+		const box = (p) => ({
+			x: p.point[0],
+			z: p.point[1],
+			h: 0,
+			ang: p.angle,
+			l: half,
+			w: side
+		});
+		const hits = /* @__PURE__ */ new Set(), uncertain = /* @__PURE__ */ new Set();
 		const horizon = 60 * (groups.length * depth + 1);
 		for (let tick = 0; !issue && tick < horizon && cars.some((c) => !c.cleared); tick++) {
 			const before = frames.at(-1);
@@ -321,10 +619,10 @@ var DriveLanes = (function(exports) {
 				const distance = (c.v + v) * dt / 2;
 				let delta = distance;
 				if (c.offset && c.d < 0) for (let n = 0; n < 3; n++) {
-					const step = gap$1(before[owner].point, location(c.p, c.d + delta, c.offset).point);
+					const step = gap$1(before[owner].point, location(c.p, c.d + delta, c.offset, bands[c.approach], model.reach).point);
 					if (step > 0) delta *= distance / step;
 				}
-				const d = c.d + delta;
+				const d = search ? Math.min(c.d + delta, c.p.length + exit(c.p)) : c.d + delta;
 				if (c.d + half <= 0 && d + half > 0) events.push({
 					tick,
 					kind: before[owner].color,
@@ -343,13 +641,27 @@ var DriveLanes = (function(exports) {
 				}
 			}
 			const after = sample(tick + 1);
+			if (search) for (const [i, q] of after.entries()) {
+				const a = before[i];
+				if (!a.cleared && q.d !== a.d) for (let k = 1; k <= 4; k++) checkEdge(blend(a, q, k / 4), q.id, tick + 1);
+			}
 			for (let i = 1; i < cars.length; i++) for (let j = 0; j < i; j++) {
 				const key = i + "/" + j;
-				if (!before[i].cleared && !before[j].cleared && !hits.has(key) && sweptContact(before[i], after[i], before[j], after[j])) {
+				const a = before[i], b = after[i], c = before[j], d = after[j];
+				if (a.cleared || c.cleared || hits.has(key)) continue;
+				const state = search ? sweep(box(a), box(b), box(c), box(d)) : "clear";
+				if (sweptContact(a, b, c, d) || state === "between" || state === "endpoint") {
 					hits.add(key);
 					events.push({
 						tick,
 						kind: "接触",
+						id: key
+					});
+				} else if (state === "uncertain" && !uncertain.has(key)) {
+					uncertain.add(key);
+					events.push({
+						tick,
+						kind: "待核查",
 						id: key
 					});
 				}
@@ -363,7 +675,14 @@ var DriveLanes = (function(exports) {
 			completed,
 			reason: issue || (completed ? "" : cars.some((c) => !c.cleared && -c.d > visibility) ? "视距不足" : "等待超时"),
 			bay,
-			setback
+			setback,
+			paths,
+			extensions: new Set(limits.flatMap(({ arm }) => arm.ids.slice(1))).size,
+			roads: roads.map(({ arm, added }) => ({
+				points: arm.points,
+				width: arm.width,
+				added
+			}))
 		};
 	}
 	// src/lanes.ts
@@ -383,6 +702,7 @@ var DriveLanes = (function(exports) {
 			const width = s.laneWidth ?? 3.5;
 			if (!Number.isFinite(width) || width <= 0) throw Error("Invalid lane width");
 			const arc = {
+				segment: s,
 				key: id,
 				from,
 				to,
@@ -449,6 +769,57 @@ var DriveLanes = (function(exports) {
 				links.get(u).next.push(v);
 				links.get(v).prev.push(u);
 			}));
+		}
+		function trace(lane, entry) {
+			let arc = arcs.get(lane.split("/")[0]);
+			if (!arc || !arc.lanes.includes(lane)) throw Error("Unknown lane");
+			const index = arc.lanes.indexOf(lane), points = [], ids = [];
+			const offset = arc.offset + index * arc.width, width = arc.segment.count * arc.width;
+			let reason = "", distance = 0;
+			while (true) {
+				const { segment: s, key: id } = arc;
+				const forward = id.endsWith("+") !== entry;
+				if (!ids.length) points.push(forward ? s.a : s.b);
+				points.push(forward ? s.b : s.a);
+				distance += arc.length;
+				ids.push(id);
+				const node = entry ? arc.from : arc.to;
+				if (distance >= 100) break;
+				if (arms.get(node)?.size !== 2) {
+					reason = centers.has(node) ? "相邻路口" : "道路尽头";
+					break;
+				}
+				const candidates = ((entry ? incoming : outgoing).get(node) ?? []).filter((a) => a.segment !== s);
+				if (candidates.length !== 1) {
+					reason = "方向或连接不明";
+					break;
+				}
+				const next = candidates[0], t = next.segment;
+				if (permission(...entry ? [next.key, id] : [id, next.key]) === "forbidden") {
+					reason = "禁止转向";
+					break;
+				}
+				if (s.way === void 0 || s.way !== t.way || s.part === void 0 || t.part !== s.part + (forward ? 1 : -1) || next.key.at(-1) !== id.at(-1) || s.one !== t.one || s.count !== t.count || arc.width !== next.width) {
+					reason = "通行带不明";
+					break;
+				}
+				if (!links.get(arc.lanes[index])[entry ? "prev" : "next"].includes(next.lanes[index]) || ids.includes(next.key)) {
+					reason = "车道断链";
+					break;
+				}
+				if (Math.cos(arc.angle - next.angle) < Math.cos(Math.PI / 6)) {
+					reason = "折角过大";
+					break;
+				}
+				arc = next;
+			}
+			return {
+				points,
+				ids,
+				reason,
+				offset: entry ? -offset : offset,
+				width
+			};
 		}
 		function locate(p) {
 			const s = p.id === void 0 ? void 0 : source.get(p.id);
@@ -519,6 +890,7 @@ var DriveLanes = (function(exports) {
 		return {
 			inspect,
 			intersection,
+			trace,
 			links,
 			arcCount: arcs.size
 		};
@@ -527,11 +899,13 @@ var DriveLanes = (function(exports) {
 	exports.checkPhases = checkPhases;
 	exports.compare = compare;
 	exports.contact = contact;
+	exports.createAudit = createAudit;
 	exports.createLaneGraph = createLaneGraph;
 	exports.crossing = crossing;
 	exports.light = light;
 	exports.overlaps = overlaps;
 	exports.reserve = reserve;
+	exports.sweep = sweep;
 	exports.sweptContact = sweptContact;
 	exports.trial = trial;
 	return exports;
