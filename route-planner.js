@@ -88,7 +88,7 @@ const Routes = (() => {
         }
       }
     }
-    if(route.continuous&&canJoin(route))return [result.flat()];
+    if(route.continuous&&(canJoin(route)||route.relay===true&&!route.trackingLesson))return [result.flat()];
     return result;
   }
   function canJoin(route){

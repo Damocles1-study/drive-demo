@@ -6,7 +6,7 @@ const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encoun
 })();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
- meeting:['周边交通',{legacy:'原始控制',yield:'提前让行 · 仿真真值',smooth:'渐进让行 · 互见实验',traffic:'独立驾驶 · 让行与守灯',world:'全段交通 · 入场与绕行',junction:'路口预约 · 横向来车实验',crosswalk:'路口预约 · 过街位置对照'}],
+ meeting:['周边交通',{legacy:'原始控制',yield:'提前让行 · 仿真真值',smooth:'渐进让行 · 互见实验',traffic:'独立驾驶 · 让行与守灯',world:'全段交通 · 入场与绕行',junction:'路口预约 · 横向来车实验',crosswalk:'路口预约 · 过街位置对照',priority:'窄道让行 · 无信号路口与换段'}],
  trip:['训练工况',{auto:'混合交通',rescue:'紧急车辆让行',works:'施工占道控速'}],
  period:['出发时段',{rush:'上学高峰',day:'日间平峰',late:'夜间'}],weather:['环境强度',Object.fromEntries(Object.entries(Tp.climates).map(([k,v])=>[k,v[0]]))],
  body:['车身',{sedan:'轿车',suv:'SUV'}],drive:['驱动',{front:'前驱',rear:'后驱',all:'四驱'}],
@@ -86,6 +86,7 @@ function showSeams(){
    (joined?'已连续预演，点击接缝可暂停定位。':'原分段会停车并重建交通。切换后从起点重算，保持同一时钟、车速和交通状态。')+
    ' 整条路线共 '+parts.length+' 段，连续预演上限 1500 秒，交通分布可能变化。';
  if(!joined)return;
+ if(run.cfg.meeting==='priority'&&run.transfers)$('joinInfo').textContent+=' 已交接 '+run.transfers.length+' 次路网和交通状态。';
  if(!run.done)$('joinInfo').textContent+=' 已到时间上限，未完成全程。';
  let edge=0;
  for(const [i,part] of parts.slice(0,-1).entries()){

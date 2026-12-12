@@ -1,0 +1,6583 @@
+{
+  "input": "7c67e89e260df626725c0aa9a72262c43e00eb3ecdec800bf38bbf63d3fbc60c",
+  "summary": {
+    "metrics": {
+      "junctions": 153,
+      "agents": 29,
+      "boundaries": 122,
+      "forbiddenTurns": 0,
+      "disconnected": 0,
+      "red": 0,
+      "teleports": 0,
+      "contacts": 0
+    },
+    "visits": 363,
+    "frames": 258553,
+    "steps": 198867492,
+    "pending": 0,
+    "narrow": 162,
+    "cleared": 162,
+    "side": 474,
+    "sideExits": 474,
+    "misses": 0,
+    "yellow": 143,
+    "keys": 93,
+    "entries": 587
+  },
+  "issues": [],
+  "rows": [
+    {
+      "index": 0,
+      "weather": "soft",
+      "main": 9,
+      "other": 52,
+      "side": 5,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-993.51,694.92",
+          "request": 54,
+          "grant": 156,
+          "block": {
+            "tick": 141,
+            "id": "过街行人2"
+          },
+          "line": 161,
+          "clear": 183,
+          "short": false
+        },
+        {
+          "node": "-1007.18,645.09",
+          "request": 114,
+          "grant": 178,
+          "line": 183,
+          "clear": 205,
+          "short": true
+        },
+        {
+          "node": "-1002.6,637.62",
+          "request": 128,
+          "grant": 206,
+          "line": 211,
+          "clear": 233,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 262,
+          "grant": 323,
+          "line": 328,
+          "clear": 351,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 375,
+          "grant": 430,
+          "line": 435,
+          "clear": 457,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 509,
+          "grant": 560,
+          "line": 565,
+          "clear": 598,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 9,
+      "maxAgents": 30,
+      "returns": 0,
+      "holds": 28,
+      "queue": 0,
+      "keys": 3,
+      "common": 78,
+      "peak": 0.80022893,
+      "transfers": [
+        {
+          "tick": 1358,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            -184.15622867,
+            109.45066986
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 2
+        },
+        {
+          "tick": 3119,
+          "sector": 2,
+          "road": "net9",
+          "localRoad": "net0",
+          "xy": [
+            762.00159914,
+            -681.40596791
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 2
+        }
+      ],
+      "arrival": 3541,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 6,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3542,
+      "steps": 2608191,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 0,
+      "weather": "glare",
+      "main": 9,
+      "other": 52,
+      "side": 5,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-993.51,694.92",
+          "request": 54,
+          "grant": 156,
+          "block": {
+            "tick": 141,
+            "id": "过街行人2"
+          },
+          "line": 161,
+          "clear": 183,
+          "short": false
+        },
+        {
+          "node": "-1007.18,645.09",
+          "request": 114,
+          "grant": 181,
+          "line": 186,
+          "clear": 208,
+          "short": true
+        },
+        {
+          "node": "-1002.6,637.62",
+          "request": 128,
+          "grant": 209,
+          "line": 214,
+          "clear": 236,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 257,
+          "grant": 326,
+          "line": 331,
+          "clear": 354,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 383,
+          "grant": 431,
+          "line": 436,
+          "clear": 458,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 509,
+          "grant": 566,
+          "line": 571,
+          "clear": 604,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 9,
+      "maxAgents": 30,
+      "returns": 0,
+      "holds": 0,
+      "queue": 0,
+      "keys": 2,
+      "common": 78,
+      "peak": 0.8,
+      "transfers": [
+        {
+          "tick": 1362,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            -184.15622867,
+            109.45066986
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 2
+        },
+        {
+          "tick": 3237,
+          "sector": 2,
+          "road": "net9",
+          "localRoad": "net0",
+          "xy": [
+            762.00159914,
+            -681.40596791
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3541,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 6,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3542,
+      "steps": 2611161,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 0,
+      "weather": "drizzle",
+      "main": 9,
+      "other": 52,
+      "side": 5,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-993.51,694.92",
+          "request": 54,
+          "grant": 156,
+          "block": {
+            "tick": 141,
+            "id": "过街行人2"
+          },
+          "line": 161,
+          "clear": 183,
+          "short": false
+        },
+        {
+          "node": "-1007.18,645.09",
+          "request": 114,
+          "grant": 184,
+          "line": 189,
+          "clear": 211,
+          "short": true
+        },
+        {
+          "node": "-1002.6,637.62",
+          "request": 128,
+          "grant": 212,
+          "line": 217,
+          "clear": 239,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 260,
+          "grant": 333,
+          "line": 338,
+          "clear": 361,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 394,
+          "grant": 485,
+          "block": {
+            "tick": 479,
+            "id": "过街行人5"
+          },
+          "line": 490,
+          "clear": 512,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 521,
+          "grant": 582,
+          "line": 587,
+          "clear": 620,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 9,
+      "maxAgents": 30,
+      "returns": 0,
+      "holds": 0,
+      "queue": 0,
+      "keys": 2,
+      "common": 78,
+      "peak": 0.80409011,
+      "transfers": [
+        {
+          "tick": 1368,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            -184.15622867,
+            109.45066986
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 2
+        },
+        {
+          "tick": 3238,
+          "sector": 2,
+          "road": "net9",
+          "localRoad": "net0",
+          "xy": [
+            762.00159914,
+            -681.40596791
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3550,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 6,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3551,
+      "steps": 2614521,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 0,
+      "weather": "storm",
+      "main": 9,
+      "other": 52,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2735,
+          "id": "同向轿车42",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-993.51,694.92",
+          "request": 58,
+          "grant": 156,
+          "block": {
+            "tick": 144,
+            "id": "过街行人2"
+          },
+          "line": 161,
+          "clear": 183,
+          "short": false
+        },
+        {
+          "node": "-1007.18,645.09",
+          "request": 114,
+          "grant": 196,
+          "line": 201,
+          "clear": 223,
+          "short": true
+        },
+        {
+          "node": "-1002.6,637.62",
+          "request": 128,
+          "grant": 224,
+          "line": 229,
+          "clear": 251,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 289,
+          "grant": 376,
+          "line": 381,
+          "clear": 404,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 451,
+          "grant": 547,
+          "block": {
+            "tick": 542,
+            "id": "过街行人5"
+          },
+          "line": 552,
+          "clear": 574,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 603,
+          "grant": 681,
+          "line": 686,
+          "clear": 719,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 9,
+      "maxAgents": 30,
+      "returns": 0,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 76,
+      "peak": 1.20261404,
+      "transfers": [
+        {
+          "tick": 1516,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            -184.15622867,
+            109.45066986
+          ],
+          "error": 0,
+          "actors": 39,
+          "tracks": 1
+        },
+        {
+          "tick": 3239,
+          "sector": 2,
+          "road": "net9",
+          "localRoad": "net0",
+          "xy": [
+            762.00159914,
+            -681.40596791
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3558,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 6,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3559,
+      "steps": 2607673,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 0,
+      "weather": "fog",
+      "main": 9,
+      "other": 52,
+      "side": 5,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-993.51,694.92",
+          "request": 57,
+          "grant": 156,
+          "block": {
+            "tick": 144,
+            "id": "过街行人2"
+          },
+          "line": 161,
+          "clear": 183,
+          "short": false
+        },
+        {
+          "node": "-1007.18,645.09",
+          "request": 114,
+          "grant": 195,
+          "line": 200,
+          "clear": 222,
+          "short": true
+        },
+        {
+          "node": "-1002.6,637.62",
+          "request": 128,
+          "grant": 223,
+          "line": 228,
+          "clear": 250,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 286,
+          "grant": 370,
+          "line": 375,
+          "clear": 398,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 445,
+          "grant": 547,
+          "block": {
+            "tick": 542,
+            "id": "过街行人5"
+          },
+          "line": 552,
+          "clear": 574,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 618,
+          "grant": 696,
+          "line": 701,
+          "clear": 734,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 9,
+      "maxAgents": 30,
+      "returns": 0,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 76,
+      "peak": 1.20272106,
+      "transfers": [
+        {
+          "tick": 1519,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            -184.15622867,
+            109.45066986
+          ],
+          "error": 0,
+          "actors": 39,
+          "tracks": 1
+        },
+        {
+          "tick": 3238,
+          "sector": 2,
+          "road": "net9",
+          "localRoad": "net0",
+          "xy": [
+            762.00159914,
+            -681.40596791
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3557,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 6,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3558,
+      "steps": 2603505,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 0,
+      "weather": "night",
+      "main": 9,
+      "other": 52,
+      "side": 5,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-993.51,694.92",
+          "request": 54,
+          "grant": 156,
+          "block": {
+            "tick": 141,
+            "id": "过街行人2"
+          },
+          "line": 161,
+          "clear": 183,
+          "short": false
+        },
+        {
+          "node": "-1007.18,645.09",
+          "request": 114,
+          "grant": 181,
+          "line": 186,
+          "clear": 208,
+          "short": true
+        },
+        {
+          "node": "-1002.6,637.62",
+          "request": 128,
+          "grant": 209,
+          "line": 214,
+          "clear": 236,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 257,
+          "grant": 326,
+          "line": 331,
+          "clear": 354,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 382,
+          "grant": 431,
+          "line": 436,
+          "clear": 458,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 509,
+          "grant": 565,
+          "line": 570,
+          "clear": 603,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 9,
+      "maxAgents": 30,
+      "returns": 0,
+      "holds": 0,
+      "queue": 0,
+      "keys": 2,
+      "common": 78,
+      "peak": 0.8,
+      "transfers": [
+        {
+          "tick": 1363,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            -184.15622867,
+            109.45066986
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 2
+        },
+        {
+          "tick": 3237,
+          "sector": 2,
+          "road": "net9",
+          "localRoad": "net0",
+          "xy": [
+            762.00159914,
+            -681.40596791
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3541,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 6,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3542,
+      "steps": 2610423,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "weather": "soft",
+      "main": 10,
+      "other": 78,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 381,
+          "id": "对向车36",
+          "tail": false
+        },
+        {
+          "tick": 1141,
+          "id": "对向车29",
+          "tail": false
+        },
+        {
+          "tick": 1331,
+          "id": "对向车28",
+          "tail": false
+        },
+        {
+          "tick": 1521,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1711,
+          "id": "对向车22",
+          "tail": false
+        },
+        {
+          "tick": 2091,
+          "id": "对向车19",
+          "tail": false
+        },
+        {
+          "tick": 3231,
+          "id": "对向车10",
+          "tail": false
+        },
+        {
+          "tick": 3801,
+          "id": "对向车4",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1002.6,637.62",
+          "request": 1,
+          "grant": 31,
+          "line": 36,
+          "clear": 58,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 106,
+          "grant": 231,
+          "line": 236,
+          "clear": 259,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 312,
+          "grant": 353,
+          "line": 358,
+          "clear": 380,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 429,
+          "grant": 500,
+          "line": 505,
+          "clear": 538,
+          "short": false
+        }
+      ],
+      "entries": 13,
+      "maxDrivers": 13,
+      "maxAgents": 33,
+      "returns": 13,
+      "holds": 32,
+      "queue": 0,
+      "keys": 2,
+      "common": 74,
+      "peak": 0.80534732,
+      "transfers": [
+        {
+          "tick": 1719,
+          "sector": 1,
+          "road": "net6",
+          "localRoad": "net0",
+          "xy": [
+            4.7020904,
+            18.2644064
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 1
+        },
+        {
+          "tick": 3783,
+          "sector": 2,
+          "road": "net11",
+          "localRoad": "net0",
+          "xy": [
+            914.47355435,
+            -701.41398767
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3989,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3990,
+      "steps": 3037950,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "weather": "glare",
+      "main": 10,
+      "other": 78,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 381,
+          "id": "对向车36",
+          "tail": false
+        },
+        {
+          "tick": 1141,
+          "id": "对向车29",
+          "tail": false
+        },
+        {
+          "tick": 1331,
+          "id": "对向车28",
+          "tail": false
+        },
+        {
+          "tick": 1521,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1711,
+          "id": "对向车22",
+          "tail": false
+        },
+        {
+          "tick": 2091,
+          "id": "对向车19",
+          "tail": false
+        },
+        {
+          "tick": 3231,
+          "id": "对向车10",
+          "tail": false
+        },
+        {
+          "tick": 3801,
+          "id": "对向车4",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1002.6,637.62",
+          "request": 1,
+          "grant": 32,
+          "line": 37,
+          "clear": 59,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 107,
+          "grant": 231,
+          "line": 236,
+          "clear": 259,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 316,
+          "grant": 364,
+          "line": 369,
+          "clear": 391,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 431,
+          "grant": 500,
+          "line": 505,
+          "clear": 538,
+          "short": false
+        }
+      ],
+      "entries": 13,
+      "maxDrivers": 13,
+      "maxAgents": 33,
+      "returns": 13,
+      "holds": 32,
+      "queue": 0,
+      "keys": 2,
+      "common": 75,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1719,
+          "sector": 1,
+          "road": "net6",
+          "localRoad": "net0",
+          "xy": [
+            4.7020904,
+            18.2644064
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 1
+        },
+        {
+          "tick": 3783,
+          "sector": 2,
+          "road": "net11",
+          "localRoad": "net0",
+          "xy": [
+            914.47355435,
+            -701.41398767
+          ],
+          "error": 0,
+          "actors": 36,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3989,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3990,
+      "steps": 3037439,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "weather": "drizzle",
+      "main": 10,
+      "other": 78,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 381,
+          "id": "对向车36",
+          "tail": false
+        },
+        {
+          "tick": 1141,
+          "id": "对向车29",
+          "tail": false
+        },
+        {
+          "tick": 1331,
+          "id": "对向车28",
+          "tail": false
+        },
+        {
+          "tick": 1521,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1711,
+          "id": "对向车22",
+          "tail": false
+        },
+        {
+          "tick": 2091,
+          "id": "对向车19",
+          "tail": false
+        },
+        {
+          "tick": 3231,
+          "id": "对向车10",
+          "tail": false
+        },
+        {
+          "tick": 3801,
+          "id": "对向车4",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1002.6,637.62",
+          "request": 1,
+          "grant": 33,
+          "line": 38,
+          "clear": 60,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 107,
+          "grant": 232,
+          "line": 237,
+          "clear": 260,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 320,
+          "grant": 372,
+          "line": 377,
+          "clear": 399,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 433,
+          "grant": 500,
+          "line": 505,
+          "clear": 538,
+          "short": false
+        }
+      ],
+      "entries": 13,
+      "maxDrivers": 13,
+      "maxAgents": 33,
+      "returns": 13,
+      "holds": 0,
+      "queue": 0,
+      "keys": 2,
+      "common": 74,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1719,
+          "sector": 1,
+          "road": "net6",
+          "localRoad": "net0",
+          "xy": [
+            4.7020904,
+            18.2644064
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 1
+        },
+        {
+          "tick": 3931,
+          "sector": 2,
+          "road": "net11",
+          "localRoad": "net0",
+          "xy": [
+            914.47355435,
+            -701.41398767
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 4004,
+      "unfinished": [
+        "949.17,-666.78"
+      ],
+      "tail": 32,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 4037,
+      "steps": 3064448,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "weather": "storm",
+      "main": 10,
+      "other": 78,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 381,
+          "id": "对向车36",
+          "tail": false
+        },
+        {
+          "tick": 839,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1141,
+          "id": "对向车29",
+          "tail": false
+        },
+        {
+          "tick": 1331,
+          "id": "对向车28",
+          "tail": false
+        },
+        {
+          "tick": 1381,
+          "id": "同向轿车42",
+          "tail": false
+        },
+        {
+          "tick": 1521,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1711,
+          "id": "对向车22",
+          "tail": false
+        },
+        {
+          "tick": 2091,
+          "id": "对向车19",
+          "tail": false
+        },
+        {
+          "tick": 3231,
+          "id": "对向车10",
+          "tail": false
+        },
+        {
+          "tick": 3801,
+          "id": "对向车4",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1002.6,637.62",
+          "request": 1,
+          "grant": 37,
+          "line": 42,
+          "clear": 64,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 157,
+          "grant": 244,
+          "line": 249,
+          "clear": 272,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 331,
+          "grant": 399,
+          "line": 404,
+          "clear": 426,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 453,
+          "grant": 558,
+          "line": 563,
+          "clear": 596,
+          "short": false
+        }
+      ],
+      "entries": 13,
+      "maxDrivers": 13,
+      "maxAgents": 33,
+      "returns": 13,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 73,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1813,
+          "sector": 1,
+          "road": "net6",
+          "localRoad": "net0",
+          "xy": [
+            4.7020904,
+            18.2644064
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 0
+        },
+        {
+          "tick": 3942,
+          "sector": 2,
+          "road": "net11",
+          "localRoad": "net0",
+          "xy": [
+            914.47355435,
+            -701.41398767
+          ],
+          "error": 0,
+          "actors": 34,
+          "tracks": 0
+        }
+      ],
+      "arrival": 4028,
+      "unfinished": [
+        "949.17,-666.78"
+      ],
+      "tail": 8,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 4037,
+      "steps": 3056111,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "weather": "fog",
+      "main": 10,
+      "other": 78,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 381,
+          "id": "对向车36",
+          "tail": false
+        },
+        {
+          "tick": 1141,
+          "id": "对向车29",
+          "tail": false
+        },
+        {
+          "tick": 1331,
+          "id": "对向车28",
+          "tail": false
+        },
+        {
+          "tick": 1380,
+          "id": "同向轿车42",
+          "tail": false
+        },
+        {
+          "tick": 1521,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1711,
+          "id": "对向车22",
+          "tail": false
+        },
+        {
+          "tick": 2091,
+          "id": "对向车19",
+          "tail": false
+        },
+        {
+          "tick": 3231,
+          "id": "对向车10",
+          "tail": false
+        },
+        {
+          "tick": 3801,
+          "id": "对向车4",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1002.6,637.62",
+          "request": 1,
+          "grant": 35,
+          "line": 40,
+          "clear": 62,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 156,
+          "grant": 242,
+          "line": 247,
+          "clear": 270,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 332,
+          "grant": 401,
+          "line": 406,
+          "clear": 428,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 455,
+          "grant": 558,
+          "line": 563,
+          "clear": 596,
+          "short": false
+        }
+      ],
+      "entries": 13,
+      "maxDrivers": 13,
+      "maxAgents": 33,
+      "returns": 13,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 74,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1814,
+          "sector": 1,
+          "road": "net6",
+          "localRoad": "net0",
+          "xy": [
+            4.7020904,
+            18.2644064
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 0
+        },
+        {
+          "tick": 3937,
+          "sector": 2,
+          "road": "net11",
+          "localRoad": "net0",
+          "xy": [
+            914.47355435,
+            -701.41398767
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 4023,
+      "unfinished": [
+        "949.17,-666.78"
+      ],
+      "tail": 13,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 4037,
+      "steps": 3056307,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 1,
+      "weather": "night",
+      "main": 10,
+      "other": 78,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 381,
+          "id": "对向车36",
+          "tail": false
+        },
+        {
+          "tick": 1141,
+          "id": "对向车29",
+          "tail": false
+        },
+        {
+          "tick": 1331,
+          "id": "对向车28",
+          "tail": false
+        },
+        {
+          "tick": 1521,
+          "id": "对向车25",
+          "tail": false
+        },
+        {
+          "tick": 1711,
+          "id": "对向车22",
+          "tail": false
+        },
+        {
+          "tick": 2091,
+          "id": "对向车19",
+          "tail": false
+        },
+        {
+          "tick": 3231,
+          "id": "对向车10",
+          "tail": false
+        },
+        {
+          "tick": 3801,
+          "id": "对向车4",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1002.6,637.62",
+          "request": 1,
+          "grant": 32,
+          "line": 37,
+          "clear": 59,
+          "short": true
+        },
+        {
+          "node": "-1030.19,489.91",
+          "request": 107,
+          "grant": 230,
+          "line": 235,
+          "clear": 258,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 316,
+          "grant": 363,
+          "line": 368,
+          "clear": 390,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 431,
+          "grant": 500,
+          "line": 505,
+          "clear": 538,
+          "short": false
+        }
+      ],
+      "entries": 13,
+      "maxDrivers": 13,
+      "maxAgents": 33,
+      "returns": 13,
+      "holds": 32,
+      "queue": 0,
+      "keys": 2,
+      "common": 74,
+      "peak": 0.8068173,
+      "transfers": [
+        {
+          "tick": 1719,
+          "sector": 1,
+          "road": "net6",
+          "localRoad": "net0",
+          "xy": [
+            4.7020904,
+            18.2644064
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 1
+        },
+        {
+          "tick": 3784,
+          "sector": 2,
+          "road": "net11",
+          "localRoad": "net0",
+          "xy": [
+            914.47355435,
+            -701.41398767
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3989,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3990,
+      "steps": 3037405,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "weather": "soft",
+      "main": 5,
+      "other": 23,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1030.19,489.91",
+          "request": 1,
+          "grant": 54,
+          "line": 59,
+          "clear": 82,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 130,
+          "grant": 260,
+          "block": {
+            "tick": 230,
+            "id": "过街行人3"
+          },
+          "line": 265,
+          "clear": 287,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 282,
+          "grant": 355,
+          "line": 360,
+          "clear": 393,
+          "short": false
+        },
+        {
+          "node": "968.03,-470.52",
+          "request": 3127,
+          "grant": 3211,
+          "line": 3216,
+          "clear": 3236,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 28,
+      "returns": 0,
+      "holds": 17,
+      "queue": 0,
+      "keys": 1,
+      "common": 36,
+      "peak": 0.80700027,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            146.57521797,
+            -48.20942916
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3237,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3238,
+      "steps": 2147142,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "weather": "glare",
+      "main": 5,
+      "other": 23,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1030.19,489.91",
+          "request": 1,
+          "grant": 54,
+          "line": 59,
+          "clear": 82,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 130,
+          "grant": 260,
+          "block": {
+            "tick": 230,
+            "id": "过街行人3"
+          },
+          "line": 265,
+          "clear": 287,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 282,
+          "grant": 355,
+          "line": 360,
+          "clear": 393,
+          "short": false
+        },
+        {
+          "node": "968.03,-470.52",
+          "request": 3127,
+          "grant": 3212,
+          "line": 3217,
+          "clear": 3237,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 28,
+      "returns": 0,
+      "holds": 17,
+      "queue": 0,
+      "keys": 1,
+      "common": 36,
+      "peak": 0.80728294,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            146.57521797,
+            -48.20942916
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3239,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3240,
+      "steps": 2147982,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "weather": "drizzle",
+      "main": 5,
+      "other": 23,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1030.19,489.91",
+          "request": 1,
+          "grant": 55,
+          "line": 60,
+          "clear": 83,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 130,
+          "grant": 260,
+          "block": {
+            "tick": 230,
+            "id": "过街行人3"
+          },
+          "line": 265,
+          "clear": 287,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 282,
+          "grant": 356,
+          "line": 361,
+          "clear": 394,
+          "short": false
+        },
+        {
+          "node": "968.03,-470.52",
+          "request": 3127,
+          "grant": 3215,
+          "line": 3220,
+          "clear": 3240,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 28,
+      "returns": 0,
+      "holds": 18,
+      "queue": 0,
+      "keys": 1,
+      "common": 36,
+      "peak": 0.80848823,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            146.57521797,
+            -48.20942916
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3243,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3244,
+      "steps": 2148898,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "weather": "storm",
+      "main": 5,
+      "other": 23,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1030.19,489.91",
+          "request": 1,
+          "grant": 63,
+          "line": 68,
+          "clear": 91,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 135,
+          "grant": 260,
+          "block": {
+            "tick": 230,
+            "id": "过街行人3"
+          },
+          "line": 265,
+          "clear": 287,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 283,
+          "grant": 364,
+          "line": 369,
+          "clear": 402,
+          "short": false
+        },
+        {
+          "node": "968.03,-470.52",
+          "request": 3127,
+          "grant": 3226,
+          "line": 3231,
+          "clear": 3251,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 28,
+      "returns": 0,
+      "holds": 20,
+      "queue": 0,
+      "keys": 0,
+      "common": 36,
+      "peak": 0.8,
+      "transfers": [
+        {
+          "tick": 1795,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            146.57521797,
+            -48.20942916
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3257,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3258,
+      "steps": 2162664,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "weather": "fog",
+      "main": 5,
+      "other": 23,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1030.19,489.91",
+          "request": 1,
+          "grant": 60,
+          "line": 65,
+          "clear": 88,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 134,
+          "grant": 260,
+          "block": {
+            "tick": 230,
+            "id": "过街行人3"
+          },
+          "line": 265,
+          "clear": 287,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 284,
+          "grant": 360,
+          "line": 365,
+          "clear": 398,
+          "short": false
+        },
+        {
+          "node": "968.03,-470.52",
+          "request": 3127,
+          "grant": 3220,
+          "line": 3225,
+          "clear": 3245,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 28,
+      "returns": 0,
+      "holds": 19,
+      "queue": 0,
+      "keys": 0,
+      "common": 36,
+      "peak": 0.8,
+      "transfers": [
+        {
+          "tick": 1795,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            146.57521797,
+            -48.20942916
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3252,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3253,
+      "steps": 2153759,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 2,
+      "weather": "night",
+      "main": 5,
+      "other": 23,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1030.19,489.91",
+          "request": 1,
+          "grant": 55,
+          "line": 60,
+          "clear": 83,
+          "short": false
+        },
+        {
+          "node": "-870.38,453.02",
+          "request": 130,
+          "grant": 260,
+          "block": {
+            "tick": 230,
+            "id": "过街行人3"
+          },
+          "line": 265,
+          "clear": 287,
+          "short": false
+        },
+        {
+          "node": "-731.08,424.34",
+          "request": 282,
+          "grant": 356,
+          "line": 361,
+          "clear": 394,
+          "short": false
+        },
+        {
+          "node": "968.03,-470.52",
+          "request": 3127,
+          "grant": 3215,
+          "line": 3220,
+          "clear": 3240,
+          "short": false
+        }
+      ],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 28,
+      "returns": 0,
+      "holds": 18,
+      "queue": 0,
+      "keys": 1,
+      "common": 36,
+      "peak": 0.80821371,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            146.57521797,
+            -48.20942916
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3242,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3243,
+      "steps": 2153662,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "weather": "soft",
+      "main": 10,
+      "other": 32,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1393,
+          "id": "对向车16",
+          "tail": false
+        },
+        {
+          "tick": 2095,
+          "id": "对向车8",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 25,
+      "returns": 0,
+      "holds": 93,
+      "queue": 0,
+      "keys": 0,
+      "common": 32,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            206.83228511,
+            -93.35787919
+          ],
+          "error": 0,
+          "actors": 31,
+          "tracks": 0
+        }
+      ],
+      "arrival": 2852,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 0,
+      "misses": [],
+      "frames": 2853,
+      "steps": 1602280,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "weather": "glare",
+      "main": 10,
+      "other": 32,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1393,
+          "id": "对向车16",
+          "tail": false
+        },
+        {
+          "tick": 2095,
+          "id": "对向车8",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 25,
+      "returns": 0,
+      "holds": 93,
+      "queue": 0,
+      "keys": 0,
+      "common": 32,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            206.83228511,
+            -93.35787919
+          ],
+          "error": 0,
+          "actors": 31,
+          "tracks": 0
+        }
+      ],
+      "arrival": 2852,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 0,
+      "misses": [],
+      "frames": 2853,
+      "steps": 1602280,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "weather": "drizzle",
+      "main": 10,
+      "other": 32,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1393,
+          "id": "对向车16",
+          "tail": false
+        },
+        {
+          "tick": 2095,
+          "id": "对向车8",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 25,
+      "returns": 0,
+      "holds": 93,
+      "queue": 0,
+      "keys": 0,
+      "common": 32,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            206.83228511,
+            -93.35787919
+          ],
+          "error": 0,
+          "actors": 31,
+          "tracks": 0
+        }
+      ],
+      "arrival": 2852,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 0,
+      "misses": [],
+      "frames": 2853,
+      "steps": 1602176,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "weather": "storm",
+      "main": 10,
+      "other": 32,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1394,
+          "id": "对向车16",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 25,
+      "returns": 0,
+      "holds": 30,
+      "queue": 0,
+      "keys": 0,
+      "common": 32,
+      "peak": 1.1050346,
+      "transfers": [
+        {
+          "tick": 1790,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            206.83228511,
+            -93.35787919
+          ],
+          "error": 0,
+          "actors": 31,
+          "tracks": 1
+        }
+      ],
+      "arrival": 2998,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 0,
+      "misses": [],
+      "frames": 2999,
+      "steps": 1663887,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "weather": "fog",
+      "main": 10,
+      "other": 32,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1393,
+          "id": "对向车16",
+          "tail": false
+        },
+        {
+          "tick": 2098,
+          "id": "对向车8",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 25,
+      "returns": 0,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 32,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1776,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            206.83228511,
+            -93.35787919
+          ],
+          "error": 0,
+          "actors": 31,
+          "tracks": 0
+        }
+      ],
+      "arrival": 2998,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 0,
+      "misses": [],
+      "frames": 2999,
+      "steps": 1664503,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 3,
+      "weather": "night",
+      "main": 10,
+      "other": 32,
+      "side": 5,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1393,
+          "id": "对向车16",
+          "tail": false
+        },
+        {
+          "tick": 2095,
+          "id": "对向车8",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 0,
+      "maxDrivers": 8,
+      "maxAgents": 25,
+      "returns": 0,
+      "holds": 93,
+      "queue": 0,
+      "keys": 0,
+      "common": 32,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1739,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            206.83228511,
+            -93.35787919
+          ],
+          "error": 0,
+          "actors": 31,
+          "tracks": 0
+        }
+      ],
+      "arrival": 2852,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 5,
+      "sideRequests": 5,
+      "rejected": 0,
+      "edges": 0,
+      "misses": [],
+      "frames": 2853,
+      "steps": 1602248,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "weather": "soft",
+      "main": 10,
+      "other": 70,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "912.48,-219.76",
+          "request": 2892,
+          "grant": 2990,
+          "line": 2995,
+          "clear": 3017,
+          "short": false
+        },
+        {
+          "node": "975.71,-210.7",
+          "request": 3002,
+          "grant": 3203,
+          "line": 3208,
+          "clear": 3229,
+          "short": false
+        }
+      ],
+      "entries": 9,
+      "maxDrivers": 8,
+      "maxAgents": 26,
+      "returns": 9,
+      "holds": 62,
+      "queue": 0,
+      "keys": 1,
+      "common": 30,
+      "peak": 0.80444804,
+      "transfers": [
+        {
+          "tick": 1885,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            323.86365536,
+            -134.36188531
+          ],
+          "error": 0,
+          "actors": 29,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3225,
+      "unfinished": [
+        "975.71,-210.7"
+      ],
+      "tail": 4,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 4,
+      "misses": [],
+      "frames": 3230,
+      "steps": 1506564,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "weather": "glare",
+      "main": 10,
+      "other": 70,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "912.48,-219.76",
+          "request": 2892,
+          "grant": 2990,
+          "line": 2995,
+          "clear": 3017,
+          "short": false
+        },
+        {
+          "node": "975.71,-210.7",
+          "request": 3002,
+          "grant": 3205,
+          "line": 3210,
+          "clear": 3231,
+          "short": false
+        }
+      ],
+      "entries": 9,
+      "maxDrivers": 8,
+      "maxAgents": 26,
+      "returns": 9,
+      "holds": 62,
+      "queue": 0,
+      "keys": 1,
+      "common": 30,
+      "peak": 0.80445237,
+      "transfers": [
+        {
+          "tick": 1885,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            323.86365536,
+            -134.36188531
+          ],
+          "error": 0,
+          "actors": 29,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3226,
+      "unfinished": [
+        "975.71,-210.7"
+      ],
+      "tail": 5,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 4,
+      "misses": [],
+      "frames": 3232,
+      "steps": 1507352,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "weather": "drizzle",
+      "main": 10,
+      "other": 70,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "912.48,-219.76",
+          "request": 2892,
+          "grant": 2990,
+          "line": 2995,
+          "clear": 3017,
+          "short": false
+        },
+        {
+          "node": "975.71,-210.7",
+          "request": 3002,
+          "grant": 3209,
+          "line": 3214,
+          "clear": 3235,
+          "short": false
+        }
+      ],
+      "entries": 9,
+      "maxDrivers": 8,
+      "maxAgents": 26,
+      "returns": 9,
+      "holds": 62,
+      "queue": 0,
+      "keys": 1,
+      "common": 30,
+      "peak": 0.80602264,
+      "transfers": [
+        {
+          "tick": 1886,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            323.86365536,
+            -134.36188531
+          ],
+          "error": 0,
+          "actors": 29,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3227,
+      "unfinished": [
+        "975.71,-210.7"
+      ],
+      "tail": 8,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 4,
+      "misses": [],
+      "frames": 3236,
+      "steps": 1508800,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "weather": "storm",
+      "main": 10,
+      "other": 70,
+      "side": 3,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 190,
+          "id": "救护车30",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "912.48,-219.76",
+          "request": 2895,
+          "grant": 2992,
+          "line": 2997,
+          "clear": 3019,
+          "short": false
+        },
+        {
+          "node": "975.71,-210.7",
+          "request": 3004,
+          "grant": 3220,
+          "line": 3225,
+          "clear": 3246,
+          "short": false
+        }
+      ],
+      "entries": 9,
+      "maxDrivers": 8,
+      "maxAgents": 26,
+      "returns": 9,
+      "holds": 62,
+      "queue": 0,
+      "keys": 1,
+      "common": 30,
+      "peak": 0.80747671,
+      "transfers": [
+        {
+          "tick": 1887,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            323.86365536,
+            -134.36188531
+          ],
+          "error": 0,
+          "actors": 29,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3239,
+      "unfinished": [
+        "975.71,-210.7"
+      ],
+      "tail": 7,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 4,
+      "misses": [],
+      "frames": 3247,
+      "steps": 1510454,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "weather": "fog",
+      "main": 10,
+      "other": 70,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "912.48,-219.76",
+          "request": 3043,
+          "grant": 3112,
+          "line": 3117,
+          "clear": 3139,
+          "short": false
+        },
+        {
+          "node": "975.71,-210.7",
+          "request": 3121,
+          "grant": 3219,
+          "line": 3224,
+          "clear": 3245,
+          "short": false
+        }
+      ],
+      "entries": 9,
+      "maxDrivers": 8,
+      "maxAgents": 26,
+      "returns": 9,
+      "holds": 62,
+      "queue": 0,
+      "keys": 1,
+      "common": 30,
+      "peak": 0.80444727,
+      "transfers": [
+        {
+          "tick": 1885,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            323.86365536,
+            -134.36188531
+          ],
+          "error": 0,
+          "actors": 29,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3237,
+      "unfinished": [
+        "975.71,-210.7"
+      ],
+      "tail": 8,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 4,
+      "misses": [],
+      "frames": 3246,
+      "steps": 1504130,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 4,
+      "weather": "night",
+      "main": 10,
+      "other": 70,
+      "side": 3,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "912.48,-219.76",
+          "request": 2892,
+          "grant": 2990,
+          "line": 2995,
+          "clear": 3017,
+          "short": false
+        },
+        {
+          "node": "975.71,-210.7",
+          "request": 3002,
+          "grant": 3208,
+          "line": 3213,
+          "clear": 3234,
+          "short": false
+        }
+      ],
+      "entries": 9,
+      "maxDrivers": 8,
+      "maxAgents": 26,
+      "returns": 9,
+      "holds": 62,
+      "queue": 0,
+      "keys": 1,
+      "common": 30,
+      "peak": 0.80445154,
+      "transfers": [
+        {
+          "tick": 1885,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            323.86365536,
+            -134.36188531
+          ],
+          "error": 0,
+          "actors": 29,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3227,
+      "unfinished": [
+        "975.71,-210.7"
+      ],
+      "tail": 7,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 3,
+      "sideRequests": 3,
+      "rejected": 0,
+      "edges": 4,
+      "misses": [],
+      "frames": 3235,
+      "steps": 1508422,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "weather": "soft",
+      "main": 11,
+      "other": 79,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1383,
+          "id": "对向车30·3",
+          "tail": false
+        },
+        {
+          "tick": 2175,
+          "id": "对向车36·2",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1046.79,118.17",
+          "request": 1,
+          "grant": 75,
+          "line": 80,
+          "clear": 115,
+          "short": false
+        },
+        {
+          "node": "-1120.55,-95.23",
+          "request": 188,
+          "grant": 262,
+          "line": 267,
+          "clear": 289,
+          "short": false
+        }
+      ],
+      "entries": 17,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 17,
+      "holds": 84,
+      "queue": 0,
+      "keys": 0,
+      "common": 84,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1416,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -89.6870168,
+            -286.79667963
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 0
+        },
+        {
+          "tick": 2907,
+          "sector": 2,
+          "road": "net12",
+          "localRoad": "net0",
+          "xy": [
+            993.21290628,
+            -112.35065747
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 1
+        }
+      ],
+      "arrival": 2917,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 2918,
+      "steps": 2696046,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "weather": "glare",
+      "main": 11,
+      "other": 82,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1383,
+          "id": "对向车30·3",
+          "tail": false
+        },
+        {
+          "tick": 2175,
+          "id": "对向车36·2",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1046.79,118.17",
+          "request": 1,
+          "grant": 75,
+          "line": 80,
+          "clear": 115,
+          "short": false
+        },
+        {
+          "node": "-1120.55,-95.23",
+          "request": 195,
+          "grant": 262,
+          "line": 267,
+          "clear": 289,
+          "short": false
+        }
+      ],
+      "entries": 17,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 17,
+      "holds": 16,
+      "queue": 54,
+      "keys": 0,
+      "common": 85,
+      "peak": 1,
+      "transfers": [
+        {
+          "tick": 1586,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -89.6870168,
+            -286.79667963
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        },
+        {
+          "tick": 3072,
+          "sector": 2,
+          "road": "net12",
+          "localRoad": "net0",
+          "xy": [
+            993.21290628,
+            -112.35065747
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3078,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3079,
+      "steps": 2847391,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "weather": "drizzle",
+      "main": 11,
+      "other": 82,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1383,
+          "id": "对向车30·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1046.79,118.17",
+          "request": 1,
+          "grant": 76,
+          "line": 81,
+          "clear": 116,
+          "short": false
+        },
+        {
+          "node": "-1120.55,-95.23",
+          "request": 201,
+          "grant": 273,
+          "line": 278,
+          "clear": 300,
+          "short": false
+        }
+      ],
+      "entries": 17,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 17,
+      "holds": 16,
+      "queue": 0,
+      "keys": 0,
+      "common": 85,
+      "peak": 1.53361616,
+      "transfers": [
+        {
+          "tick": 1585,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -89.6870168,
+            -286.79667963
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        },
+        {
+          "tick": 3078,
+          "sector": 2,
+          "road": "net12",
+          "localRoad": "net0",
+          "xy": [
+            993.21290628,
+            -112.35065747
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3084,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3085,
+      "steps": 2853015,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "weather": "storm",
+      "main": 11,
+      "other": 87,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1383,
+          "id": "对向车30·3",
+          "tail": false
+        },
+        {
+          "tick": 2175,
+          "id": "对向车36·2",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1046.79,118.17",
+          "request": 1,
+          "grant": 83,
+          "line": 88,
+          "clear": 123,
+          "short": false
+        },
+        {
+          "node": "-1120.55,-95.23",
+          "request": 218,
+          "grant": 326,
+          "line": 331,
+          "clear": 353,
+          "short": false
+        }
+      ],
+      "entries": 18,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 18,
+      "holds": 40,
+      "queue": 0,
+      "keys": 1,
+      "common": 84,
+      "peak": 1.40661091,
+      "transfers": [
+        {
+          "tick": 1641,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -89.6870168,
+            -286.79667963
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        },
+        {
+          "tick": 3299,
+          "sector": 2,
+          "road": "net12",
+          "localRoad": "net0",
+          "xy": [
+            993.21290628,
+            -112.35065747
+          ],
+          "error": 0,
+          "actors": 40,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3305,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3306,
+      "steps": 3042216,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "weather": "fog",
+      "main": 11,
+      "other": 88,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1382,
+          "id": "对向车30·3",
+          "tail": false
+        },
+        {
+          "tick": 2175,
+          "id": "对向车36·2",
+          "tail": false
+        },
+        {
+          "tick": 2756,
+          "id": "救护车39·2",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1046.79,118.17",
+          "request": 1,
+          "grant": 82,
+          "line": 87,
+          "clear": 122,
+          "short": false
+        },
+        {
+          "node": "-1120.55,-95.23",
+          "request": 218,
+          "grant": 323,
+          "line": 328,
+          "clear": 350,
+          "short": false
+        }
+      ],
+      "entries": 18,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 18,
+      "holds": 0,
+      "queue": 0,
+      "keys": 1,
+      "common": 84,
+      "peak": 1.40091654,
+      "transfers": [
+        {
+          "tick": 1626,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -89.6870168,
+            -286.79667963
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        },
+        {
+          "tick": 3296,
+          "sector": 2,
+          "road": "net12",
+          "localRoad": "net0",
+          "xy": [
+            993.21290628,
+            -112.35065747
+          ],
+          "error": 0,
+          "actors": 40,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3302,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3303,
+      "steps": 3031871,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 5,
+      "weather": "night",
+      "main": 11,
+      "other": 79,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1383,
+          "id": "对向车30·3",
+          "tail": false
+        },
+        {
+          "tick": 2175,
+          "id": "对向车36·2",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1046.79,118.17",
+          "request": 1,
+          "grant": 76,
+          "line": 81,
+          "clear": 116,
+          "short": false
+        },
+        {
+          "node": "-1120.55,-95.23",
+          "request": 195,
+          "grant": 264,
+          "line": 269,
+          "clear": 291,
+          "short": false
+        }
+      ],
+      "entries": 17,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 17,
+      "holds": 97,
+      "queue": 0,
+      "keys": 0,
+      "common": 84,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1416,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -89.6870168,
+            -286.79667963
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 0
+        },
+        {
+          "tick": 2907,
+          "sector": 2,
+          "road": "net12",
+          "localRoad": "net0",
+          "xy": [
+            993.21290628,
+            -112.35065747
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 1
+        }
+      ],
+      "arrival": 2917,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 2,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 2918,
+      "steps": 2695997,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "weather": "soft",
+      "main": 17,
+      "other": 92,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车28·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车28·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车28·3",
+          "tail": false
+        },
+        {
+          "tick": 3160,
+          "id": "对向车29·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "991.03,104.05",
+          "request": 2980,
+          "grant": 3047,
+          "line": 3052,
+          "clear": 3074,
+          "short": false
+        },
+        {
+          "node": "985.01,85.97",
+          "request": 3005,
+          "grant": 3075,
+          "line": 3080,
+          "clear": 3102,
+          "short": false
+        },
+        {
+          "node": "980.26,71.72",
+          "request": 3021,
+          "grant": 3103,
+          "line": 3108,
+          "clear": 3130,
+          "short": false
+        },
+        {
+          "node": "974.22,53.59",
+          "request": 3032,
+          "grant": 3146,
+          "block": {
+            "tick": 3131,
+            "id": "过街行人32"
+          },
+          "line": 3151,
+          "clear": 3173,
+          "short": false
+        }
+      ],
+      "entries": 11,
+      "maxDrivers": 6,
+      "maxAgents": 22,
+      "returns": 11,
+      "holds": 80,
+      "queue": 0,
+      "keys": 2,
+      "common": 39,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1697,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            120.55364265,
+            307.94412382
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        }
+      ],
+      "arrival": 3163,
+      "unfinished": [
+        "974.22,53.59"
+      ],
+      "tail": 10,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3174,
+      "steps": 2296427,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "weather": "glare",
+      "main": 17,
+      "other": 92,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车28·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车28·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车28·3",
+          "tail": false
+        },
+        {
+          "tick": 3160,
+          "id": "对向车29·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "991.03,104.05",
+          "request": 2980,
+          "grant": 3049,
+          "line": 3054,
+          "clear": 3076,
+          "short": false
+        },
+        {
+          "node": "985.01,85.97",
+          "request": 3006,
+          "grant": 3077,
+          "line": 3082,
+          "clear": 3104,
+          "short": false
+        },
+        {
+          "node": "980.26,71.72",
+          "request": 3022,
+          "grant": 3075,
+          "line": 3080,
+          "clear": 3102,
+          "short": false
+        },
+        {
+          "node": "974.22,53.59",
+          "request": 3034,
+          "grant": 3146,
+          "block": {
+            "tick": 3123,
+            "id": "过街行人32"
+          },
+          "line": 3151,
+          "clear": 3173,
+          "short": false
+        }
+      ],
+      "entries": 11,
+      "maxDrivers": 6,
+      "maxAgents": 22,
+      "returns": 11,
+      "holds": 80,
+      "queue": 0,
+      "keys": 2,
+      "common": 39,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1697,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            120.55364265,
+            307.94412382
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        }
+      ],
+      "arrival": 3163,
+      "unfinished": [
+        "974.22,53.59"
+      ],
+      "tail": 10,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3174,
+      "steps": 2296319,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "weather": "drizzle",
+      "main": 17,
+      "other": 92,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车28·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车28·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车28·3",
+          "tail": false
+        },
+        {
+          "tick": 3160,
+          "id": "对向车29·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "991.03,104.05",
+          "request": 2980,
+          "grant": 3055,
+          "line": 3060,
+          "clear": 3082,
+          "short": false
+        },
+        {
+          "node": "985.01,85.97",
+          "request": 3008,
+          "grant": 3083,
+          "line": 3088,
+          "clear": 3110,
+          "short": false
+        },
+        {
+          "node": "980.26,71.72",
+          "request": 3025,
+          "grant": 3079,
+          "line": 3084,
+          "clear": 3106,
+          "short": false
+        },
+        {
+          "node": "974.22,53.59",
+          "request": 3038,
+          "grant": 3146,
+          "block": {
+            "tick": 3123,
+            "id": "过街行人32"
+          },
+          "line": 3151,
+          "clear": 3173,
+          "short": false
+        }
+      ],
+      "entries": 11,
+      "maxDrivers": 6,
+      "maxAgents": 22,
+      "returns": 11,
+      "holds": 105,
+      "queue": 0,
+      "keys": 2,
+      "common": 39,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1697,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            120.55364265,
+            307.94412382
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        }
+      ],
+      "arrival": 3165,
+      "unfinished": [
+        "974.22,53.59"
+      ],
+      "tail": 8,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3174,
+      "steps": 2296209,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "weather": "storm",
+      "main": 17,
+      "other": 93,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 556,
+          "id": "对向车26",
+          "tail": false
+        },
+        {
+          "tick": 1070,
+          "id": "对向车28·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车28·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车28·3",
+          "tail": false
+        },
+        {
+          "tick": 3160,
+          "id": "对向车29·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "991.03,104.05",
+          "request": 3168,
+          "grant": 3261,
+          "line": 3266,
+          "clear": 3288,
+          "short": false
+        },
+        {
+          "node": "985.01,85.97",
+          "request": 3203,
+          "grant": 3289,
+          "line": 3294,
+          "clear": 3316,
+          "short": false
+        },
+        {
+          "node": "980.26,71.72",
+          "request": 3222,
+          "grant": 3317,
+          "line": 3322,
+          "clear": 3344,
+          "short": false
+        },
+        {
+          "node": "974.22,53.59",
+          "request": 3238,
+          "grant": 3345,
+          "block": {
+            "tick": 3309,
+            "id": "过街行人32"
+          },
+          "line": 3350,
+          "clear": 3372,
+          "short": false
+        }
+      ],
+      "entries": 12,
+      "maxDrivers": 6,
+      "maxAgents": 22,
+      "returns": 12,
+      "holds": 32,
+      "queue": 0,
+      "keys": 1,
+      "common": 39,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1877,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            120.55364265,
+            307.94412382
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3354,
+      "unfinished": [
+        "974.22,53.59"
+      ],
+      "tail": 18,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3373,
+      "steps": 2426970,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "weather": "fog",
+      "main": 17,
+      "other": 96,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车28·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车28·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车28·3",
+          "tail": false
+        },
+        {
+          "tick": 3160,
+          "id": "对向车29·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "991.03,104.05",
+          "request": 3161,
+          "grant": 3249,
+          "line": 3254,
+          "clear": 3276,
+          "short": false
+        },
+        {
+          "node": "985.01,85.97",
+          "request": 3191,
+          "grant": 3277,
+          "line": 3282,
+          "clear": 3304,
+          "short": false
+        },
+        {
+          "node": "980.26,71.72",
+          "request": 3209,
+          "grant": 3305,
+          "line": 3310,
+          "clear": 3332,
+          "short": false
+        },
+        {
+          "node": "974.22,53.59",
+          "request": 3226,
+          "grant": 3333,
+          "line": 3338,
+          "clear": 3360,
+          "short": false
+        }
+      ],
+      "entries": 12,
+      "maxDrivers": 6,
+      "maxAgents": 22,
+      "returns": 12,
+      "holds": 31,
+      "queue": 0,
+      "keys": 0,
+      "common": 39,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1877,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            120.55364265,
+            307.94412382
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3350,
+      "unfinished": [
+        "974.22,53.59"
+      ],
+      "tail": 10,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3361,
+      "steps": 2411389,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 6,
+      "weather": "night",
+      "main": 17,
+      "other": 92,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车28·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车28·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车28·3",
+          "tail": false
+        },
+        {
+          "tick": 3160,
+          "id": "对向车29·3",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "991.03,104.05",
+          "request": 2980,
+          "grant": 3052,
+          "line": 3057,
+          "clear": 3079,
+          "short": false
+        },
+        {
+          "node": "985.01,85.97",
+          "request": 3008,
+          "grant": 3080,
+          "line": 3085,
+          "clear": 3107,
+          "short": false
+        },
+        {
+          "node": "980.26,71.72",
+          "request": 3025,
+          "grant": 3076,
+          "line": 3081,
+          "clear": 3103,
+          "short": false
+        },
+        {
+          "node": "974.22,53.59",
+          "request": 3036,
+          "grant": 3146,
+          "block": {
+            "tick": 3123,
+            "id": "过街行人32"
+          },
+          "line": 3151,
+          "clear": 3173,
+          "short": false
+        }
+      ],
+      "entries": 11,
+      "maxDrivers": 6,
+      "maxAgents": 22,
+      "returns": 11,
+      "holds": 84,
+      "queue": 0,
+      "keys": 2,
+      "common": 39,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1697,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            120.55364265,
+            307.94412382
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        }
+      ],
+      "arrival": 3164,
+      "unfinished": [
+        "974.22,53.59"
+      ],
+      "tail": 9,
+      "pending": [],
+      "exits": 4,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3174,
+      "steps": 2296392,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "weather": "soft",
+      "main": 17,
+      "other": 107,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车27·2",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 10,
+      "maxDrivers": 7,
+      "maxAgents": 21,
+      "returns": 10,
+      "holds": 122,
+      "queue": 0,
+      "keys": 2,
+      "common": 37,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1553,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            24.11054393,
+            352.18067432
+          ],
+          "error": 0,
+          "actors": 36,
+          "tracks": 2
+        }
+      ],
+      "arrival": 2814,
+      "unfinished": [
+        "963.22,161.05"
+      ],
+      "tail": 52,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 2867,
+      "steps": 1815675,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "weather": "glare",
+      "main": 17,
+      "other": 110,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车27·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车27·3",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 10,
+      "maxDrivers": 7,
+      "maxAgents": 21,
+      "returns": 10,
+      "holds": 79,
+      "queue": 0,
+      "keys": 2,
+      "common": 38,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1578,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            24.11054393,
+            352.18067432
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 2
+        }
+      ],
+      "arrival": 2981,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 2982,
+      "steps": 1879810,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "weather": "drizzle",
+      "main": 17,
+      "other": 110,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车27·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车27·3",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 10,
+      "maxDrivers": 7,
+      "maxAgents": 21,
+      "returns": 10,
+      "holds": 82,
+      "queue": 0,
+      "keys": 2,
+      "common": 38,
+      "peak": 0.80004332,
+      "transfers": [
+        {
+          "tick": 1581,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            24.11054393,
+            352.18067432
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 2
+        }
+      ],
+      "arrival": 2980,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 2981,
+      "steps": 1872289,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "weather": "storm",
+      "main": 17,
+      "other": 114,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 2021,
+          "id": "对向车27·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车27·3",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 11,
+      "maxDrivers": 7,
+      "maxAgents": 21,
+      "returns": 11,
+      "holds": 84,
+      "queue": 0,
+      "keys": 1,
+      "common": 37,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1745,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            24.11054393,
+            352.18067432
+          ],
+          "error": 0,
+          "actors": 36,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3176,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3177,
+      "steps": 1978109,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "weather": "fog",
+      "main": 17,
+      "other": 114,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车27·2",
+          "tail": false
+        },
+        {
+          "tick": 2970,
+          "id": "对向车27·3",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 11,
+      "maxDrivers": 7,
+      "maxAgents": 21,
+      "returns": 11,
+      "holds": 97,
+      "queue": 0,
+      "keys": 1,
+      "common": 37,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1744,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            24.11054393,
+            352.18067432
+          ],
+          "error": 0,
+          "actors": 36,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3176,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 3177,
+      "steps": 1978367,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 7,
+      "weather": "night",
+      "main": 17,
+      "other": 107,
+      "side": 7,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 1070,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 2020,
+          "id": "对向车27·2",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 10,
+      "maxDrivers": 7,
+      "maxAgents": 21,
+      "returns": 10,
+      "holds": 124,
+      "queue": 0,
+      "keys": 2,
+      "common": 37,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1554,
+          "sector": 1,
+          "road": "net7",
+          "localRoad": "net0",
+          "xy": [
+            24.11054393,
+            352.18067432
+          ],
+          "error": 0,
+          "actors": 36,
+          "tracks": 2
+        }
+      ],
+      "arrival": 2814,
+      "unfinished": [
+        "963.22,161.05"
+      ],
+      "tail": 52,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 7,
+      "sideRequests": 7,
+      "rejected": 0,
+      "edges": 2,
+      "misses": [],
+      "frames": 2867,
+      "steps": 1815611,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "weather": "soft",
+      "main": 20,
+      "other": 126,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2455,
+          "id": "同向轿车47",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1024.38,-335.25",
+          "request": 1,
+          "grant": 54,
+          "line": 59,
+          "clear": 81,
+          "short": false
+        },
+        {
+          "node": "-1043.27,-375",
+          "request": 35,
+          "grant": 78,
+          "line": 83,
+          "clear": 105,
+          "short": true
+        },
+        {
+          "node": "-1052.2,-395.59",
+          "request": 47,
+          "grant": 108,
+          "line": 113,
+          "clear": 135,
+          "short": false
+        }
+      ],
+      "entries": 5,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 5,
+      "holds": 10,
+      "queue": 0,
+      "keys": 2,
+      "common": 97,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1448,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -54.20189623,
+            -576.64121596
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 1
+        },
+        {
+          "tick": 2965,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            725.52764403,
+            323.67535254
+          ],
+          "error": 0,
+          "actors": 47,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3670,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 3,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3671,
+      "steps": 4352897,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "weather": "glare",
+      "main": 20,
+      "other": 126,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2455,
+          "id": "同向轿车47",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1024.38,-335.25",
+          "request": 1,
+          "grant": 56,
+          "line": 61,
+          "clear": 83,
+          "short": false
+        },
+        {
+          "node": "-1043.27,-375",
+          "request": 35,
+          "grant": 89,
+          "line": 94,
+          "clear": 116,
+          "short": true
+        },
+        {
+          "node": "-1052.2,-395.59",
+          "request": 49,
+          "grant": 119,
+          "line": 124,
+          "clear": 146,
+          "short": false
+        }
+      ],
+      "entries": 5,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 5,
+      "holds": 11,
+      "queue": 0,
+      "keys": 2,
+      "common": 97,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1448,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -54.20189623,
+            -576.64121596
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 1
+        },
+        {
+          "tick": 2965,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            725.52764403,
+            323.67535254
+          ],
+          "error": 0,
+          "actors": 47,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3669,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 3,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3670,
+      "steps": 4350418,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "weather": "drizzle",
+      "main": 20,
+      "other": 131,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2454,
+          "id": "同向轿车47",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1024.38,-335.25",
+          "request": 1,
+          "grant": 60,
+          "line": 65,
+          "clear": 87,
+          "short": false
+        },
+        {
+          "node": "-1043.27,-375",
+          "request": 37,
+          "grant": 126,
+          "line": 131,
+          "clear": 153,
+          "short": true
+        },
+        {
+          "node": "-1052.2,-395.59",
+          "request": 51,
+          "grant": 159,
+          "line": 164,
+          "clear": 186,
+          "short": false
+        }
+      ],
+      "entries": 6,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 6,
+      "holds": 32,
+      "queue": 0,
+      "keys": 1,
+      "common": 98,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1598,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -54.20189623,
+            -576.64121596
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 0
+        },
+        {
+          "tick": 3334,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            725.52764403,
+            323.67535254
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3876,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 3,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3877,
+      "steps": 4577418,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "weather": "storm",
+      "main": 20,
+      "other": 134,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2454,
+          "id": "同向轿车47",
+          "tail": false
+        },
+        {
+          "tick": 2849,
+          "id": "对向车26·1",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1024.38,-335.25",
+          "request": 1,
+          "grant": 71,
+          "line": 76,
+          "clear": 98,
+          "short": false
+        },
+        {
+          "node": "-1043.27,-375",
+          "request": 41,
+          "grant": 127,
+          "line": 132,
+          "clear": 154,
+          "short": true
+        },
+        {
+          "node": "-1052.2,-395.59",
+          "request": 60,
+          "grant": 165,
+          "line": 170,
+          "clear": 192,
+          "short": false
+        }
+      ],
+      "entries": 6,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 6,
+      "holds": 36,
+      "queue": 0,
+      "keys": 2,
+      "common": 98,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1612,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -54.20189623,
+            -576.64121596
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 0
+        },
+        {
+          "tick": 3334,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            725.52764403,
+            323.67535254
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 2
+        }
+      ],
+      "arrival": 4031,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 3,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 4032,
+      "steps": 4749224,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "weather": "fog",
+      "main": 20,
+      "other": 142,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2454,
+          "id": "同向轿车47",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1024.38,-335.25",
+          "request": 1,
+          "grant": 70,
+          "line": 75,
+          "clear": 97,
+          "short": false
+        },
+        {
+          "node": "-1043.27,-375",
+          "request": 39,
+          "grant": 126,
+          "line": 131,
+          "clear": 153,
+          "short": true
+        },
+        {
+          "node": "-1052.2,-395.59",
+          "request": 59,
+          "grant": 161,
+          "line": 166,
+          "clear": 188,
+          "short": false
+        }
+      ],
+      "entries": 6,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 6,
+      "holds": 36,
+      "queue": 0,
+      "keys": 1,
+      "common": 98,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1650,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -54.20189623,
+            -576.64121596
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 0
+        },
+        {
+          "tick": 3524,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            725.52764403,
+            323.67535254
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 1
+        }
+      ],
+      "arrival": 4252,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 3,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 4253,
+      "steps": 4998689,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 8,
+      "weather": "night",
+      "main": 20,
+      "other": 126,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2454,
+          "id": "同向轿车47",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1024.38,-335.25",
+          "request": 1,
+          "grant": 57,
+          "line": 62,
+          "clear": 84,
+          "short": false
+        },
+        {
+          "node": "-1043.27,-375",
+          "request": 36,
+          "grant": 88,
+          "line": 93,
+          "clear": 115,
+          "short": true
+        },
+        {
+          "node": "-1052.2,-395.59",
+          "request": 49,
+          "grant": 120,
+          "line": 125,
+          "clear": 147,
+          "short": false
+        }
+      ],
+      "entries": 5,
+      "maxDrivers": 10,
+      "maxAgents": 29,
+      "returns": 5,
+      "holds": 12,
+      "queue": 0,
+      "keys": 2,
+      "common": 97,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1448,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -54.20189623,
+            -576.64121596
+          ],
+          "error": 0,
+          "actors": 48,
+          "tracks": 1
+        },
+        {
+          "tick": 2965,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            725.52764403,
+            323.67535254
+          ],
+          "error": 0,
+          "actors": 47,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3669,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 3,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3670,
+      "steps": 4350798,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "weather": "soft",
+      "main": 19,
+      "other": 154,
+      "side": 10,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1052.2,-395.59",
+          "request": 1,
+          "grant": 69,
+          "line": 74,
+          "clear": 96,
+          "short": false
+        }
+      ],
+      "entries": 7,
+      "maxDrivers": 10,
+      "maxAgents": 31,
+      "returns": 7,
+      "holds": 2,
+      "queue": 0,
+      "keys": 3,
+      "common": 86,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1493,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -27.12150588,
+            -505.60802234
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 2
+        },
+        {
+          "tick": 3221,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            805.35134586,
+            310.25185558
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3472,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3473,
+      "steps": 3115534,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "weather": "glare",
+      "main": 19,
+      "other": 154,
+      "side": 10,
+      "red": [],
+      "yellow": [],
+      "narrow": [
+        {
+          "node": "-1052.2,-395.59",
+          "request": 1,
+          "grant": 70,
+          "line": 75,
+          "clear": 97,
+          "short": false
+        }
+      ],
+      "entries": 7,
+      "maxDrivers": 10,
+      "maxAgents": 31,
+      "returns": 7,
+      "holds": 2,
+      "queue": 0,
+      "keys": 3,
+      "common": 86,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1496,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -27.12150588,
+            -505.60802234
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 2
+        },
+        {
+          "tick": 3223,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            805.35134586,
+            310.25185558
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3474,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3475,
+      "steps": 3116788,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "weather": "drizzle",
+      "main": 19,
+      "other": 155,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 596,
+          "id": "对向车38",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1052.2,-395.59",
+          "request": 1,
+          "grant": 74,
+          "line": 79,
+          "clear": 101,
+          "short": false
+        }
+      ],
+      "entries": 7,
+      "maxDrivers": 10,
+      "maxAgents": 31,
+      "returns": 7,
+      "holds": 2,
+      "queue": 0,
+      "keys": 3,
+      "common": 86,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1505,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -27.12150588,
+            -505.60802234
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 2
+        },
+        {
+          "tick": 3224,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            805.35134586,
+            310.25185558
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3478,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3479,
+      "steps": 3120140,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "weather": "storm",
+      "main": 19,
+      "other": 168,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 406,
+          "id": "对向车35",
+          "tail": false
+        },
+        {
+          "tick": 1385,
+          "id": "救护车40·1",
+          "tail": false
+        },
+        {
+          "tick": 1545,
+          "id": "对向车8·1",
+          "tail": false
+        },
+        {
+          "tick": 3040,
+          "id": "对向车27·1",
+          "tail": false
+        },
+        {
+          "tick": 3419,
+          "id": "对向车30·1",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1052.2,-395.59",
+          "request": 1,
+          "grant": 84,
+          "line": 89,
+          "clear": 111,
+          "short": false
+        }
+      ],
+      "entries": 7,
+      "maxDrivers": 10,
+      "maxAgents": 31,
+      "returns": 7,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 85,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1548,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -27.12150588,
+            -505.60802234
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        },
+        {
+          "tick": 3421,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            805.35134586,
+            310.25185558
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3865,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3866,
+      "steps": 3447442,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "weather": "fog",
+      "main": 19,
+      "other": 175,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 405,
+          "id": "对向车35",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1052.2,-395.59",
+          "request": 1,
+          "grant": 79,
+          "line": 84,
+          "clear": 106,
+          "short": false
+        }
+      ],
+      "entries": 8,
+      "maxDrivers": 10,
+      "maxAgents": 31,
+      "returns": 8,
+      "holds": 0,
+      "queue": 0,
+      "keys": 1,
+      "common": 85,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1726,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -27.12150588,
+            -505.60802234
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        },
+        {
+          "tick": 3611,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            805.35134586,
+            310.25185558
+          ],
+          "error": 0,
+          "actors": 41,
+          "tracks": 1
+        }
+      ],
+      "arrival": 4059,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 4060,
+      "steps": 3606756,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 9,
+      "weather": "night",
+      "main": 19,
+      "other": 155,
+      "side": 10,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 596,
+          "id": "对向车38",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-1052.2,-395.59",
+          "request": 1,
+          "grant": 73,
+          "line": 78,
+          "clear": 100,
+          "short": false
+        }
+      ],
+      "entries": 7,
+      "maxDrivers": 10,
+      "maxAgents": 31,
+      "returns": 7,
+      "holds": 2,
+      "queue": 0,
+      "keys": 3,
+      "common": 86,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1501,
+          "sector": 1,
+          "road": "net4",
+          "localRoad": "net0",
+          "xy": [
+            -27.12150588,
+            -505.60802234
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 2
+        },
+        {
+          "tick": 3222,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            805.35134586,
+            310.25185558
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3474,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 10,
+      "sideRequests": 10,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3475,
+      "steps": 3116833,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "weather": "soft",
+      "main": 17,
+      "other": 74,
+      "side": 8,
+      "red": [],
+      "yellow": [],
+      "narrow": [],
+      "entries": 3,
+      "maxDrivers": 7,
+      "maxAgents": 22,
+      "returns": 3,
+      "holds": 124,
+      "queue": 0,
+      "keys": 2,
+      "common": 78,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1486,
+          "sector": 1,
+          "road": "net2",
+          "localRoad": "net0",
+          "xy": [
+            111.59765849,
+            -276.27005539
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        },
+        {
+          "tick": 3214,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            935.77952195,
+            531.19060923
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3255,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 8,
+      "sideRequests": 8,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3256,
+      "steps": 2417019,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "weather": "glare",
+      "main": 17,
+      "other": 74,
+      "side": 8,
+      "red": [],
+      "yellow": [],
+      "narrow": [],
+      "entries": 3,
+      "maxDrivers": 7,
+      "maxAgents": 22,
+      "returns": 3,
+      "holds": 126,
+      "queue": 0,
+      "keys": 2,
+      "common": 78,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1486,
+          "sector": 1,
+          "road": "net2",
+          "localRoad": "net0",
+          "xy": [
+            111.59765849,
+            -276.27005539
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        },
+        {
+          "tick": 3219,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            935.77952195,
+            531.19060923
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3257,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 8,
+      "sideRequests": 8,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3258,
+      "steps": 2418463,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "weather": "drizzle",
+      "main": 17,
+      "other": 74,
+      "side": 8,
+      "red": [],
+      "yellow": [],
+      "narrow": [],
+      "entries": 3,
+      "maxDrivers": 7,
+      "maxAgents": 22,
+      "returns": 3,
+      "holds": 129,
+      "queue": 0,
+      "keys": 1,
+      "common": 77,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1486,
+          "sector": 1,
+          "road": "net2",
+          "localRoad": "net0",
+          "xy": [
+            111.59765849,
+            -276.27005539
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        },
+        {
+          "tick": 3224,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            935.77952195,
+            531.19060923
+          ],
+          "error": 0,
+          "actors": 37,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3262,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 8,
+      "sideRequests": 8,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3263,
+      "steps": 2421860,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "weather": "storm",
+      "main": 17,
+      "other": 78,
+      "side": 8,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2264,
+          "id": "同向轿车39",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 4,
+      "maxDrivers": 7,
+      "maxAgents": 22,
+      "returns": 4,
+      "holds": 39,
+      "queue": 0,
+      "keys": 0,
+      "common": 75,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1678,
+          "sector": 1,
+          "road": "net2",
+          "localRoad": "net0",
+          "xy": [
+            111.59765849,
+            -276.27005539
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 0
+        },
+        {
+          "tick": 3431,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            935.77952195,
+            531.19060923
+          ],
+          "error": 0,
+          "actors": 35,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3495,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 8,
+      "sideRequests": 8,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3496,
+      "steps": 2577365,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "weather": "fog",
+      "main": 17,
+      "other": 78,
+      "side": 8,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 2264,
+          "id": "同向轿车39",
+          "tail": false
+        }
+      ],
+      "narrow": [],
+      "entries": 4,
+      "maxDrivers": 7,
+      "maxAgents": 22,
+      "returns": 4,
+      "holds": 0,
+      "queue": 0,
+      "keys": 0,
+      "common": 76,
+      "peak": 0.8,
+      "transfers": [
+        {
+          "tick": 1636,
+          "sector": 1,
+          "road": "net2",
+          "localRoad": "net0",
+          "xy": [
+            111.59765849,
+            -276.27005539
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 0
+        },
+        {
+          "tick": 3429,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            935.77952195,
+            531.19060923
+          ],
+          "error": 0,
+          "actors": 36,
+          "tracks": 0
+        }
+      ],
+      "arrival": 3495,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 8,
+      "sideRequests": 8,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3496,
+      "steps": 2578422,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 10,
+      "weather": "night",
+      "main": 17,
+      "other": 74,
+      "side": 8,
+      "red": [],
+      "yellow": [],
+      "narrow": [],
+      "entries": 3,
+      "maxDrivers": 7,
+      "maxAgents": 22,
+      "returns": 3,
+      "holds": 128,
+      "queue": 0,
+      "keys": 2,
+      "common": 78,
+      "peak": 1.2,
+      "transfers": [
+        {
+          "tick": 1486,
+          "sector": 1,
+          "road": "net2",
+          "localRoad": "net0",
+          "xy": [
+            111.59765849,
+            -276.27005539
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 2
+        },
+        {
+          "tick": 3219,
+          "sector": 2,
+          "road": "net8",
+          "localRoad": "net0",
+          "xy": [
+            935.77952195,
+            531.19060923
+          ],
+          "error": 0,
+          "actors": 38,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3257,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 0,
+      "sideExits": 8,
+      "sideRequests": 8,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3258,
+      "steps": 2418307,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "weather": "soft",
+      "main": 21,
+      "other": 179,
+      "side": 9,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 439,
+          "id": "救护车42",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-625.7,-801.13",
+          "request": 342,
+          "grant": 407,
+          "line": 412,
+          "clear": 435,
+          "short": false
+        }
+      ],
+      "entries": 16,
+      "maxDrivers": 13,
+      "maxAgents": 32,
+      "returns": 16,
+      "holds": 107,
+      "queue": 0,
+      "keys": 2,
+      "common": 89,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1441,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            19.54985845,
+            -405.90798907
+          ],
+          "error": 0,
+          "actors": 44,
+          "tracks": 1
+        },
+        {
+          "tick": 3277,
+          "sector": 2,
+          "road": "net10",
+          "localRoad": "net0",
+          "xy": [
+            841.30644626,
+            482.21464468
+          ],
+          "error": 0,
+          "actors": 43,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3816,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 9,
+      "sideRequests": 9,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3817,
+      "steps": 3800955,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "weather": "glare",
+      "main": 21,
+      "other": 179,
+      "side": 9,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 439,
+          "id": "救护车42",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-625.7,-801.13",
+          "request": 345,
+          "grant": 421,
+          "line": 426,
+          "clear": 449,
+          "short": false
+        }
+      ],
+      "entries": 16,
+      "maxDrivers": 13,
+      "maxAgents": 32,
+      "returns": 16,
+      "holds": 97,
+      "queue": 0,
+      "keys": 2,
+      "common": 89,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1442,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            19.54985845,
+            -405.90798907
+          ],
+          "error": 0,
+          "actors": 44,
+          "tracks": 2
+        },
+        {
+          "tick": 3277,
+          "sector": 2,
+          "road": "net10",
+          "localRoad": "net0",
+          "xy": [
+            841.30644626,
+            482.21464468
+          ],
+          "error": 0,
+          "actors": 43,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3816,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 9,
+      "sideRequests": 9,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3817,
+      "steps": 3806226,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "weather": "drizzle",
+      "main": 21,
+      "other": 180,
+      "side": 9,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 439,
+          "id": "救护车42",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-625.7,-801.13",
+          "request": 344,
+          "grant": 423,
+          "line": 428,
+          "clear": 451,
+          "short": false
+        }
+      ],
+      "entries": 16,
+      "maxDrivers": 13,
+      "maxAgents": 32,
+      "returns": 16,
+      "holds": 98,
+      "queue": 0,
+      "keys": 2,
+      "common": 89,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1442,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            19.54985845,
+            -405.90798907
+          ],
+          "error": 0,
+          "actors": 44,
+          "tracks": 2
+        },
+        {
+          "tick": 3296,
+          "sector": 2,
+          "road": "net10",
+          "localRoad": "net0",
+          "xy": [
+            841.30644626,
+            482.21464468
+          ],
+          "error": 0,
+          "actors": 43,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3821,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 9,
+      "sideRequests": 9,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3822,
+      "steps": 3809392,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "weather": "storm",
+      "main": 21,
+      "other": 214,
+      "side": 9,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 445,
+          "id": "救护车42",
+          "tail": false
+        },
+        {
+          "tick": 2283,
+          "id": "救护车42·1",
+          "tail": false
+        },
+        {
+          "tick": 3140,
+          "id": "同向轿车45",
+          "tail": false
+        },
+        {
+          "tick": 3786,
+          "id": "对向车27·1",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-625.7,-801.13",
+          "request": 398,
+          "grant": 521,
+          "line": 526,
+          "clear": 549,
+          "short": false
+        }
+      ],
+      "entries": 18,
+      "maxDrivers": 13,
+      "maxAgents": 32,
+      "returns": 18,
+      "holds": 35,
+      "queue": 0,
+      "keys": 1,
+      "common": 88,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1608,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            19.54985845,
+            -405.90798907
+          ],
+          "error": 0,
+          "actors": 44,
+          "tracks": 1
+        },
+        {
+          "tick": 3846,
+          "sector": 2,
+          "road": "net10",
+          "localRoad": "net0",
+          "xy": [
+            841.30644626,
+            482.21464468
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        }
+      ],
+      "arrival": 4574,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 9,
+      "sideRequests": 9,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 4575,
+      "steps": 4497648,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "weather": "fog",
+      "main": 21,
+      "other": 206,
+      "side": 9,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 442,
+          "id": "救护车42",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-625.7,-801.13",
+          "request": 399,
+          "grant": 518,
+          "line": 523,
+          "clear": 546,
+          "short": false
+        }
+      ],
+      "entries": 18,
+      "maxDrivers": 13,
+      "maxAgents": 32,
+      "returns": 18,
+      "holds": 47,
+      "queue": 0,
+      "keys": 0,
+      "common": 87,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1607,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            19.54985845,
+            -405.90798907
+          ],
+          "error": 0,
+          "actors": 44,
+          "tracks": 0
+        },
+        {
+          "tick": 3728,
+          "sector": 2,
+          "road": "net10",
+          "localRoad": "net0",
+          "xy": [
+            841.30644626,
+            482.21464468
+          ],
+          "error": 0,
+          "actors": 42,
+          "tracks": 0
+        }
+      ],
+      "arrival": 4402,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 9,
+      "sideRequests": 9,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 4403,
+      "steps": 4347665,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    },
+    {
+      "index": 11,
+      "weather": "night",
+      "main": 21,
+      "other": 179,
+      "side": 9,
+      "red": [],
+      "yellow": [
+        {
+          "tick": 439,
+          "id": "救护车42",
+          "tail": false
+        }
+      ],
+      "narrow": [
+        {
+          "node": "-625.7,-801.13",
+          "request": 345,
+          "grant": 420,
+          "line": 425,
+          "clear": 448,
+          "short": false
+        }
+      ],
+      "entries": 16,
+      "maxDrivers": 13,
+      "maxAgents": 32,
+      "returns": 16,
+      "holds": 75,
+      "queue": 0,
+      "keys": 2,
+      "common": 89,
+      "peak": 1.4,
+      "transfers": [
+        {
+          "tick": 1441,
+          "sector": 1,
+          "road": "net5",
+          "localRoad": "net0",
+          "xy": [
+            19.54985845,
+            -405.90798907
+          ],
+          "error": 0,
+          "actors": 44,
+          "tracks": 1
+        },
+        {
+          "tick": 3277,
+          "sector": 2,
+          "road": "net10",
+          "localRoad": "net0",
+          "xy": [
+            841.30644626,
+            482.21464468
+          ],
+          "error": 0,
+          "actors": 43,
+          "tracks": 1
+        }
+      ],
+      "arrival": 3816,
+      "unfinished": [],
+      "tail": 0,
+      "pending": [],
+      "exits": 1,
+      "sideExits": 9,
+      "sideRequests": 9,
+      "rejected": 0,
+      "edges": 8,
+      "misses": [],
+      "frames": 3817,
+      "steps": 3805628,
+      "guards": [],
+      "appearances": [],
+      "jumps": [],
+      "findings": []
+    }
+  ],
+  "far": {
+    "index": "remote",
+    "weather": "soft",
+    "main": 0,
+    "other": 0,
+    "side": 0,
+    "red": [],
+    "yellow": [],
+    "narrow": [],
+    "entries": 10,
+    "maxDrivers": 19,
+    "maxAgents": 19,
+    "returns": 10,
+    "holds": 0,
+    "queue": 0,
+    "keys": 2,
+    "common": 71,
+    "peak": 1.4,
+    "transfers": [
+      {
+        "tick": 1235,
+        "sector": 1,
+        "road": "net1",
+        "localRoad": "net0",
+        "xy": [
+          8000.19230153,
+          8002.24176666
+        ],
+        "error": 0,
+        "actors": 23,
+        "tracks": 0
+      },
+      {
+        "tick": 2354,
+        "sector": 2,
+        "road": "net2",
+        "localRoad": "net0",
+        "xy": [
+          8000.47178188,
+          8002.19997688
+        ],
+        "error": 0,
+        "actors": 23,
+        "tracks": 1
+      },
+      {
+        "tick": 3697,
+        "sector": 3,
+        "road": "net3",
+        "localRoad": "net0",
+        "xy": [
+          8000.37239208,
+          8002.21896333
+        ],
+        "error": 0,
+        "actors": 22,
+        "tracks": 1
+      }
+    ],
+    "arrival": 5043,
+    "unfinished": [],
+    "tail": 0,
+    "pending": [],
+    "exits": 0,
+    "sideExits": 0,
+    "sideRequests": 0,
+    "rejected": 0,
+    "edges": 0,
+    "misses": [],
+    "frames": 5044,
+    "steps": 1353619,
+    "guards": [],
+    "appearances": [],
+    "jumps": [],
+    "findings": []
+  },
+  "extended": {
+    "index": "extended",
+    "weather": "soft",
+    "main": 0,
+    "other": 0,
+    "side": 0,
+    "red": [],
+    "yellow": [],
+    "narrow": [],
+    "entries": 15,
+    "maxDrivers": 29,
+    "maxAgents": 29,
+    "returns": 15,
+    "holds": 0,
+    "queue": 0,
+    "keys": 4,
+    "common": 169,
+    "peak": 1.4,
+    "transfers": [
+      {
+        "tick": 1209,
+        "sector": 1,
+        "road": "net1",
+        "localRoad": "net0",
+        "xy": [
+          8000.19230153,
+          8002.24176666
+        ],
+        "error": 0,
+        "actors": 33,
+        "tracks": 1
+      },
+      {
+        "tick": 2354,
+        "sector": 2,
+        "road": "net2",
+        "localRoad": "net0",
+        "xy": [
+          8000.47178188,
+          8002.19997688
+        ],
+        "error": 0,
+        "actors": 33,
+        "tracks": 1
+      },
+      {
+        "tick": 3697,
+        "sector": 3,
+        "road": "net3",
+        "localRoad": "net0",
+        "xy": [
+          8000.37239208,
+          8002.21896333
+        ],
+        "error": 0,
+        "actors": 32,
+        "tracks": 1
+      },
+      {
+        "tick": 5043,
+        "sector": 4,
+        "road": "net4",
+        "localRoad": "net0",
+        "xy": [
+          8000.39071266,
+          8002.16610792
+        ],
+        "error": 0,
+        "actors": 33,
+        "tracks": 1
+      },
+      {
+        "tick": 6207,
+        "sector": 5,
+        "road": "net5",
+        "localRoad": "net0",
+        "xy": [
+          8000.42634243,
+          8002.20922465
+        ],
+        "error": 0,
+        "actors": 33,
+        "tracks": 1
+      }
+    ],
+    "arrival": 6452,
+    "unfinished": [],
+    "tail": 0,
+    "pending": [],
+    "exits": 0,
+    "sideExits": 0,
+    "sideRequests": 0,
+    "rejected": 0,
+    "edges": 0,
+    "misses": [],
+    "frames": 6453,
+    "steps": 3539546,
+    "guards": [],
+    "appearances": [],
+    "jumps": [],
+    "findings": []
+  }
+}

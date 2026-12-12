@@ -3,7 +3,7 @@
 import type {createLaneGraph} from './lanes'
 import {follow} from './corridor'
 import {location} from './meeting'
-import {shift,type Point} from './conflicts'
+import {compare,shift,type Point} from './conflicts'
 
 type Graph=ReturnType<typeof createLaneGraph>
 type Road={id:string,name:string,pts:Point[],marks:number[],ids:number[],len:number,sections:{center:number,width:number}[]}
@@ -23,7 +23,7 @@ function strip(a:Point,b:Point,width:number){
   }
 }
 
-export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
+export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[],priority=false){
   let base=0
   const starts=new Map<string,number>()
   const pieces=roads.flatMap(e=>{
@@ -33,6 +33,35 @@ export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
       name:e.name,width:e.sections[i]!.width,center:e.sections[i]!.center}))
   })
   const {junctions,issues}=graph.inspect(pieces)
+  // Never park a waiting vehicle in the shared exit. Generate requests
+  // from the original conflict experiment, without a node allowlist.
+  const narrow=[]
+  const entries=[]
+  if(priority)for(const {node,at,pairs,signal} of junctions){
+    const station=starts.get(at.road)!+at.d
+    const model=graph.intersection(node)
+    const [first,second]=pairs[0]??[]
+    if(!first||!second)continue
+    const reverse=(lane:string)=>lane.split('/')[0]!.replace(/[+-]$/,c=>c==='+'?'-':'+')
+    const back=reverse(first)
+    // A one-way continuation has no reverse lane. Find an actual
+    // approach into the preceding road, preferring a shallow turn.
+    if(!graph.links.has(reverse(second)+'/0')){
+      const path=model.paths.filter(p=>p.exit===back&&p.to.endsWith('/0')&&p.entryLength>15&&
+        p.entryWidth>=2.2&&p.exitWidth>=2.2&&p.exitLength>=8)
+        .sort((a,b)=>Math.cos(b.inAngle-b.outAngle)-Math.cos(a.inAngle-a.outAngle))[0]
+      if(path)entries.push({station,path})
+    }
+    if(signal)continue
+    const test=compare(model,first+'>'+second)
+    if(!test?.separate.events.some(e=>e.kind==='接触'))continue
+    const p=model.paths.find(q=>q.id===test.ids[1])!
+    const pose=(d:number)=>location(p,d,0)
+    const end=p.length+half
+    const points=Array.from({length:Math.ceil((end-start)*2)+1},(_,i)=>pose(Math.min(end,start+i/2)).point)
+    narrow.push({node,station,ids:test.ids,start,end,pose,points,short:p.short,
+      forward:station-model.reach,reverse:station+model.reach})
+  }
   const rows=junctions.map(({node,at,pairs,signal})=>{
     const station=starts.get(at.road)!+at.d
     const index=pieces.indexOf(at as typeof pieces[number])
@@ -113,7 +142,7 @@ export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
     }
     return {...info,reason:candidates.length?'横向车道空间不足':'没有独立横向冲突臂'}
   })
-  return {issues,rows:rows.map(row=>{
+  return {issues,narrow,entries,rows:rows.map(row=>{
     if(!('plan' in row))return row
     const {plan,...info}=row
     return info

@@ -712,7 +712,7 @@ var DriveLanes = (function(exports) {
 			};
 		};
 	}
-	function connectTraffic(graph, roads, signals) {
+	function connectTraffic(graph, roads, signals, priority = false) {
 		let base = 0;
 		const starts = /* @__PURE__ */ new Map();
 		const pieces = roads.flatMap((e) => {
@@ -730,6 +730,42 @@ var DriveLanes = (function(exports) {
 			}));
 		});
 		const { junctions, issues } = graph.inspect(pieces);
+		const narrow = [];
+		const entries = [];
+		if (priority) for (const { node, at, pairs, signal } of junctions) {
+			const station = starts.get(at.road) + at.d;
+			const model = graph.intersection(node);
+			const [first, second] = pairs[0] ?? [];
+			if (!first || !second) continue;
+			const reverse = (lane) => lane.split("/")[0].replace(/[+-]$/, (c) => c === "+" ? "-" : "+");
+			const back = reverse(first);
+			if (!graph.links.has(reverse(second) + "/0")) {
+				const path = model.paths.filter((p) => p.exit === back && p.to.endsWith("/0") && p.entryLength > 15 && p.entryWidth >= 2.2 && p.exitWidth >= 2.2 && p.exitLength >= 8).sort((a, b) => Math.cos(b.inAngle - b.outAngle) - Math.cos(a.inAngle - a.outAngle))[0];
+				if (path) entries.push({
+					station,
+					path
+				});
+			}
+			if (signal) continue;
+			const test = compare(model, first + ">" + second);
+			if (!test?.separate.events.some((e) => e.kind === "接触")) continue;
+			const p = model.paths.find((q) => q.id === test.ids[1]);
+			const pose = (d) => location(p, d, 0);
+			const end = p.length + half;
+			const points = Array.from({ length: Math.ceil((end - start) * 2) + 1 }, (_, i) => pose(Math.min(end, start + i / 2)).point);
+			narrow.push({
+				node,
+				station,
+				ids: test.ids,
+				start,
+				end,
+				pose,
+				points,
+				short: p.short,
+				forward: station - model.reach,
+				reverse: station + model.reach
+			});
+		}
 		const rows = junctions.map(({ node, at, pairs, signal }) => {
 			const station = starts.get(at.road) + at.d;
 			const index = pieces.indexOf(at);
@@ -870,6 +906,8 @@ var DriveLanes = (function(exports) {
 		});
 		return {
 			issues,
+			narrow,
+			entries,
 			rows: rows.map((row) => {
 				if (!("plan" in row)) return row;
 				const { plan, ...info } = row;

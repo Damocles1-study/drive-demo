@@ -104,3 +104,10 @@
 - `cfg.meeting=crosswalk` 复用 junction 的范围外角色、预约、时钟与检查点。在建场时若发现整圈冲突，life.users 的行人增加 placement，含原里程 from、冲突节点 node、沿主路有符号调整量 shift（米，0 表示未找到可用位置）。角色帧携带 shift。缺省代表未调整或未参与搜索。
 - [逐趟对照](crosswalk.json)沿用 integration 字段。placements 的 passes 统计行人相邻帧横偏过零次数，wait 统计位移不足 1 mm 的步数，maxStep 为最大步长（米）。tail 仅用于单独的终点续算，ticks 为额外步数，remaining 为主行程末帧横向车心至清空位置的剩余弧长（米），grant 和 clear 继续用段内绝对帧号。contacts 和 movement 对应接触与跳变。
 - [原预约路幅复核](footprint.json)和对照组的 edges 都按通行次序与车辆类别分组。group 为 ego、other 或 side，samples 为未被原路臂覆盖的车身点次。first、covered、join、outside 分别为原首报、主路有限线段覆盖、折点圆覆盖和仍越界的首个见证点。tick 为步末帧，k 为四分点，x、y 为车身纵横偏移，q 为上海东南坐标，均按米计。segment、join 为覆盖线段或折点后第一条线段的原始编号。定位跳至步末，范围外角色可能不在画面内。
+
+## 窄道请求与路网交接
+
+- 新增可选 `cfg.meeting=priority`。上海图入口可传 `route.turnRules` 数组，元素为 `{kind:'no'|'only',from,to}`，from、to 是带方向的路段键。主路检查失败时停止建场。未提供约束保持未知。独立试跑与旧模式不接收此配置。
+- `StreetLife.junctions(true).narrow` 保存静态路径，`life.requests` 同序保存 node、request、grant、clear、block、d、v。时间为全程 200 ms 步号，缺省表示尚未发生。帧中 narrow 是零起下标，progress 为距进口线弧长。主驾驶末帧不含测试副本的续算。对向车编号后缀「·n」表示同一来源的第 n 次补充。
+- 连续预演在 Worker 与按需恢复中使用 createRelay。每段独立的局部 net0 与全程道路编号由段首索引映射。活动段地理坐标变换回全程投影，主时钟、里程、车身和参与者始终保留在全程坐标系。state.transfers 每次记 tick、sector、road、localRoad、局部自车 xy、最大往返或位姿误差 error（米）、actors、tracks。两端点差超过 5 cm、跳段、非有限误差或转换误差超过 1 cm 时中止。检查点恢复按道路编号加载对应路网，不重复记交接。
+- [验收数据](priority.json)的 rows 为上海逐趟，far、extended 为合成远区。arrival 是自车到达步号，unfinished 是到达时尚未清空的节点，tail 是额外观察步数，pending 为续算后仍未清空的节点。frames 包括初始帧与续算。maxDrivers 只计连续两帧在场且有决策的主路周边机动车，maxAgents 另含连续在场行人。returns 记同来源再次入场次数，queue 为进口排队车步，keys 为跨段相邻两帧连续看见并同编号的跟踪对。

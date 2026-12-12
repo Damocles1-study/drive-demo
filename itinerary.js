@@ -1,5 +1,5 @@
-function createSimulation(route, stage=0) {
- const N=createNetwork(route,stage),dt=.2;
+function createSimulation(route, stage=0, sector) {
+ const N=createNetwork(route,stage,sector),dt=.2;
  const DriveChecks=createDriveChecks(N),Roadside=createRoadside(N);
  const SceneSensing=createSceneSensing(N),MotorTracking=createMotorTracking(SceneSensing,dt);
  const StreetLife=createStreetLife(N,Roadside,DriveChecks,pose,dt,SceneSensing),Encounters=createEncounters(N,dt);
@@ -297,7 +297,7 @@ function createSimulation(route, stage=0) {
    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
    // The offset lane can be longer than the reference polyline. Limit
    // station advance to the distance budget on the actual curved lane.
-   if((c.meeting==='world'||c.meeting==='junction'||c.meeting==='crosswalk')&&move>0&&e.sections){
+   if((c.meeting==='world'||c.meeting==='junction'||c.meeting==='crosswalk'||c.meeting==='priority')&&move>0&&e.sections){
      const budget=(speed+s.v)*dt/2;
      function arc(step){
        let last=p,length=0;

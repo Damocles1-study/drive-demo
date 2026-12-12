@@ -229,6 +229,24 @@ try{
         document.documentElement.scrollWidth===innerWidth&&[playback.tick,970,1010,128].every(i=>
           JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors))
     }))
+    await page.evaluate(async route=>{
+      $('meeting').value='priority'
+      await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false})
+      pause()
+    },fixedRoutes()[0])
+    await page.click('#scanTrip')
+    await page.waitForFunction(()=>$('scanTrip').textContent==='再次复核')
+    assert.match(await page.textContent('#crossNote'),/无信号窄道共 6 处，6 辆获准，6 辆驶离/)
+    assert.match(await page.textContent('#scanInfo'),/共 0 对接触/)
+    await page.locator('#driverMoments button').filter({hasText:'窄道获准'}).click()
+    assert.match(await page.textContent('#driverNow'),/窄道来车/)
+    assert.ok(await page.evaluate(()=>{
+      const sync=simulateHere({config:cfg()})
+      return !$('projectLog').open&&!playback.playing&&$('runTag').dataset.engine==='worker'&&
+        document.documentElement.scrollWidth===innerWidth&&run.transfers.length>0&&
+        run.transfers.every(({tick})=>[tick+1,tick-1,tick].every(i=>
+          JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors)))
+    }))
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()

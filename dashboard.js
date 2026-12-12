@@ -80,34 +80,42 @@
   const decisions=$('driverMoments'),summary=$('driverTotals');
   function driverName(a){
     if(a.cross!==undefined)return a.id+' · '+a.color+'灯';
-    if(a.type==='ebike'||a.type==='dog')return a.id;
+    if(a.narrow!==undefined||a.type==='ebike'||a.type==='dog')return a.id;
     return (a.direction>0?'同向':a.direction<0?'对向':'')+
       (a.type==='car'?'轿车':a.type==='ambulance'?'救护车':'行人')+' '+a.id.replace(/^\D+/,'');
   }
   function showDrivers(s){
     const box=$('driverLab');
-    const world=['world','junction','crosswalk'].includes(s.cfg.meeting);
+    const world=['world','junction','crosswalk','priority'].includes(s.cfg.meeting);
     box.hidden=!world&&s.cfg.meeting!=='traffic';
     $('worldNote').hidden=!world;
+    $('worldNote').textContent=s.cfg.meeting==='priority'?
+      '持续模拟范围外交通。对向车离开后，按原回环间隔从模拟入口生成新车，场外路径未建模。上海连续预演会在原段界交接路网。':
+      '全段交通实验会持续模拟显示范围外的角色，复核也包括这些角色。对向车沿假设的 30 米入口驶回，循环中另有 130 米未建模。定位按钮优先显示近处决策。';
     if(box.hidden||panel!=='audit'||!$('contactAudit').open)return;
     const note=$('crossNote');
-    note.hidden=!['junction','crosswalk'].includes(s.cfg.meeting);
+    note.hidden=!['junction','crosswalk','priority'].includes(s.cfg.meeting);
     if(!note.hidden&&!pendingTrip){
-      const {rows,plans}=StreetLife.junctions(),cars=run.life.crossings;
+      const {rows,plans}=StreetLife.junctions(run.cfg.meeting==='priority'),cars=run.life.crossings;
       note.textContent=rows.length?'本段 '+rows.length+' 个多臂路口中，'+plans.length+' 个接入横向来车，'+
         cars.filter(c=>c.grant).length+' 辆获准，'+cars.filter(c=>c.clear).length+' 辆驶离。'+
         '横向绿灯与主路绿灯相隔 19 秒，使用仿真位置检查净空。下方路口列表列出未接入原因。':
         '本段没有可匹配的上海离线路口，沿用全段交通。';
+      if(run.life.requests){
+        const requests=run.life.requests;
+        note.textContent+=' 无信号窄道共 '+requests.length+' 处，'+requests.filter(c=>c.grant).length+
+          ' 辆获准，'+requests.filter(c=>c.clear).length+' 辆驶离。主路先行，来车在场外等待，使用仿真真值。短路臂按切线外推。';
+      }
       if(plans.length){
         const open=cars.filter(c=>!c.clear);
         if(open.length)note.textContent+=' 末帧还有 '+open.filter(c=>!c.grant).length+' 辆未获准、'+open.filter(c=>c.grant).length+' 辆获准后尚未驶离。';
-        if(s.cfg.meeting==='crosswalk'){
+        if(s.cfg.meeting==='crosswalk'||s.cfg.meeting==='priority'){
           const attempts=run.life.users.filter(u=>u.placement);
           note.textContent+=' 开局前检查整圈都与横向车道冲突的过街路径，共 '+attempts.length+' 条，调整 '+attempts.filter(u=>u.placement.shift).length+' 条。位置为仿真假设。';
         }
       }
     }
-    const lines=s.actors.filter(a=>a.cross!==undefined||a.direction||a.crossWait||a.extra||a.shift!==undefined).map(a=>{
+    const lines=s.actors.filter(a=>a.narrow!==undefined||a.cross!==undefined||a.direction||a.crossWait||a.extra||a.shift!==undefined).map(a=>{
       const target=a.crossWait||a.target;
       const peer=s.actors.find(q=>q.id===target);
       return driverName(a)+'　'+(a.crossWait?'等待过街':a.action)+
@@ -125,7 +133,7 @@
       return {forward:offset+q.d,reverse:offset+q.reverse,phase:q.offset};
     });
     const first=new Map();
-    const plans=run.life.crossings?StreetLife.junctions().plans:[];
+    const plans=run.life.crossings?StreetLife.junctions(run.cfg.meeting==='priority').plans:[];
     const edgeAudit=plans.length?DriveLanes.createEdgeAudit(plans,N.roads,DriveChecks.sizes):null;
     let side=0,sideRed=0,sideYellow=0;
     let last=new Map(),outside=0,red=0,passes=0,yellow=0,entries=0;
@@ -206,7 +214,7 @@
     cancelScan();
     const controller=scanning=new AbortController();
     const audit=DriveLanes.createAudit(DriveChecks.sizes);
-    const world=['world','junction','crosswalk'].includes(run.cfg.meeting);
+    const world=['world','junction','crosswalk','priority'].includes(run.cfg.meeting);
     const review=world||run.cfg.meeting==='traffic'?driverReview(world):null;
     const index=frameIndex();
     scan.textContent='停止复核';
@@ -427,11 +435,12 @@
       box.append(button);
     }
     for(const {reason,at} of issues)add(at,at.name,labels[reason]);
-    const rows=run.life.crossings?StreetLife.junctions().rows:[];
+    const rows=run.life.crossings?StreetLife.junctions(run.cfg.meeting==='priority').rows:[];
     const skipped=[];
     if(rows.length)Roadside.planSignals(skipped);
     function status(row){
       if(!row)return '';
+      if(run.life.requests?.some(c=>c.node===row.node))return ' · 无信号窄道 · 主路先行';
       const detail=skipped.find(q=>q.node===row.node&&Math.abs(q.station-row.station)<.05);
       return ' · '+(row.reason==='主行程未设对应灯'&&detail?detail.reason:row.reason);
     }
