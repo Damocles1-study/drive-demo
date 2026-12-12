@@ -3,9 +3,7 @@ import test from 'node:test'
 import {createLaneGraph} from '../dist/replay.mjs'
 import {maps,route} from './fixture.mjs'
 
-const pieces=stages=>stages.flatMap(stage=>stage.flatMap(e=>e.coords.slice(1).map((b,i)=>({
-  id:e.ids[i],a:maps.project(e.coords[i]),b:maps.project(b),name:e.name
-}))))
+import {fixedRoutes,pieces} from './routes.mjs'
 
 test('Shanghai directed links are reciprocal, with unknown permissions preserved',t=>{
   const segments=maps.surveySegments(),graph=createLaneGraph(segments)
@@ -27,8 +25,7 @@ test('12 fixed offline routes, including all stage seams, without discarding fai
   const graph=createLaneGraph(maps.surveySegments())
   const nodes=new Set(),seams=new Set()
   let visits=0
-  for(let i=0;i<12;i++){
-    const r=maps.offline([121.456,31.220+i*.0012],[121.477,31.234-i*.0012])
+  for(const [i,r] of fixedRoutes().entries()){
     const stages=maps.stages(r)
     for(let j=1;j<stages.length;j++){
       const start=stages[j][0].coords[0]

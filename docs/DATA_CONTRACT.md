@@ -60,3 +60,9 @@
 - 每项数据用 provenance 区分 map、procedural、simulatedSensor、recordedDataset、prediction，并附 source、version、license、变换链与上游 ID。模型预测另记模型版本，真值关联表只在评分端保存。地图与数据集不可互相冒充。
 - 所有展示订阅同一 FrameKey。插值只在只读展示层，附前后键和 alpha。跨段继承世界速度、能量、时钟、跟踪及智能体状态，以变换后重叠区校验。重连按序号去重，摘要不合则取检查点再重放。
 - Backend 接口依次为 capabilities、reset(manifest)、step(tick,commands)、snapshot、dispose。仅会话主时钟提交步进。Python 做参考计算，SUMO 交换交通，CARLA 交换世界与传感器；同一实体只能由一端积分。适配层转换单位、手性与原点。断连暂停，记录最后确认步，经检查点恢复浏览器，禁止无提示混合真值。
+
+## 路口试跑
+
+`createLaneGraph(segments, rules, signals).intersection(node)` 按需计算一个多臂节点。坐标为上海东、南米，路径 ID 为两端车道 ID 用 > 连接。line 为停止线两端，points 为路径点，marks 为弧长，short 标记需外推。zones 的 first、second 是 a、b 两条路径上包含边界的点索引范围。phases 是互斥放行的路径分组。signal 仅指地图点的空间匹配。
+
+`compare(model,id)` 返回 separate、together、guarded 三次独立运行，未建模路径返回 undefined。frames 的数组下标为试跑 tick，0 为各车起点。d 自停止线起算，v 为 m/s，cleared 后保留末值且不再绘制。events.tick 表示发生事件的步起点，定位接触显示 tick + 1。completed 只表示均已驶离，接触另记。试跑时钟与主行程无换算关系，重算、切路或进入教学时清理。试跑不写回主行程或导出的轨迹摘要。

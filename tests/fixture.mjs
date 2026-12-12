@@ -25,6 +25,13 @@ export function worker(input) {
 
 export function core(r=route,stage=0) {
   const files=[...read('test-worker.js').match(/importScripts\(([^)]+)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
-  const api=new Function(load(files)+';return {createSimulation,createRun,serializeSnapshot}')()
+  const api=new Function(load(files)+`;return {createSimulation,createRun,serializeSnapshot,
+    createContinuous(route){
+      const split=Routes.stages
+      try{
+        Routes.stages=r=>[split(r).flat()]
+        return createSimulation(route)
+      }finally{Routes.stages=split}
+    }}`)()
   return {...api,...api.createSimulation(r,stage)}
 }

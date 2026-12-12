@@ -77,6 +77,84 @@
   // Inspect the active Shanghai route only on demand. This never edits a plan
   // or supplies turn permissions to control.
   let graph,inspected;
+  function clearJunction(){
+    $('junctionLab').hidden=true;
+    $('trialMode').onchange=$('trialTick').oninput=$('trialHit').onclick=null;
+  }
+  function inspectJunction(j,button){
+    for(const el of $('laneRows').children)el.setAttribute('aria-pressed',String(el===button));
+    clearJunction();
+    const model=graph.intersection(j.node),example=DriveLanes.compare(model,j.pairs[0]?.join('>'));
+    const lab=$('junctionLab'),mode=$('trialMode'),slider=$('trialTick'),hit=$('trialHit');
+    lab.hidden=false;
+    $('trialTitle').textContent=!button?'固定难例 · 窄道会车':j.from+' → '+j.at.name+' · '+j.movement;
+    $('trialInputs').hidden=!example;
+    if(!example){$('trialInfo').textContent='这条连接未建模，暂不试跑。';return}
+    const paths=example.ids.map(id=>model.paths.find(p=>p.id===id));
+    const zone=model.zones.find(z=>example.ids.includes(z.a)&&example.ids.includes(z.b));
+    const legacy=StreetLife.signals.some(q=>q.x===model.center[0]&&q.z===model.center[1]);
+    $('trialInfo').textContent=(model.signal?'匹配到地图信号点':'未匹配地图信号点')+
+      (!button?' · 独立样例':legacy?' · 本段原模型设灯':' · 本段原模型未设灯')+'。推算 '+model.paths.length+' 条路径，分为 '+model.phases.length+
+      ' 组。'+(paths.some(p=>p.short)?'短路段，停止线或出口超出原线段。':'')+
+      (zone?'本线与其他进口的 '+example.conflicts+' 条路径冲突，选一条试跑。':'未找到其他进口的冲突路径，仅试跑本线。');
+    mode.value='separate';
+    mode.disabled=!zone;
+    const cv=$('trialMap'),g=cv.getContext('2d'),colors=['#006962','#9e4819'];
+    const scale=100/(model.reach+4);
+    function line(points,color,width){
+      g.beginPath();
+      for(const [x,y] of points)g.lineTo(x,y);
+      g.strokeStyle=color;g.lineWidth=width;g.stroke();
+    }
+    function paint(){
+      const sample=example[mode.value],tick=Number(slider.value),cars=sample.frames[tick];
+      g.setTransform(2,0,0,2,0,0);
+      g.fillStyle='#f8f6ee';g.fillRect(0,0,320,216);
+      g.save();g.translate(160,108);g.scale(scale,scale);g.translate(-model.center[0],-model.center[1]);
+      g.lineCap='round';
+      for(const p of model.paths)line(p.points,'#e2e1d9',2);
+      for(const p of model.paths)line(p.points,'#bcc3bd',.8/scale);
+      if(zone)for(const p of paths){
+        const [a,b]=zone.a===p.id?zone.first:zone.second;
+        line(p.points.slice(a,b+1),'#efc371',2);
+      }
+      for(const [i,p] of paths.entries()){
+        if(i)g.setLineDash([6/scale,6/scale]);
+        line(p.points,colors[i],2/scale);
+        g.setLineDash([]);
+        line(p.line,colors[i],3/scale);
+        const tip=p.points.at(-1);
+        g.save();g.translate(...tip);g.rotate(p.outAngle);
+        line([[-1,-.6],[0,0],[-1,.6]],colors[i],2/scale);g.restore();
+      }
+      for(const [i,car] of cars.entries()){
+        if(car.cleared)continue;
+        const overlap=cars.length===2&&!cars.some(c=>c.cleared)&&
+          Math.hypot(cars[0].point[0]-cars[1].point[0],cars[0].point[1]-cars[1].point[1])<.6;
+        g.beginPath();g.arc(...car.point,1,0,2*Math.PI);
+        if(overlap&&i){g.save();g.clip();g.fillStyle=colors[i];g.fillRect(car.point[0],car.point[1]-1,1,2);g.restore()}
+        else{g.fillStyle=colors[i];g.fill()}
+        g.lineWidth=1.2/scale;g.strokeStyle='#fff';g.stroke();
+      }
+      g.restore();g.fillStyle='#645d50';g.font='12px sans-serif';g.fillText('北 ↑',12,20);
+      g.fillText((tick/5).toFixed(1)+' s',264,20);
+      $('trialReadout').textContent=cars.map((c,i)=>(i?'橙线':'青线')+' · '+(c.cleared?'已驶离':c.color+'灯 '+c.v.toFixed(1)+' m/s')).join('　');
+    }
+    function change(){
+      const sample=example[mode.value],event=sample.events.find(e=>e.kind==='接触');
+      const crossed=sample.events.filter(e=>e.kind==='绿').length;
+      slider.max=sample.frames.length-1;
+      slider.value=event?event.tick+1:Math.min(10,Number(slider.max));
+      hit.hidden=!event;
+      hit.onclick=event?()=>{slider.value=event.tick+1;paint()}:null;
+      const result=$('trialResult');
+      result.textContent='全程 '+crossed+' / '+paths.length+' 绿灯越线 · '+(event?'发生接触':sample.completed?'全部驶离，未检出接触':'到时仍有车未驶离');
+      result.dataset.warning=String(!!event||!sample.completed);
+      paint();
+    }
+    slider.oninput=paint;mode.onchange=change;change();
+    lab.scrollIntoView({block:'nearest'});
+  }
   function showJunctions(){
     if(!$('laneAudit').open||panel!=='audit'||inspected===frames)return;
     const box=$('laneRows'),summary=$('laneSummary');
@@ -86,27 +164,31 @@
     if(N.route.source!=='上海离线街图'||!N.roads.some(e=>e.ids?.length)){
       summary.textContent='此路线缺少上海离线道路编号，无法核对路口连接。';return;
     }
-    graph??=DriveLanes.createLaneGraph(Routes.surveySegments());
+    graph??=DriveLanes.createLaneGraph(Routes.surveySegments(),[],ShanghaiData.signals);
     const parts=N.roads.flatMap(e=>e.pts.slice(1).map((b,i)=>({
       id:e.ids?.[i],a:e.pts[i],b,road:e.id,d:e.marks[i],name:e.name
     })));
     const {junctions,issues}=graph.inspect(parts);
-    summary.textContent='本段经过 '+junctions.length+' 个多臂路口，'+issues.length+' 处需核查。车道数和转向由路宽与折线推算，法定转向限制未知。点击可定位到驶入路口的采样帧。';
+    summary.textContent='本段经过 '+junctions.length+' 个多臂路口，'+issues.length+' 处需核查。车道数和转向由路宽与折线推算，法定转向限制未知。点击路口定位采样帧，在列表下方对照放行方案。';
     const labels={unknown:'缺少道路编号',geometry:'坐标不符',gap:'道路端点有间隙',wrongWay:'单行道方向不符',forbidden:'转向受限',disconnected:'未找到后继车道'};
-    function add(at,title,detail){
+    function add(at,title,detail,junction){
       const tick=frameIndex().findIndex(f=>f.id===at.road&&f.d>=at.d);
       const button=document.createElement('button'),stamp=document.createElement('time'),name=document.createElement('b'),sub=document.createElement('span');
       stamp.textContent=tick<0?'未到达':time(playback.simSeconds(frameIndex()[tick].t));
       name.textContent=title;sub.textContent=detail;
-      button.append(stamp,name,sub);button.disabled=tick<0;button.onclick=()=>jump(tick);
+      button.append(stamp,name,sub);button.disabled=tick<0;button.onclick=()=>{jump(tick);if(junction)inspectJunction(junction,button);else clearJunction()};
       box.append(button);
     }
     for(const {reason,at} of issues)add(at,at.name,labels[reason]);
     for(const j of junctions)add(j.at,j.from===j.at.name?j.from:j.from+' → '+j.at.name,
-      j.movement+' · '+j.degree+' 个路口分支 · 本方向 '+j.entry+' → '+j.exit+' 车道');
+      j.movement+' · '+j.degree+' 个路口分支 · 本方向 '+j.entry+' → '+j.exit+' 车道',j);
   }
+  $('narrowExample').onclick=()=>{
+    graph??=DriveLanes.createLaneGraph(Routes.surveySegments(),[],ShanghaiData.signals);
+    inspectJunction({node:'-993.51,694.92',pairs:[['1579+/0','1580+/0']]});
+  };
   $('laneAudit').ontoggle=showJunctions;
-  document.addEventListener('tripbuild',()=>{inspected=null;$('laneRows').replaceChildren()});
+  document.addEventListener('tripbuild',()=>{inspected=null;clearJunction();$('laneRows').replaceChildren()});
   function update(s){
     showJunctions();
     if(!s)return;

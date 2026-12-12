@@ -3,3 +3,4 @@
 止线 2.0 续接规则
 - 新窗口先读本文件、ROADMAP.md 与 docs 下的 PROGRESS.md、ARCHITECTURE.md、DATA_CONTRACT.md、REALISM_SPEC.md、ALGORITHM_SPEC.md、BENCHMARK.md、REFERENCES.md。收到“继续”时仍先原样记录指令，按 PROGRESS 中未完成的下一项推进，无需重述目标。
 - 重要架构变更先建可恢复的 Git 标签或分支。保持原 Pages 地址、历史入口、教学实验、碰撞检测和困难用例。区分实测、仿真和未验证项。更新进度和验证记录，不以放宽阈值或覆盖基线消除失败。
+- 在时间和验证条件允许时，每次尽量多推进几项相邻任务，保留可复现的失败记录和明确的下一步。

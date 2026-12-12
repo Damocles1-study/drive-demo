@@ -1,23 +1,22 @@
 // Shadow topology for the Shanghai package. Coordinates are east/south metres.
 // A possible geometric connection is never evidence of legal turn permission.
-type Point = readonly [number,number]
-interface Segment { id:number, a:Point, b:Point, count:number, one:boolean }
-interface Arc {
-  key:string
+import {buildIntersection,type Arm,type Point} from './conflicts'
+export {compare,checkPhases,light,trial,contact,crossing,overlaps} from './conflicts'
+interface Segment { id:number, a:Point, b:Point, count:number, one:boolean, laneWidth?:number }
+interface Arc extends Arm {
   from:string
   to:string
-  angle:number
-  lanes:string[]
 }
 type Rule = {kind:'no'|'only', from:string, to:string}
 interface Piece { id?:number, a:Point, b:Point, road:string, d:number, name:string }
 const key = (p:Point) => p.join(',')
 const gap = (a:Point,b:Point) => Math.hypot(a[0]-b[0], a[1]-b[1])
 
-export function createLaneGraph(segments: Segment[], rules: Rule[] = []) {
+export function createLaneGraph(segments: Segment[], rules: Rule[] = [], signals:Point[]=[]) {
   const source = new Map<number,Segment>()
   const arcs = new Map<string,Arc>()
   const arms = new Map<string,Set<string>>()
+  const incoming = new Map<string,Arc[]>()
   const outgoing = new Map<string,Arc[]>()
   const links = new Map<string,{prev:string[],next:string[]}>()
 
@@ -25,8 +24,13 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = []) {
     const id = s.id+direction, from = key(a), to = key(b)
     const n = s.one ? s.count : Math.max(1,s.count/2)
     const lanes = Array.from({length:n},(_,i)=>id+'/'+i)
-    const arc = {key:id,from,to,angle:Math.atan2(b[1]-a[1],b[0]-a[0]),lanes}
+    const width=s.laneWidth??3.5
+    if(!Number.isFinite(width)||width<=0)throw Error('Invalid lane width')
+    const offset=(s.one?(1-n)/2:s.count===1?0:.5)*width
+    const arc = {key:id,from,to,width,offset,length:gap(a,b),angle:Math.atan2(b[1]-a[1],b[0]-a[0]),lanes}
     arcs.set(id,arc)
+    if(!incoming.has(to)) incoming.set(to,[])
+    incoming.get(to)!.push(arc)
     for (const lane of lanes) links.set(lane,{prev:[],next:[]})
     if (!outgoing.has(from)) outgoing.set(from,[])
     outgoing.get(from)!.push(arc)
@@ -41,6 +45,25 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = []) {
     source.set(s.id,s)
     add(s,s.a,s.b,'+')
     if (!s.one) add(s,s.b,s.a,'-')
+  }
+  const centers=new Map<string,Point>()
+  for(const [node,neighbors] of arms)if(neighbors.size>=3){
+    const [x,y]=node.split(',').map(Number)
+    centers.set(node,[x!,y!])
+  }
+  const matched=new Set<string>()
+  for(const p of signals){
+    let best=6,hit=''
+    for(const [id,q] of centers){
+      const d=gap(p,q)
+      if(d<best){best=d;hit=id}
+    }
+    if(hit)matched.add(hit)
+  }
+  function intersection(node:string){
+    const center=centers.get(node)
+    if(!center)throw Error('Unknown intersection')
+    return buildIntersection(center,incoming.get(node)??[],outgoing.get(node)??[],links,matched.has(node))
   }
   for (const r of rules) {
     if (!arcs.has(r.from) || !arcs.has(r.to) || arcs.get(r.from)!.to !== arcs.get(r.to)!.from)
@@ -96,10 +119,10 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = []) {
       if (degree<3) continue
       const turn=b.angle-a.angle, angle=Math.atan2(Math.sin(turn),Math.cos(turn))*180/Math.PI
       const movement=Math.abs(angle)<30?'直行':Math.abs(angle)>150?'掉头':angle>0?'右转':'左转'
-      junctions.push({node:a.to,degree,at,from:prev.name,entry:a.lanes.length,exit:b.lanes.length,
+      junctions.push({node:a.to,signal:matched.has(a.to),degree,at,from:prev.name,entry:a.lanes.length,exit:b.lanes.length,
         movement,angle,legal,pairs})
     }
     return {issues,junctions}
   }
-  return {inspect,links,arcCount:arcs.size}
+  return {inspect,intersection,links,arcCount:arcs.size}
 }

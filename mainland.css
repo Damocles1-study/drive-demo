@@ -83,3 +83,14 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #laneRows button{display:grid;grid-template-columns:45px 1fr;gap:2px 5px;text-align:left;white-space:normal;line-height:1.45;padding:8px}
 #laneRows time{grid-row:span 2;font-variant-numeric:tabular-nums;color:#206359}
 #laneRows span{font-size:12px;color:#455c64}
+#junctionLab{border-top:1px solid var(--rule);padding-top:12px;margin-top:12px}
+#junctionLab p,#trialReadout,#trialResult{font-size:12px;line-height:1.6}
+#trialInputs label{display:flex;justify-content:space-between;align-items:center}
+#trialMap{display:block;width:100%;height:auto;border:1px solid #d2cbbb;border-radius:8px;margin:8px 0;box-sizing:border-box}
+#trialReadout{font-variant-numeric:tabular-nums}
+#trialTick{display:block;box-sizing:border-box;width:100%;margin:5px 0 9px;accent-color:#206359}
+#trialResult{color:#206359}
+#trialResult[data-warning=true]{color:#a33a15}
+#trialHit{font-size:12px;padding:4px 7px}
+@media(max-width:620px){.board #audit:has(#laneAudit[open]){height:auto}}
+#narrowExample{margin-top:8px}
