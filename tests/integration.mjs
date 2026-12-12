@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import {core,config,read} from './fixture.mjs'
 import {fixedRoutes} from './routes.mjs'
-import {createAudit} from '../dist/replay.mjs'
+import {createAudit,createEdgeAudit} from '../dist/replay.mjs'
 
 const {createSimulation,Trip:base}=core()
+const crosswalk=process.argv.includes('--crosswalk')
+const footprint=process.argv.includes('--footprint')
 const routes=fixedRoutes()
 const alignment=[],rows=[]
 const hard=JSON.parse(read('docs/junction-failures.json'))
@@ -22,20 +24,31 @@ for(const [route,r] of routes.entries()){
     return old?{...row,old}:row
   })})
   for(const weather of Object.keys(base.climates)){
-    const s=Trip.create({...config,weather,meeting:'junction'})
+    const s=Trip.create({...config,weather,meeting:crosswalk?'crosswalk':'junction'})
     const row={route,weather,main:0,other:0,side:0,yellow:[],red:[],holds:0,maxWait:0,
       crossings:model.plans.map(p=>({node:p.node}))}
     const score=createAudit(DriveChecks.sizes)
+    const edges=(crosswalk||footprint)&&createEdgeAudit(model.plans,Network.roads,DriveChecks.sizes)
+    if(crosswalk)row.placements=s.life.users.flatMap((u,i)=>u.placement?
+      [{id:'过街行人'+(i+1),...u.placement,speed:u.v,phase:u.phase,roadside:u.roadside,passes:0,wait:0,maxStep:0}]:[])
     let prev=new Map()
     function sample(){
       const p=Trip.pose(s),tick=Math.round(s.t*5)
       const actors=s.actors.concat(s.life.outside)
+      if(edges)edges.add({id:s.id,d:s.d,p,actors,cfg:s.cfg},tick)
       score.add({p,actors,cfg:s.cfg,mode:s.mode})
       const ego={id:'自车',x:p.x,pz:p.z,ang:p.ang,d:s.d,origin:stations.get(s.id),direction:1,speed:s.v}
       const now=new Map()
       for(const a of [ego,...actors]){
         const old=prev.get(a.id)
         now.set(a.id,a)
+        if(crosswalk&&a.shift!==undefined&&old){
+          const walk=row.placements.find(p=>p.id===a.id)
+          const step=Math.hypot(a.x-old.x,a.pz-old.pz)
+          walk.maxStep=Math.max(step,walk.maxStep)
+          if(step<.001)walk.wait++
+          if((old.z<0)!==(a.z<0))walk.passes++
+        }
         if(a.cross===undefined&&!a.direction)continue
         const at=a.origin+a.d
         // Sample nine points on each body at quarter steps through the
@@ -89,6 +102,32 @@ for(const [route,r] of routes.entries()){
     }
     const {frames,steps,guards,appearances,unknown,findings,jumps}=score.report()
     assert.deepEqual(unknown,[])
+    if(edges){
+      row.edges=edges.report()
+      for(const c of row.crossings)for(const group of ['ego','other','side']){
+        const witness=row.edges.find(e=>e.node===c.node&&e.group===group)?.first
+        const {id,tick,k}=witness??{}
+        assert.deepEqual(witness&&{id,tick,k},c[group+'Edge'])
+      }
+      // Observe a copy of the world for up to one signal cycle after
+      // arrival. No more ego steps, and never credit a late clearance.
+      if(crosswalk&&s.done&&s.life.crossings.some(c=>!c.clear)){
+        const tail=structuredClone(s),audit=createAudit(DriveChecks.sizes)
+        const add=()=>audit.add({p:Trip.pose(tail),actors:tail.actors.concat(tail.life.outside),cfg:s.cfg,mode:tail.mode})
+        add()
+        for(let i=0;i<190&&tail.life.crossings.some(c=>!c.clear);i++){
+          const previous=tail.actors
+          tail.actors=[]
+          tail.t+=Trip.dt
+          StreetLife.apply(tail,Network.byId[s.id],{limit(){},stop(){}},s.lat,previous,Trip.climates[weather][2])
+          add()
+        }
+        const {frames:observed,findings:contacts,jumps:movement}=audit.report()
+        row.tail={ticks:observed-1,contacts,movement,requests:tail.life.crossings.flatMap((c,i)=>
+          s.life.crossings[i].clear?[]:[{node:c.node,remaining:model.plans[i].end-s.life.crossings[i].d,
+            grant:c.grant,clear:c.clear}])}
+      }
+    }
     rows.push({...row,frames,steps,guards,appearances,findings,jumps,arrived:s.done,rejected:s.life.rejected})
   }
 
@@ -100,10 +139,15 @@ const crossings=rows.flatMap(r=>r.crossings)
 console.error({routes:rows.length,arrivals:rows.filter(r=>r.arrived).length,requests:crossings.length,
   cleared:crossings.filter(c=>c.clear).length,contacts:rows.flatMap(r=>r.findings).length,
   red:rows.flatMap(r=>r.red).length,yellow:rows.flatMap(r=>r.yellow).length})
-const result={alignment,rows}
+if(footprint){
+  const original=JSON.parse(read('docs/integration.json'))
+  assert.deepEqual(JSON.parse(JSON.stringify({alignment,rows:rows.map(({edges,...r})=>r)},
+    (k,v)=>typeof v==='number'?+v.toFixed(5):v)),original)
+}
+const result=footprint?rows.map(({route,weather,edges})=>({route,weather,edges})):{alignment,rows}
 const data=JSON.stringify(result,(k,v)=>typeof v==='number'?+v.toFixed(5):v)
 if(process.argv.includes('--collect'))console.log(data)
 else {
-  const file=process.argv.includes('--first')?'integration-first':process.argv.includes('--conflict')?'integration-conflict':'integration'
+  const file=footprint?'footprint':crosswalk?'crosswalk':process.argv.includes('--first')?'integration-first':process.argv.includes('--conflict')?'integration-conflict':'integration'
   assert.deepEqual(JSON.parse(data),JSON.parse(read('docs/'+file+'.json')))
 }

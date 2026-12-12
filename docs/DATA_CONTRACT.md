@@ -98,3 +98,9 @@
 - 横向车 `cross` 指 plans 的零起下标，不使用主路 direction。车心弧长 progress 自进口停止线起算，车头在 −2.2 m 越线。color 为横向当前模拟灯色。life.crossings 同序保存本车真实采用的 start、候车偏移步数 slot、noSpace、弧长 d 和速度 v，检查点不保存几何函数。
 - [逐趟复核](integration.json)中 main、other、side 是自车、周边主路车、横向车的车头越线次数。red 和 yellow 记录步末 tick。crossings 内 enter、grant、line、clear 为入场、获准、独立测得越线和驶离的帧号，缺省表示尚未发生。deferred 计入场推迟步数，blocked 计可申请绿灯期间的占用阻塞步数，firstBlock 为首次及其对象，maxWait 是最长入场至授权或行程结束的等待步数。holds 计至少一车主约束为路口预约让行的帧。egoEdge、otherEdge、sideEdge 为三类路缘警示，k 表示该步的第几个四分点。
 - [黄灯追溯](yellow.json)的 start 为首个黄灯步起点的车头距离 gap、速度大小 speed、按天气系数计算的制动距离 brake 和入口标记 entry。tick 为该步末帧，elapsed 是从首个黄灯采样到越线采样的秒差。
+
+## 过街位置与路幅复核
+
+- `cfg.meeting=crosswalk` 复用 junction 的范围外角色、预约、时钟与检查点。在建场时若发现整圈冲突，life.users 的行人增加 placement，含原里程 from、冲突节点 node、沿主路有符号调整量 shift（米，0 表示未找到可用位置）。角色帧携带 shift。缺省代表未调整或未参与搜索。
+- [逐趟对照](crosswalk.json)沿用 integration 字段。placements 的 passes 统计行人相邻帧横偏过零次数，wait 统计位移不足 1 mm 的步数，maxStep 为最大步长（米）。tail 仅用于单独的终点续算，ticks 为额外步数，remaining 为主行程末帧横向车心至清空位置的剩余弧长（米），grant 和 clear 继续用段内绝对帧号。contacts 和 movement 对应接触与跳变。
+- [原预约路幅复核](footprint.json)和对照组的 edges 都按通行次序与车辆类别分组。group 为 ego、other 或 side，samples 为未被原路臂覆盖的车身点次。first、covered、join、outside 分别为原首报、主路有限线段覆盖、折点圆覆盖和仍越界的首个见证点。tick 为步末帧，k 为四分点，x、y 为车身纵横偏移，q 为上海东南坐标，均按米计。segment、join 为覆盖线段或折点后第一条线段的原始编号。定位跳至步末，范围外角色可能不在画面内。

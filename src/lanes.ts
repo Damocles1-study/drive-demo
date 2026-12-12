@@ -169,4 +169,4 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = [], signals
   return {inspect,intersection,trace,lateral,links,arcCount:arcs.size}
 }
 export {createAudit,sweep} from './audit'
-export {connectTraffic} from './crossing'
+export {connectTraffic,createEdgeAudit} from './crossing'

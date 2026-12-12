@@ -209,6 +209,26 @@ try{
     if(!await page.evaluate(()=>$('laneAudit').open))await page.click('#laneAudit summary')
     assert.match(await page.textContent('#laneRows'),/可预约/)
     assert.match(await page.textContent('#laneRows'),/无地图信号点/)
+    assert.match(await page.textContent('#driverTotals'),/原路幅警示 2 组/)
+    await page.locator('#driverMoments button').filter({hasText:'原路幅覆盖不足'}).click()
+    assert.equal(await page.evaluate(()=>playback.tick),924)
+    await page.evaluate(async route=>{
+      $('meeting').value='crosswalk'
+      await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false})
+      pause()
+    },fixedRoutes()[5])
+    await page.click('#scanTrip')
+    await page.waitForFunction(()=>$('scanTrip').textContent==='再次复核')
+    assert.match(await page.textContent('#crossNote'),/共 1 条，调整 1 条/)
+    assert.match(await page.textContent('#scanInfo'),/2918 帧 · 共 0 对接触/)
+    await page.locator('#driverMoments button').filter({hasText:'调整过街位置'}).click()
+    assert.match(await page.textContent('#driverNow'),/行人 17.*向后移 3.5 米/)
+    assert.ok(await page.evaluate(()=>{
+      const sync=simulateHere({config:cfg()})
+      return !$('projectLog').open&&!playback.playing&&$('runTag').dataset.engine==='worker'&&
+        document.documentElement.scrollWidth===innerWidth&&[playback.tick,970,1010,128].every(i=>
+          JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors))
+    }))
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()

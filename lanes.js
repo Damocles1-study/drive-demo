@@ -701,6 +701,17 @@ var DriveLanes = (function(exports) {
 	var start = -2.75;
 	var half = 2.2;
 	var arm = (s) => s.slice(0, -1);
+	function strip(a, b, width) {
+		const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+		return (q) => {
+			const x = q[0] - a[0], z = q[1] - a[1];
+			const along = (x * dx + z * dz) / len;
+			return {
+				end: Math.max(0, -along, along - len),
+				side: Math.abs(x * dz - z * dx) / len - width / 2
+			};
+		};
+	}
 	function connectTraffic(graph, roads, signals) {
 		let base = 0;
 		const starts = /* @__PURE__ */ new Map();
@@ -714,6 +725,7 @@ var DriveLanes = (function(exports) {
 				road: e.id,
 				d: e.marks[i],
 				name: e.name,
+				width: e.sections[i].width,
 				center: e.sections[i].center
 			}));
 		});
@@ -766,6 +778,51 @@ var DriveLanes = (function(exports) {
 					band.entry,
 					band.exit
 				];
+				const transverse = [band.entry, band.exit].flatMap((b) => b.points.slice(1).map((q, i) => strip(b.points[i], q, b.width)));
+				const nearSide = (q, margin) => transverse.some((test) => {
+					const { end, side } = test(q);
+					return end <= margin && side <= margin;
+				});
+				const route = pieces.flatMap((q, i) => {
+					const from = starts.get(q.road) + q.d;
+					if (from > station + 40 || from + Math.hypot(q.a[0] - q.b[0], q.a[1] - q.b[1]) < station - 40) return [];
+					const prev = pieces[i - 1];
+					const radius = prev && Math.hypot(prev.b[0] - q.a[0], prev.b[1] - q.a[1]) < .05 ? Math.min(prev.width, q.width) / 2 : 0;
+					return [{
+						id: q.id,
+						test: strip(q.a, q.b, q.width),
+						a: q.a,
+						radius
+					}];
+				});
+				function outside(body, l, w) {
+					const misses = [];
+					for (const x of [
+						-l,
+						0,
+						l
+					]) for (const y of [
+						-w,
+						0,
+						w
+					]) {
+						const q = shift([body.x, body.pz], body.ang, x, y);
+						if (strips.some((strip) => strip.contains(q, 1e400))) continue;
+						const covering = route.find((r) => {
+							const { end, side } = r.test(q);
+							return !end && side <= 0;
+						});
+						const join = covering ? void 0 : route.find((r) => r.radius && Math.hypot(q[0] - r.a[0], q[1] - r.a[1]) <= r.radius);
+						misses.push({
+							x,
+							y,
+							q,
+							segment: covering?.id,
+							join: join?.id
+						});
+					}
+					return misses;
+				}
 				function inside(body, l = half, w = .96) {
 					for (const x of [
 						-l,
@@ -800,7 +857,9 @@ var DriveLanes = (function(exports) {
 						pose,
 						points,
 						slots,
-						inside
+						inside,
+						nearSide,
+						outside
 					}
 				};
 			}
@@ -817,6 +876,73 @@ var DriveLanes = (function(exports) {
 				return info;
 			}),
 			plans: rows.flatMap((row) => "plan" in row ? [row.plan] : [])
+		};
+	}
+	function createEdgeAudit(plans, roads, sizes) {
+		let prev = /* @__PURE__ */ new Map(), start = 0;
+		const bases = /* @__PURE__ */ new Map(), records = /* @__PURE__ */ new Map();
+		for (const e of roads) {
+			bases.set(e.id, start);
+			start += e.len;
+		}
+		function add(frame, tick) {
+			const now = /* @__PURE__ */ new Map();
+			const ego = {
+				id: "自车",
+				type: "ego",
+				d: frame.d,
+				origin: bases.get(frame.id),
+				direction: 1,
+				x: frame.p.x,
+				pz: frame.p.z,
+				ang: frame.p.ang
+			};
+			for (const a of [ego, ...frame.actors]) {
+				if (a.cross === void 0 && !a.direction) continue;
+				const old = prev.get(a.id), at = a.origin + a.d, b = old ?? a;
+				now.set(a.id, a);
+				for (const [i, p] of plans.entries()) {
+					if (a.cross !== void 0 ? a.cross !== i : at < p.forward - 2 || at > p.reverse + 2) continue;
+					const group = a === ego ? "ego" : a.cross === i ? "side" : "other", key = i + "/" + group;
+					const size = a === ego ? [4.5, frame.cfg.body === "suv" ? 2.05 : 1.92] : sizes[a.type];
+					const delta = a.ang - b.ang;
+					for (let k = old ? 1 : 4; k <= 4; k++) {
+						const t = k / 4;
+						const misses = p.outside({
+							x: b.x + (a.x - b.x) * t,
+							pz: b.pz + (a.pz - b.pz) * t,
+							ang: b.ang + Math.atan2(Math.sin(delta), Math.cos(delta)) * t
+						}, size[0] / 2, size[1] / 2);
+						for (const miss of misses) {
+							const witness = {
+								tick,
+								id: a.id,
+								k,
+								...miss
+							};
+							let row = records.get(key);
+							if (!row) {
+								row = {
+									node: p.node,
+									group,
+									first: witness,
+									samples: 0
+								};
+								records.set(key, row);
+							}
+							row.samples++;
+							if (miss.segment !== void 0) row.covered ??= witness;
+							else if (miss.join !== void 0) row.join ??= witness;
+							else row.outside ??= witness;
+						}
+					}
+				}
+			}
+			prev = now;
+		}
+		return {
+			add,
+			report: () => Array.from(records.values())
 		};
 	}
 	// src/lanes.ts
@@ -1040,6 +1166,7 @@ var DriveLanes = (function(exports) {
 	exports.connectTraffic = connectTraffic;
 	exports.contact = contact;
 	exports.createAudit = createAudit;
+	exports.createEdgeAudit = createEdgeAudit;
 	exports.createLaneGraph = createLaneGraph;
 	exports.crossing = crossing;
 	exports.light = light;

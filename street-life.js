@@ -2,7 +2,7 @@
 function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  const N=Network,roads=N.roads,ends=[];let length=0;
  const signals=[];
- const full=s=>s.cfg.meeting==='world'||s.cfg.meeting==='junction';
+ const full=s=>s.cfg.meeting==='world'||s.cfg.meeting==='junction'||s.cfg.meeting==='crosswalk';
  const independent=s=>s.cfg.meeting==='traffic'||full(s);
  function reset(){crossings=undefined;ends.length=0;length=0;
  for(const e of roads){length+=e.len;ends.push(length)}
@@ -184,6 +184,43 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    const a=path[lo],b=path[hi],f=(at-a.length)/(b.length-a.length||1);
    return {d:a.d+(b.d-a.d)*f,z:a.z+(b.z-a.z)*f,angle:Math.atan2(b.z-a.z,b.d-a.d)};
  }
+ // Plan the location before the first tick. Keep the oval, phase and
+ // pace intact. A pedestrian already on the road never gets repositioned.
+ function placeCrosswalk(life,u,clearShoulder){
+   const plans=junctions().plans.filter(p=>Math.abs(p.station-u.d)<60);
+   if(!plans.length)return;
+   const lap=4*(u.roadside+.25)+2*Math.PI*.65;
+   const radius=3+Math.hypot(...DriveChecks.sizes.ped)/2;
+   function sample(user){
+     return Array.from({length:Math.ceil(lap/.1)},(_,i)=>{
+       const q=loopPoint(life,user,.1*i/user.v);
+       return point(q.d,q.z);
+     });
+   }
+   const loop=sample(u);
+   const conflict=plans.find(p=>{
+     const path=p.points.slice(p.slots.length-1);
+     return loop.every(q=>path.some(([x,z])=>Math.hypot(q.x-x,q.z-z)<radius));
+   });
+   if(!conflict)return;
+   const dir=u.d<conflict.station?-1:1;
+   const works=life.users.find(a=>a.type==='works');
+   const placement=u.placement={from:u.d,node:conflict.node,shift:0};
+   for(let i=1;i<=24;i++){
+     const d=u.d+dir*i/2;
+     if(d<1||d>length-1||ends.some(end=>Math.abs(end-d)<1))break;
+     if(junctions().rows.some(p=>p.node!==conflict.node&&dir*(p.station-u.d)>0&&dir*(p.station-d)<1))break;
+     if(curb(d)>u.roadside||works&&d>=works.d-5&&d<=works.d+14)continue;
+     const endsClear=[-1,1].every(sign=>clearShoulder(point(d,sign*(u.roadside+.9)),3.8));
+     if(!endsClear)continue;
+     const trial=sample({...u,d});
+     if(plans.some(p=>trial.some(q=>p.nearSide([q.x,q.z],.5)||
+         p.points.some(([x,z])=>Math.hypot(q.x-x,q.z-z)<radius+.2))))continue;
+     placement.shift=d-u.d;
+     u.d=d;
+     return;
+   }
+ }
  function create(s){
    let seed=s.cfg.seed>>>0;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
    const corridor=[];for(let d=0;d<length;d+=2)corridor.push(point(d));
@@ -230,7 +267,10 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      const works=users.find(u=>u.type==='works');
      for(const u of users)if(u.type==='ped')u.bypass=walkBypass(u,works);
    }
-   if(s.cfg.meeting==='junction')life.crossings=junctions().plans.map(p=>{
+   if(s.cfg.meeting==='crosswalk'){
+     for(const u of users)if(u.type==='ped'&&!u.bypass)placeCrosswalk(life,u,clearShoulder);
+   }
+   if(s.cfg.meeting==='junction'||s.cfg.meeting==='crosswalk')life.crossings=junctions().plans.map(p=>{
      // Keep the parked body clear of the whole local loop, even when a
      // rider is far away at the moment this approach first becomes visible.
      const samples=[];
@@ -544,6 +584,10 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      const p=motor?motorPoint(d,speed<0,join):point(d,z),id=({lead:'同向轿车',dog:'路旁小犬',ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
      let a={id,type:u.type==='lead'?'car':u.type,x:p.x,y:p.h,pz:p.z,ang:p.ang+angle,d:d-origin,z,speed};
      const previous=s.life.positions.get(i);
+     if(u.placement){
+       a.shift=u.placement.shift;
+       a.action=a.shift?'调整过街位置':'原位过街';
+     }
      if(u.bypass){a.action='施工绕行';a.extra=u.bypass.length-u.bypass.original}
      if(traffic&&u.type==='ped'&&prior.has(id)&&!u.retreat){
        const old=prior.get(id),blocked=crossingBlocked(old,z,previousActors,{at:along,z:lane,v:s.v},grip);

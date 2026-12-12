@@ -86,24 +86,33 @@
   }
   function showDrivers(s){
     const box=$('driverLab');
-    const world=['world','junction'].includes(s.cfg.meeting);
+    const world=['world','junction','crosswalk'].includes(s.cfg.meeting);
     box.hidden=!world&&s.cfg.meeting!=='traffic';
     $('worldNote').hidden=!world;
     if(box.hidden||panel!=='audit'||!$('contactAudit').open)return;
     const note=$('crossNote');
-    note.hidden=s.cfg.meeting!=='junction';
+    note.hidden=!['junction','crosswalk'].includes(s.cfg.meeting);
     if(!note.hidden&&!pendingTrip){
       const {rows,plans}=StreetLife.junctions(),cars=run.life.crossings;
       note.textContent=rows.length?'本段 '+rows.length+' 个多臂路口中，'+plans.length+' 个接入横向来车，'+
         cars.filter(c=>c.grant).length+' 辆获准，'+cars.filter(c=>c.clear).length+' 辆驶离。'+
         '横向绿灯与主路绿灯相隔 19 秒，使用仿真位置检查净空。下方路口列表列出未接入原因。':
         '本段没有可匹配的上海离线路口，沿用全段交通。';
+      if(plans.length){
+        const open=cars.filter(c=>!c.clear);
+        if(open.length)note.textContent+=' 末帧还有 '+open.filter(c=>!c.grant).length+' 辆未获准、'+open.filter(c=>c.grant).length+' 辆获准后尚未驶离。';
+        if(s.cfg.meeting==='crosswalk'){
+          const attempts=run.life.users.filter(u=>u.placement);
+          note.textContent+=' 开局前检查整圈都与横向车道冲突的过街路径，共 '+attempts.length+' 条，调整 '+attempts.filter(u=>u.placement.shift).length+' 条。位置为仿真假设。';
+        }
+      }
     }
-    const lines=s.actors.filter(a=>a.cross!==undefined||a.direction||a.crossWait||a.extra).map(a=>{
+    const lines=s.actors.filter(a=>a.cross!==undefined||a.direction||a.crossWait||a.extra||a.shift!==undefined).map(a=>{
       const target=a.crossWait||a.target;
       const peer=s.actors.find(q=>q.id===target);
       return driverName(a)+'　'+(a.crossWait?'等待过街':a.action)+
-        (target?' · '+(peer?driverName(peer):target):'')+'　'+Math.abs(a.speed).toFixed(1)+' m/s'+(a.extra?' · 每圈多走 '+a.extra.toFixed(2)+' 米':'');
+        (target?' · '+(peer?driverName(peer):target):'')+'　'+Math.abs(a.speed).toFixed(1)+' m/s'+
+        (a.shift?' · 沿主路向'+(a.shift>0?'前':'后')+'移 '+Math.abs(a.shift).toFixed(1)+' 米':'')+(a.extra?' · 每圈多走 '+a.extra.toFixed(2)+' 米':'');
     });
     $('driverNow').textContent=lines.join('\n')||'当前没有活跃机动车或等候行人';
   }
@@ -117,10 +126,12 @@
     });
     const first=new Map();
     const plans=run.life.crossings?StreetLife.junctions().plans:[];
+    const edgeAudit=plans.length?DriveLanes.createEdgeAudit(plans,N.roads,DriveChecks.sizes):null;
     let side=0,sideRed=0,sideYellow=0;
     let last=new Map(),outside=0,red=0,passes=0,yellow=0,entries=0;
     function add(f,tick){
       const next=new Map();
+      edgeAudit?.add({...f,actors:f.actors.concat(f.outside)},tick);
       outside+=f.outside?.length||0;
       for(const a of f.actors){
         const action=a.crossWait?'等待过街':a.action;
@@ -163,6 +174,16 @@
         passes+' 次，其中黄灯 '+yellow+' 次、红灯 '+red+' 次。'+
         (plans.length?'横向越线 '+side+' 次，其中黄灯 '+sideYellow+' 次、红灯 '+sideRed+' 次。':'')+
         '点击下方按钮查看首次记录。';
+      if(edgeAudit){
+        const edges=edgeAudit.report();
+        summary.textContent+=' 按路口和车辆类别计，原路幅警示 '+edges.length+' 组。补查主路相邻线段和折点后，'+
+          edges.filter(e=>!e.outside).length+' 组仅因覆盖不足，'+edges.filter(e=>e.outside).length+
+          ' 组仍越出推算路幅。未核实现场路缘。';
+        for(const key of ['covered','join','outside']){
+          const hit=edges.map(e=>e[key]).filter(Boolean).sort((a,b)=>a.tick-b.tick)[0];
+          if(hit)first.set((key==='covered'?'原路幅覆盖不足':key==='join'?'主路折点连接':'推算路幅外')+' · '+hit.id,hit.tick);
+        }
+      }
       for(const [action,tick] of first){
         const b=document.createElement('button');
         b.textContent=action+' · '+playback.simSeconds(tick/5).toFixed(1)+' s';
@@ -185,7 +206,7 @@
     cancelScan();
     const controller=scanning=new AbortController();
     const audit=DriveLanes.createAudit(DriveChecks.sizes);
-    const world=['world','junction'].includes(run.cfg.meeting);
+    const world=['world','junction','crosswalk'].includes(run.cfg.meeting);
     const review=world||run.cfg.meeting==='traffic'?driverReview(world):null;
     const index=frameIndex();
     scan.textContent='停止复核';

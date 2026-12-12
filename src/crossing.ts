@@ -6,11 +6,22 @@ import {location} from './meeting'
 import {shift,type Point} from './conflicts'
 
 type Graph=ReturnType<typeof createLaneGraph>
-type Road={id:string,name:string,pts:Point[],marks:number[],ids:number[],len:number,sections:{center:number}[]}
+type Road={id:string,name:string,pts:Point[],marks:number[],ids:number[],len:number,sections:{center:number,width:number}[]}
 type Signal={x:number,z:number,d:number,reverse:number,offset:number,edge:Road}
 type Body={x:number,pz:number,ang:number}
 const start=-2.75,half=2.2
 const arm=(s:string)=>s.slice(0,-1)
+
+// A flat-ended strip cut from a surveyed road segment. Keep the
+// longitudinal extent separate from the lateral distance to the edge.
+function strip(a:Point,b:Point,width:number){
+  const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)
+  return (q:Point)=>{
+    const x=q[0]-a[0],z=q[1]-a[1]
+    const along=(x*dx+z*dz)/len
+    return {end:Math.max(0,-along,along-len),side:Math.abs(x*dz-z*dx)/len-width/2}
+  }
+}
 
 export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
   let base=0
@@ -19,7 +30,7 @@ export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
     starts.set(e.id,base)
     base+=e.len
     return e.pts.slice(1).map((b,i)=>({id:e.ids[i]!,a:e.pts[i]!,b,road:e.id,d:e.marks[i]!,
-      name:e.name,center:e.sections[i]!.center}))
+      name:e.name,width:e.sections[i]!.width,center:e.sections[i]!.center}))
   })
   const {junctions,issues}=graph.inspect(pieces)
   const rows=junctions.map(({node,at,pairs,signal})=>{
@@ -56,6 +67,37 @@ export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
         (_,i)=>pose(Math.min(end,start+i/2)).point))
       const mainBand=follow(main,reach,graph.trace)
       const strips=[mainBand.entry,mainBand.exit,band.entry,band.exit]
+      const transverse=[band.entry,band.exit].flatMap(b=>b.points.slice(1).map((q,i)=>strip(b.points[i]!,q,b.width)))
+      const nearSide=(q:Point,margin:number)=>transverse.some(test=>{
+        const {end,side}=test(q)
+        return end<=margin&&side<=margin
+      })
+      // A separate diagnostic only. The selected arms still end at the
+      // same flat cuts used by inside(). Never extend their tangents.
+      const route=pieces.flatMap((q,i)=>{
+        const from=starts.get(q.road)!+q.d
+        if(from>station+40||from+Math.hypot(q.a[0]-q.b[0],q.a[1]-q.b[1])<station-40)return []
+        const prev=pieces[i-1]
+        // As in corridor.ts, round only the internal joins. Where the
+        // width changes, do not carry the wider road beyond its end.
+        const radius=prev&&Math.hypot(prev.b[0]-q.a[0],prev.b[1]-q.a[1])<.05?
+          Math.min(prev.width,q.width)/2:0
+        return [{id:q.id,test:strip(q.a,q.b,q.width),a:q.a,radius}]
+      })
+      function outside(body:Body,l:number,w:number){
+        const misses=[]
+        for(const x of [-l,0,l])for(const y of [-w,0,w]){
+          const q=shift([body.x,body.pz],body.ang,x,y)
+          if(strips.some(strip=>strip.contains(q,Infinity)))continue
+          const covering=route.find(r=>{
+            const {end,side}=r.test(q)
+            return !end&&side<=0
+          })
+          const join=covering?undefined:route.find(r=>r.radius&&Math.hypot(q[0]-r.a[0],q[1]-r.a[1])<=r.radius)
+          misses.push({x,y,q,segment:covering?.id,join:join?.id})
+        }
+        return misses
+      }
       function inside(body:Body,l=half,w=.96){
         for(const x of [-l,0,l])for(const y of [-w,0,w]){
           const q=shift([body.x,body.pz],body.ang,x,y)
@@ -67,7 +109,7 @@ export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
       const meta={...info,reason:'可预约',side:p.id,offset:line.offset,
         forward:offset+line.d,reverse:offset+line.reverse,start,end,
         extended:p.entryLength<reach-start+half||p.exitLength<reach+2*half}
-      return {...meta,plan:{...meta,pose,points,slots,inside}}
+      return {...meta,plan:{...meta,pose,points,slots,inside,nearSide,outside}}
     }
     return {...info,reason:candidates.length?'横向车道空间不足':'没有独立横向冲突臂'}
   })
@@ -76,4 +118,52 @@ export function connectTraffic(graph:Graph,roads:Road[],signals:Signal[]){
     const {plan,...info}=row
     return info
   }),plans:rows.flatMap(row=>'plan' in row?[row.plan]:[])}
+}
+
+type Vehicle=Body & {id:string,type:string,d:number,origin:number,direction?:number,cross?:number}
+type EdgeFrame={id:string,d:number,p:{x:number,z:number,ang:number},cfg:{body:string},actors:Vehicle[]}
+type EdgeHit={tick:number,id:string,k:number,x:number,y:number,q:Point,segment:number|undefined,join:number|undefined}
+type EdgeRecord={node:string,group:string,first:EdgeHit,covered?:EdgeHit,join?:EdgeHit,outside?:EdgeHit,samples:number}
+
+// Continue after the first miss: a short arm and a later lateral excursion
+// may occur in the same visit. Each category keeps its own witness.
+export function createEdgeAudit(plans:ReturnType<typeof connectTraffic>['plans'],roads:Road[],sizes:Record<string,number[]>){
+  let prev=new Map<string,Vehicle>(),start=0
+  const bases=new Map<string,number>(),records=new Map<string,EdgeRecord>()
+  for(const e of roads){bases.set(e.id,start);start+=e.len}
+  function add(frame:EdgeFrame,tick:number){
+    const now=new Map<string,Vehicle>()
+    const ego:Vehicle={id:'自车',type:'ego',d:frame.d,origin:bases.get(frame.id)!,direction:1,
+      x:frame.p.x,pz:frame.p.z,ang:frame.p.ang}
+    for(const a of [ego,...frame.actors]){
+      if(a.cross===undefined&&!a.direction)continue
+      const old=prev.get(a.id),at=a.origin+a.d,b=old??a
+      now.set(a.id,a)
+      for(const [i,p] of plans.entries()){
+        if(a.cross!==undefined?a.cross!==i:at<p.forward-2||at>p.reverse+2)continue
+        const group=a===ego?'ego':a.cross===i?'side':'other',key=i+'/'+group
+        const size=a===ego?[4.5,frame.cfg.body==='suv'?2.05:1.92]:sizes[a.type]!
+        const delta=a.ang-b.ang
+        for(let k=old?1:4;k<=4;k++){
+          const t=k/4
+          const misses=p.outside({x:b.x+(a.x-b.x)*t,pz:b.pz+(a.pz-b.pz)*t,
+            ang:b.ang+Math.atan2(Math.sin(delta),Math.cos(delta))*t},size[0]!/2,size[1]!/2)
+          for(const miss of misses){
+            const witness={tick,id:a.id,k,...miss}
+            let row=records.get(key)
+            if(!row){
+              row={node:p.node,group,first:witness,samples:0}
+              records.set(key,row)
+            }
+            row.samples++
+            if(miss.segment!==undefined)row.covered??=witness
+            else if(miss.join!==undefined)row.join??=witness
+            else row.outside??=witness
+          }
+        }
+      }
+    }
+    prev=now
+  }
+  return {add,report:()=>Array.from(records.values())}
 }
