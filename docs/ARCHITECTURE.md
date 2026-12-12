@@ -1,0 +1,39 @@
+# 架构审计与迁移
+
+审计锚点为 b476d6f。根目录静态文件直接发布，经典脚本按 index.html 中 defer 顺序共享全局词法环境，无运行时包管理器。历史明文日志 11 条，早期“加密”已被后续明文要求取代。早期柏林、城乡与泊车叙述不等于当前主站可达能力。
+
+## 运行链
+
+|代码（省略 .js）|职责、共享状态与风险|
+|---|---|
+|shanghai-data、mainland-roads → route-planner → network|Routes 在闭包维护图和边编号。Network 从会话、Worker 输入或随机路线初始化。install 就地改 roads、nodes、byId，net0 每段复用。不能在同一上下文并行安装两条路。|
+|planner-ui、navigation-tiles、imagery|Leaflet 选点，OSRM 或本地图寻路。sessionStorage 存路线、段号及部分配置，localStorage 按天气与时段记街段延误。只在下一次离线选路使用，build 的 replayCosts 未消费。导航瓦片上限 100，地表异步加载失败回退。|
+|roadside、district、street-kit、vehicle-detail、atlas-world|净空与信号、面片与楼体、实例化、车体、WebGL 相机及合成重建。场景依赖可变 Network、StreetLife、SceneSensing 和 ObservationView。|
+|street-life、traffic-encounters、scene-sensing、motor-tracking、drive-checks、itinerary|Trip.create/step/pose 持有可变行程。StreetLife 引用道路数组，换图后必须 reset。传感器目录按首边对象更新。交通和跟踪反向调用 Trip.dt，加载顺序敏感。规则、真值保护和积分写在同一个 step。|
+|atlas-ui、dashboard|全局 frames、idx、run、cfg、view、playing 与 DOM 共同驱动。build 同步计算 0 至最多 1,500 s，最多 7,501 帧。面板通过 window.updateCockpit 和事件接回 draw。导出是轨迹摘要，缺少完整路网与观测，无法单独重建现场。|
+|observation-view、tracking-view、algorithm-view、book-lab|目标选择、遮挡片段索引、限速比较、八种实验。依赖 frames 和 idx。舒适度重算行程，书中滑块只重画。|
+|dashboard → test-worker|每轮新建 Worker，以 importScripts 重载十份脚本。与页面依赖清单分离，缺大陆数据，接收已算路线。切路停止批测，专项对照任务没有相同的取消句柄，旧结果可能晚到。|
+|build-journal.cjs、project-journal、offline-worker|发布五个公开字段。日志在 pageshow 收起，展开用 textContent。Worker 预缓存 35 个文件，安装整体成功后接管，同源按去查询串路径优先缓存。|
+
+## 时钟与一致性
+
+仿真是固定 5 Hz 的离线预演，步内存在控制反馈。动画用 requestAnimationFrame、倍速与最大 0.35 s 的墙钟增量消费数组。掉帧会跳过显示帧，预演结果独立。主线程预演会阻塞页面。单帧内先增 t 并移动参与者，以移动前自车位置观测，再积到新自车位置，sight.origin 与 p 可能相差一步。
+
+renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 actors 的历史真值，仪表、跟踪和地图读离散帧，灯光可能按插值时间换相。三镜首次同时绘制，后续每超过 55 ms 轮换一面，跳转可能暂留旧画面。finishStage 传公里、电量及 elapsed，重新创建速度、时钟、信号相位、交通和跟踪，局部坐标也可能改变。尚不满足所有系统统一时间的目标。
+
+## 历史兼容边界
+
+- braking.html → systems，嵌入时仍有 model/scene/ui 的 0.02 s 制动台。
+- junction.html → perception，嵌入时用 traffic/city/reconstruction/cockpit 的 0.05 s 路口模型、四向相机和 0.1 s 观测。
+- journey.html → audit，嵌入时用 journey-model/world/ui 与 fusion-view 的 4,820 m 合成路、0.1 s 更新、通信和碰后处置。
+- 主站仍引用 cockpit、journey、atlas、console、mainland 五层 CSS。city-layout、junction-surfaces、mitte-data、online-road 未在四入口加载。net* 使 school、ring、fast、farm、tidal 等专用规则及 Encounters.apply 的旧分支不可达。osm0 到达即结束，普通导航不进入泊车、补能或服务点。保留源码及正例，逐项建情景再迁移。
+
+## 迁移顺序与回滚
+
+1. **已落地**。src/replay.ts 纯函数读取旧快照，Vite 仅打包此库，dist 不发布。无路由、DOM、控制或 Worker 写入。
+2. 提取 snapshot 为共享序列化器，以固定路线、厢货、转角做影子比对。先改导出和实验读取，保留原格式。每步记录 runId、stage、tick 和差异路径，任一不符阻止切换。
+3. 把地图、时钟、种子、配置、交通和观察目录封装进每次运行实例。由同一核心为主线程和 Worker 提供 reset、step、snapshot、dispose，异步返回须核对 runId。先保留 200 ms 与当前积分次序，再独立变更物理模型。
+4. Worker 分块预演，周期检查点与有限窗口回放。所有视图只读同一对离散帧和插值因子。跳转刷新三镜，过期纹理和任务取消。完成历史入口、断网及结果等价验证后再让 Pages 加载版本化构建产物。
+5. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
+
+本地与远端恢复点为 tag `codex/pre-2.0-b476d6f`。可在干净工作区用 `git switch -c codex/recover-2-0 codex/pre-2.0-b476d6f` 复核。回退发布按提交 revert，保留后续日志，升新缓存版本再发，避免强推或复用旧缓存键。

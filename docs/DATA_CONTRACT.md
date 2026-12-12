@@ -1,0 +1,24 @@
+# 统一状态与时间契约
+
+## 当前可执行子集
+
+[src/replay.ts](../src/replay.ts) 的 readFrame(frame, {runId,stage,tick}) 接受 atlas-ui.snapshot 产物，返回独立冻结对象。schema 为 legacy-replay/1。仅供迁移比对，主站尚未消费。调用者提供本次运行唯一标识，不用种子代替。改路线、种子或参数重算要分配新 runId。
+
+|字段|定义|
+|---|---|
+|stage、tick、localMs、simMs|段号及帧号从 0 起。localMs = tick × 200，必须与 t 秒一致。simMs = round(1000 × cfg.elapsed) + localMs。相邻段首尾可同刻，以三元键区分。|
+|seed、roadId、mode|uint32 种子、段内道路编号、控制结果说明。重放另须固定路径几何、投影、配置和算法版本。|
+|ego|eastM、southM、upM、yawRad、speedMps、distanceM、energyPct、gear。车体中心，向东为零，向南为正转，速度为大小，倒车另看 R。累计公里转为米。|
+|observationKind、observations|simulated-geometry。只复制 source 与世界平面 eastM/southM；旧目标的 pz 是南向坐标，z 是道路横偏。没有真实图像观测。|
+|tracks|仅机动车，key、phase（seen/predict/match）、lastSeenMs、eastM/southM。取 px/pz，失测时为估计位置。编号只在本段本次运行内有效。|
+
+拒绝无效索引、时间错位和非有限测量。只读投影删除 actors、世界 ID 和未来帧，仍继承旧观测精确几何与旧决策的真值依赖，不能用来证明隔离已完成。
+
+## 下一版接口设计
+
+- RunManifest 记录 schemaVersion、runId、父运行与分叉步、地图及配置 SHA-256、算法版本、种子流、dtUs、originLonLat、投影定义、段间变换与来源目录。经纬度以 WGS84 经度、纬度顺序传输，Leaflet 输入处互换。上海原点 (121.4665,31.227)，远区当前首点映射为 (8000,8000)，禁止直接相减跨段坐标。
+- FrameKey = runId + globalTick，整数微秒 simUs = globalTick × dtUs。传感器另带 seq、sourceId、captureUs、availableUs、frameId、协方差和有效标志。决策仅取 captureUs ≤ availableUs ≤ decisionUs 的消息。控制记录 issuedUs、appliedUs 和限幅前后值。暂停与拖动不能推进物理时钟。
+- WorldTruth 仅交给传感器模拟、物理、评分和授权的真值视图。Detection 只含量测、坐标系、类别概率、噪声，禁止世界 ID、真实速度、未来轨迹。Estimate 用新 trackId、均值、协方差与失测时长。Prediction 为有概率和时间域的多条路径。Plan 保存候选、代价分解、淘汰原因和选择。Control、Body、Event 分别记录实际执行、车身反馈与异常。不可用字段显式 null 并写 reason。
+- 每项数据用 provenance 区分 map、procedural、simulatedSensor、recordedDataset、prediction，并附 source、version、license、变换链与上游 ID。模型预测另记模型版本，真值关联表只在评分端保存。地图与数据集不可互相冒充。
+- 所有展示订阅同一 FrameKey。插值只在只读展示层，附前后键和 alpha。跨段继承世界速度、能量、时钟、跟踪及智能体状态，以变换后重叠区校验。重连按序号去重，摘要不合则取检查点再重放。
+- Backend 接口依次为 capabilities、reset(manifest)、step(tick,commands)、snapshot、dispose。仅会话主时钟提交步进。Python 做参考计算，SUMO 交换交通，CARLA 交换世界与传感器；同一实体只能由一端积分。适配层转换单位、手性与原点。断连暂停，记录最后确认步，经检查点恢复浏览器，禁止无提示混合真值。

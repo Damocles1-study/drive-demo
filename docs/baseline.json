@@ -1,0 +1,696 @@
+{
+  "commit": "b476d6f83814ef333f52cc1e7df237a5238b9ead",
+  "nodeVersion": "v24.22.3",
+  "node": {
+    "summary": {
+      "total": 17351,
+      "straight": 11688,
+      "guard": 2,
+      "hard": 15,
+      "signals": 8,
+      "signalPasses": 96,
+      "switches": 60,
+      "matches": 2,
+      "truncated": 50,
+      "ade": {
+        "n": 8567,
+        "mean": 0.11544,
+        "p95": 0.4832,
+        "max": 3.37852
+      },
+      "fde": {
+        "n": 8567,
+        "mean": 0.27298,
+        "p95": 1.16217,
+        "max": 7.52727
+      },
+      "legacy": {
+        "open": "停车完成",
+        "blocked": "触及施工线",
+        "junction": "通过路口",
+        "impact": {
+          "t": 393.8,
+          "id": "R1",
+          "v": 3.2582478588311354
+        }
+      }
+    },
+    "rows": [
+      {
+        "c": {
+          "seed": 2674696973,
+          "comfort": 2,
+          "weather": "soft",
+          "trip": "rescue",
+          "body": "suv",
+          "period": "late"
+        },
+        "t": 244.6,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 240.4,
+        "laneFrames": 0,
+        "minMargin": 0.53378,
+        "digest": "755cb0587128eaba652185a03f3548ed5893afe50c12fca0a42c5fa9ded32021"
+      },
+      {
+        "c": {
+          "seed": 1034165438,
+          "comfort": 2,
+          "weather": "glare",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 276,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": false,
+        "red": 0,
+        "visible": 276,
+        "laneFrames": 0,
+        "minMargin": 0.59719,
+        "digest": "c4c5b882810d6abd5d81d100e58dd155750d4fcb76e54acfd1cf43a00b9ba095"
+      },
+      {
+        "c": {
+          "seed": 3688601199,
+          "comfort": 2,
+          "weather": "drizzle",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 281.2,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": false,
+        "red": 0,
+        "visible": 276.8,
+        "laneFrames": 0,
+        "minMargin": 0.59613,
+        "digest": "20bbaa759a996eabba397bd637d110bbf3657bf6c345352b9ced07b8c0b0b862"
+      },
+      {
+        "c": {
+          "seed": 2048069664,
+          "comfort": 2,
+          "weather": "storm",
+          "trip": "rescue",
+          "body": "suv",
+          "period": "late"
+        },
+        "t": 396,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 336,
+        "laneFrames": 0,
+        "minMargin": 0.53119,
+        "digest": "d74f8c6b2adf7973f84e977f201517d0272b2961ecaae8995686c30c0c5ad555"
+      },
+      {
+        "c": {
+          "seed": 407538129,
+          "comfort": 2,
+          "weather": "fog",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 283.6,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": false,
+        "red": 0,
+        "visible": 231.4,
+        "laneFrames": 0,
+        "minMargin": 0.59384,
+        "digest": "f9e2eb7e274644dfa8f842bd582a670c22c70e23158b1e0ab872da2d71e9d2a9"
+      },
+      {
+        "c": {
+          "seed": 3061973890,
+          "comfort": 2,
+          "weather": "night",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 246,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 243,
+        "laneFrames": 0,
+        "minMargin": 0.59556,
+        "digest": "6570b902a7ba081d217d5df14e5e8484680edb3f397c8cfdb072e76a8bd7240e"
+      },
+      {
+        "c": {
+          "seed": 1421442355,
+          "comfort": 2,
+          "weather": "soft",
+          "trip": "rescue",
+          "body": "suv",
+          "period": "late"
+        },
+        "t": 275.2,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 275.2,
+        "laneFrames": 0,
+        "minMargin": 0.53013,
+        "digest": "8b4d4d9efe1e6808fdd214a4b8cc633f860a7179835fab1de252eb1e4b6f0f39"
+      },
+      {
+        "c": {
+          "seed": 4075878116,
+          "comfort": 2,
+          "weather": "glare",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 276,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 272,
+        "laneFrames": 0,
+        "minMargin": 0.59668,
+        "digest": "93ad794ab8b153d242707df79f8113d3be79bdd76b590e297c85d8b404c2cf97"
+      },
+      {
+        "c": {
+          "seed": 2435346581,
+          "comfort": 2,
+          "weather": "drizzle",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 275.6,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": false,
+        "red": 0,
+        "visible": 268,
+        "laneFrames": 0,
+        "minMargin": 0.59792,
+        "digest": "c6ddcaa389108d5b36239530b8a8c18af62f353be4b16ab4be11ed61e199fdec"
+      },
+      {
+        "c": {
+          "seed": 794815046,
+          "comfort": 2,
+          "weather": "storm",
+          "trip": "rescue",
+          "body": "suv",
+          "period": "late"
+        },
+        "t": 360.6,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 277.8,
+        "laneFrames": 0,
+        "minMargin": 0.53302,
+        "digest": "760c2377829bf81e58a89517b4625b88b7c4dc4fe85474ddcb078635f4d1d325"
+      },
+      {
+        "c": {
+          "seed": 3449250807,
+          "comfort": 2,
+          "weather": "fog",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 278.4,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": false,
+        "red": 0,
+        "visible": 226.6,
+        "laneFrames": 0,
+        "minMargin": 0.59576,
+        "digest": "1c7ead6092901e53fe82fdcbfae9275f8428ffa77a80d5634bb46292d5d8e886"
+      },
+      {
+        "c": {
+          "seed": 1808719272,
+          "comfort": 2,
+          "weather": "night",
+          "trip": "auto",
+          "body": "sedan",
+          "period": "rush"
+        },
+        "t": 277,
+        "done": true,
+        "contacts": [],
+        "first": null,
+        "heard": true,
+        "red": 0,
+        "visible": 277,
+        "laneFrames": 0,
+        "minMargin": 0.59905,
+        "digest": "3db2dd8a4483159e04b479c048e9598e8c7f7bf0f39919c745003a2da70daec5"
+      }
+    ],
+    "probes": {
+      "brake": [
+        [
+          "开阔视野",
+          "抵达 407.4 s · 跟踪 407.4 s · 接触 0"
+        ],
+        [
+          "镜头遮挡",
+          "抵达 407.4 s · 跟踪 310.4 s · 接触 0"
+        ]
+      ],
+      "junction": [
+        [
+          "常规接近",
+          "抵达 240.6 s · 跟踪 240.6 s · 接触 0"
+        ],
+        [
+          "提前预瞄",
+          "抵达 276.0 s · 跟踪 276.0 s · 接触 0"
+        ]
+      ],
+      "fleet": [
+        [
+          "正常通信",
+          "抵达 240.6 s · 跟踪 240.6 s · 接触 0"
+        ],
+        [
+          "间歇丢包",
+          "抵达 242.6 s · 跟踪 242.6 s · 接触 0"
+        ]
+      ],
+      "impact": [
+        [
+          "标准跟车",
+          "抵达 407.4 s · 跟踪 407.4 s · 接触 0"
+        ],
+        [
+          "加大时距",
+          "抵达 407.6 s · 跟踪 407.6 s · 接触 0"
+        ]
+      ],
+      "dirty": [
+        [
+          "镜头污损",
+          "抵达 277.8 s · 跟踪 120.0 s · 接触 0"
+        ],
+        [
+          "污损与测距补偿",
+          "抵达 241.6 s · 跟踪 240.8 s · 接触 0"
+        ]
+      ],
+      "sensor": [
+        [
+          "纯视觉",
+          "抵达 240.8 s · 跟踪 220.6 s · 接触 0"
+        ],
+        [
+          "融合测距",
+          "抵达 240.6 s · 跟踪 240.6 s · 接触 0"
+        ]
+      ],
+      "visibility": [
+        [
+          "柔和日照",
+          "抵达 240.6 s · 跟踪 240.6 s · 接触 0"
+        ],
+        [
+          "浓雾",
+          "抵达 277.8 s · 跟踪 250.6 s · 接触 0"
+        ]
+      ],
+      "surface": [
+        [
+          "干燥",
+          "抵达 240.6 s · 跟踪 240.6 s · 接触 0"
+        ],
+        [
+          "暴雨",
+          "抵达 277.6 s · 跟踪 241.4 s · 接触 0"
+        ]
+      ]
+    },
+    "interventions": [
+      {
+        "seed": 2674696973,
+        "t": 122.2,
+        "id": "net2",
+        "mode": "信号控制",
+        "decel": 23.31076
+      },
+      {
+        "seed": 2674696973,
+        "t": 244.6,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 1034165438,
+        "t": 276,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 20.99998
+      },
+      {
+        "seed": 3688601199,
+        "t": 281.2,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 2048069664,
+        "t": 279.2,
+        "id": "net3",
+        "mode": "近场占用停车",
+        "decel": 1.82988
+      },
+      {
+        "seed": 2048069664,
+        "t": 396,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 407538129,
+        "t": 283.6,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 3061973890,
+        "t": 246,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 1421442355,
+        "t": 206.6,
+        "id": "net5",
+        "mode": "近场占用停车",
+        "decel": 5.04507
+      },
+      {
+        "seed": 1421442355,
+        "t": 275.2,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 4075878116,
+        "t": 276,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 20.99998
+      },
+      {
+        "seed": 2435346581,
+        "t": 275.6,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 20.99998
+      },
+      {
+        "seed": 794815046,
+        "t": 62.4,
+        "id": "net1",
+        "mode": "信号控制",
+        "decel": 18.68525
+      },
+      {
+        "seed": 794815046,
+        "t": 360.6,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 3449250807,
+        "t": 278.4,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      },
+      {
+        "seed": 1808719272,
+        "t": 277,
+        "id": "net5",
+        "mode": "到达路线终点",
+        "decel": 21
+      }
+    ]
+  },
+  "ms": {
+    "n": 12,
+    "mean": 43.55806,
+    "p95": 60.94758,
+    "max": 60.94758
+  },
+  "browser": {
+    "chrome": "159.0.8154.58",
+    "version": "drive-mainland-20261212-6",
+    "bytes": 3294246,
+    "devices": [
+      {
+        "viewport": {
+          "width": 1440,
+          "height": 900
+        },
+        "view": "dual",
+        "loadMs": 2510,
+        "elapsed": 240.6,
+        "frames": 1204,
+        "builds": [
+          51,
+          38,
+          34
+        ],
+        "ratio": 1,
+        "fps": 54.4,
+        "p95ms": 33.3,
+        "overflow": 0,
+        "gl": "WebKit WebGL",
+        "worker": "完成 12 趟 · 12 趟通过 · 0 趟待复核",
+        "memory": [
+          {
+            "heapMiB": 42.15,
+            "geometries": 105,
+            "textures": 12
+          },
+          {
+            "heapMiB": 42.01,
+            "geometries": 59,
+            "textures": 10
+          },
+          {
+            "heapMiB": 42.26,
+            "geometries": 59,
+            "textures": 10
+          },
+          {
+            "heapMiB": 42.28,
+            "geometries": 59,
+            "textures": 10
+          },
+          {
+            "heapMiB": 42.32,
+            "geometries": 59,
+            "textures": 10
+          },
+          {
+            "heapMiB": 42.35,
+            "geometries": 59,
+            "textures": 10
+          }
+        ],
+        "next": [
+          1,
+          1.4022933605418593,
+          73.42307633349024,
+          0,
+          0
+        ],
+        "views": [
+          "driver",
+          "display",
+          "dual",
+          "chase",
+          "detail",
+          "inside",
+          "camera"
+        ],
+        "labs": [
+          "lane",
+          "projection",
+          "classifier",
+          "fusion",
+          "scan",
+          "prediction",
+          "brake",
+          "hardware"
+        ],
+        "lessons": {
+          "trackingLesson": [
+            [
+              3.8,
+              "T02",
+              "",
+              null
+            ],
+            [
+              6,
+              "T02",
+              "并线厢货",
+              null
+            ],
+            [
+              8,
+              "T02",
+              "",
+              2.0000000000006155
+            ]
+          ],
+          "cornerLesson": [
+            [
+              4,
+              "T01",
+              "",
+              null
+            ],
+            [
+              6.2,
+              "T01",
+              "街旁建筑 B1367",
+              null
+            ],
+            [
+              8.4,
+              "T01",
+              "",
+              0.8710589954657045
+            ]
+          ]
+        },
+        "entries": 11,
+        "offline": true
+      },
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "view": "driver",
+        "loadMs": 356,
+        "elapsed": 240.6,
+        "frames": 1204,
+        "builds": [
+          51,
+          37,
+          34
+        ],
+        "ratio": 1,
+        "fps": 56.4,
+        "p95ms": 33.3,
+        "overflow": 0,
+        "gl": "WebKit WebGL",
+        "views": [
+          "driver",
+          "display",
+          "dual",
+          "chase",
+          "detail",
+          "inside",
+          "camera"
+        ],
+        "labs": [
+          "lane",
+          "projection",
+          "classifier",
+          "fusion",
+          "scan",
+          "prediction",
+          "brake",
+          "hardware"
+        ],
+        "lessons": {
+          "trackingLesson": [
+            [
+              3.8,
+              "T02",
+              "",
+              null
+            ],
+            [
+              6,
+              "T02",
+              "并线厢货",
+              null
+            ],
+            [
+              8,
+              "T02",
+              "",
+              2.0000000000006155
+            ]
+          ],
+          "cornerLesson": [
+            [
+              4,
+              "T01",
+              "",
+              null
+            ],
+            [
+              6.2,
+              "T01",
+              "街旁建筑 B1367",
+              null
+            ],
+            [
+              8.4,
+              "T01",
+              "",
+              0.8710589954657045
+            ]
+          ]
+        },
+        "entries": 11,
+        "offline": true
+      }
+    ]
+  }
+}

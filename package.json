@@ -1,0 +1,17 @@
+{
+  "name": "zhixian-sim",
+  "private": true,
+  "scripts": {
+    "baseline": "node tests/baseline.mjs",
+    "browser": "node tests/browser.mjs",
+    "build": "tsc && vite build",
+    "test": "node tests/stage.mjs 0",
+    "stage": "node tests/stage.mjs",
+    "contract": "pnpm run build && node --test tests/replay.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.2"
+  }
+}

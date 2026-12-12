@@ -3,3 +3,7 @@
 .env.*
 
 .private/
+
+node_modules/
+dist/
+.bench/
