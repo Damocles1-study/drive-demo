@@ -1,5 +1,5 @@
 // Persistent road users follow a continuous itinerary in metre coordinates.
-const StreetLife=(()=>{
+function createStreetLife(Network, Roadside, DriveChecks, pose, dt) {
  const N=Network,roads=N.roads,ends=[];let length=0;
  const signals=[];
  function reset(){ends.length=0;length=0;
@@ -10,7 +10,7 @@ const StreetLife=(()=>{
  function phase(t,offset){const u=((t+offset)%38+38)%38;return {color:u<16?'绿':u<19?'黄':'红',left:Math.ceil((u<16?16:u<19?19:38)-u)}}
  function edgeAt(d){const i=ends.findIndex(v=>v>=d);return roads[i<0?roads.length-1:i]}
  function point(d,lat){const e=edgeAt(d);const local=d-ends[e.index]+e.len;return lat===undefined?N.drivingPoint(e,local):N.laneSample(e,local,lat)}
- function curb(d){const e=edgeAt(d);return Routes.roadWidth(e,d-ends[e.index]+e.len)/2}
+ function curb(d){const e=edgeAt(d);return N.section(e,d-ends[e.index]+e.len).width/2}
  function create(s){
    let seed=s.cfg.seed>>>0;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
    const corridor=[];for(let d=0;d<length;d+=2)corridor.push(point(d));
@@ -68,7 +68,7 @@ const StreetLife=(()=>{
    return {hz:hi>lo?750:500,confidence,level};
  }
  function apply(s,e,{limit,stop},lane){
-   const ego=Trip.pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
+   const ego=pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
    const signal=signals.find(q=>q.edge===e && q.d>s.d+2.24);
    s.signalStop=null;
    if(signal){
@@ -85,7 +85,7 @@ const StreetLife=(()=>{
      const speed=3.4, alongLead=24+s.t*speed;
      if(alongLead<length){
        const i=ends.findIndex(v=>v>=alongLead),edge=roads[i],d=alongLead-ends[i]+edge.len;
-       const q=Trip.pose({id:edge.id,d,lat:lane,path:roads.slice(i).map(r=>r.id),prevId:roads[i-1]?.id,prevLat:lane,dir:1});
+       const q=pose({id:edge.id,d,lat:lane,path:roads.slice(i).map(r=>r.id),prevId:roads[i-1]?.id,prevLat:lane,dir:1});
        s.actors.push({id:'转弯前车',type:'car',d:alongLead-origin,z:lane,x:q.x,y:q.h,pz:q.z,ang:q.ang,speed,opacity:Math.min(1,(length-alongLead)/6)});
      }
    }else if(N.route.trackingLesson){
@@ -106,7 +106,7 @@ const StreetLife=(()=>{
      }
    }
    for(const [i,u] of s.life.users.entries()){
-     const clock=(u.clock||0)+Trip.dt;u.clock=clock;
+     const clock=(u.clock||0)+dt;u.clock=clock;
      if(u.type==='works'){
        if(Math.abs(u.d-along)>150)continue;
        for(let j=0;j<4;j++){
@@ -142,7 +142,7 @@ const StreetLife=(()=>{
      if(u.retreat){
        const half=u.roadside+.25,gap=u.retreat.side*(half+.65)-u.retreat.z;
        d=u.d;
-       u.retreat.z+=Math.sign(gap)*Math.min(Math.abs(gap),u.v*Trip.dt);
+       u.retreat.z+=Math.sign(gap)*Math.min(Math.abs(gap),u.v*dt);
        z=u.retreat.z;angle=u.retreat.side*Math.PI/2;
        if(along>d+8&&Math.abs(gap)<.05){u.clock=0;u.phase=u.retreat.side>0?2*half+Math.PI*.65/2:4*half+1.5*Math.PI*.65;u.retreat=null}
      }
@@ -153,14 +153,14 @@ const StreetLife=(()=>{
      const previous=s.life.positions.get(i);
      if(!previous&&DriveChecks.contact(ego,a,2.25))continue;
      if(previous&&DriveChecks.contact(ego,a,2.18)){
-       a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=Trip.dt;
+       a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=dt;
        if(u.type==='ped'&&!u.retreat)u.retreat={z:previous.z,side:previous.z>lane?1:-1};
      }
      if(previous){
        const dx=a.x-previous.x,dz=a.pz-previous.pz;
        const yaw=Math.hypot(dx,dz)>.005?Math.atan2(dz,dx):previous.ang;
        const turn=Math.atan2(Math.sin(yaw-previous.ang),Math.cos(yaw-previous.ang));
-       a.ang=previous.ang+Math.max(-2.4*Trip.dt,Math.min(2.4*Trip.dt,turn));
+       a.ang=previous.ang+Math.max(-2.4*dt,Math.min(2.4*dt,turn));
      }
      a.origin=origin;
      a.opacity=Math.min(1,u.type==='lead'?(length-d)/8:1,(160-Math.abs(d-along))/22);
@@ -182,4 +182,4 @@ const StreetLife=(()=>{
    return lane;
  }
  return {create,apply,phase,signals,listen,reset};
-})();
+}

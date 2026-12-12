@@ -20,6 +20,16 @@
 
 测试 Worker 的独立回放消息为 `{route, stage, config, replay: runId}`，每次运行新建 Worker。响应 `{runId, stage, tick, frames, finished}` 中 tick 是批首索引，每批至多 128 帧，含首帧和末帧。finished 表示传输结束，抵达还需检查末帧 done。测试端核对批次连续、段号、运行标识、帧数与时间。重放以同一逻辑行程键对齐，验证器的场景名只在单次测试内有效。常规十二趟批测及专项对照不传 replay。
 
+## 运行实例
+
+[simulation-run.js](../simulation-run.js) 提供 createRun()，用于独立回放与交错测试。底层 createSimulation 每次建立一套可变状态，既有页面也从这个工厂取得兼容对象。
+
+- reset({runId,route,stage,config}) 复制路线和配置并重建路网、信号、交通、观测目录和跟踪。每次重置需提供新标识。同一实例内拒绝复用，构造失败保留上一趟。stage 默认 0，超界报错。跨段的 initialKm、initialEnergy、elapsed 仍由调用方提供。
+- step() 成功推进一次返回 true。到达或到 1500 s 后返回 false，不推进末帧。tick 从 0 开始，原 Trip 仍以 0.2 s 累加，每步检查时钟。
+- snapshot() 返回 {runId,stage,tick,frame}，不步进。frame 与内部状态隔离，按路径复用冻结的速度剖面副本；其余字段为独立副本。跨 Worker 结构化克隆不保证保留冻结标志。此处仍含仿真真值。
+- dispose() 可重复调用，释放实例持有的状态和编号，之后不能重启。重置之前不能步进或取帧。
+- 仪表盘的批测和专项对照各有自己的当前任务。新请求带 runId，成功、结束和异常消息均回传该编号，接收端核对 Worker 实例及编号。保留旧版页面无编号的消息格式。任务标识仅在当前页面生命周期内使用，不是跨设备会话标识。
+
 ## 下一版接口设计
 
 - RunManifest 记录 schemaVersion、runId、父运行与分叉步、地图及配置 SHA-256、算法版本、种子流、dtUs、originLonLat、投影定义、段间变换与来源目录。经纬度以 WGS84 经度、纬度顺序传输，Leaflet 输入处互换。上海原点 (121.4665,31.227)，远区当前首点映射为 (8000,8000)，禁止直接相减跨段坐标。

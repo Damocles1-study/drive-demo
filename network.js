@@ -1,8 +1,4 @@
-const Network=(()=>{
-  let route,stage=0;
-  try{route=JSON.parse(sessionStorage.getItem('drive.route'));stage=Number(sessionStorage.getItem('drive.stage'))||0}catch{}
-  if(typeof self!=='undefined'&&self.workerRoute){route=self.workerRoute;stage=self.workerStage||0}
-  if(!route?.steps?.length)route=Routes.random();
+function createNetwork(route, stage=0) {
   let stages,project,geo;
   const roads=[],nodes={},byId={};
   function install(nextRoute,at=0){
@@ -70,4 +66,4 @@ const Network=(()=>{
   function plan(from,to){const i=roads.findIndex(e=>e.a===from),j=roads.findIndex(e=>e.b===to);
     const path=i<0||j<i?[]:roads.slice(i,j+1);return {route:path.map(e=>e.id),cost:path.reduce((v,e)=>v+e.len/e.speed,0)}}
   return {get surveyFrame(){return project===Routes.project},get project(){return project},get route(){return route},get stage(){return stage},get stages(){return stages},get geo(){return geo},install,nodes,roads,byId,sample,section,drivingPoint,laneSample,plan};
-})();
+}

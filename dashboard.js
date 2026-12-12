@@ -1,5 +1,5 @@
 (() => {
-  let panel='navigation',worker=null,completed=0,failures=0,audio=null,osc=null,gain=null,audible=false;
+  let panel='navigation',completed=0,failures=0,audio=null,osc=null,gain=null,audible=false;
   const panels=[...document.querySelectorAll('[data-panel]')];
   function open(id){
     panel=id;document.querySelector('.board').classList.toggle('wideScene',!id);for(const b of panels){const active=b.dataset.panel===id;b.setAttribute('aria-pressed',active);$(b.dataset.panel).hidden=!active}
@@ -101,30 +101,52 @@
       $('closeRange').textContent=targets.length?'最近目标　'+targets[0].id+' · 中心距 '+targets[0].range.toFixed(1)+' m':'近场暂无跟踪目标';
     }
   }
+  // Batch tests and probes are independent. Ignore queued callbacks even after
+  // terminate(), and bind results to the request that produced them.
+  let sequence=0;
+  function taskSlot(){
+    let current=null;
+    function stop(){current?.terminate();current=null}
+    function start(extra,receive,fail){
+      stop();
+      const runId='job-'+(++sequence);
+      const job=current=new Worker('test-worker.js?v=runtime-1');
+      job.onmessage=({data})=>{if(current===job&&data.runId===runId)receive(data)};
+      job.onerror=()=>{if(current===job)fail()};
+      job.postMessage({runId,route:N.route,stage:N.stage,config:cfg(),...extra});
+    }
+    return {start,stop,get busy(){return current!==null}};
+  }
+  const probes=taskSlot(),batches=taskSlot();
+  function stopProbe(){probes.stop();$('probeRun').disabled=false}
+  function clearProbe(){stopProbe();$('probeOut').replaceChildren()}
+  $('probe').onchange=clearProbe;
   $('probeRun').onclick=()=>{
-    const btn=$('probeRun'),out=$('probeOut'),s=frames[idx];
-    btn.disabled=true;out.textContent='计算中…';
-    const job=new Worker('test-worker.js?v=urban-4');
-    job.onmessage=({data})=>{if(data.error)out.textContent=data.error;else rows(out,data.rows);job.terminate();btn.disabled=false};
-    job.onerror=()=>{job.terminate();btn.disabled=false;out.textContent='计算中断，可重试'};
-    job.postMessage({route:N.route,stage:N.stage,config:cfg(),probe:$('probe').value,weather:s.cfg.weather,period:s.cfg.period,signal:s.actual,speed:s.v*3.6,delay:Number($('latency').value)});
+    const out=$('probeOut');
+    $('probeRun').disabled=true;out.textContent='计算中…';
+    probes.start({probe:$('probe').value},data=>{
+      stopProbe();
+      if(data.error)out.textContent=data.error;else rows(out,data.rows);
+    },()=>{stopProbe();out.textContent='计算中断，可重试'});
   };
-  function stopTests(){worker?.terminate();worker=null;$('testStart').disabled=false;$('testStop').disabled=true}
-  document.addEventListener('itinerarychange',()=>{stopTests();$('testRuns').replaceChildren();$('testStatus').textContent='';$('probeOut').replaceChildren()});
+  function stopTests(){batches.stop();$('testStart').disabled=false;$('testStop').disabled=true}
+  function clearTests(){stopTests();$('testRuns').replaceChildren();$('testStatus').textContent=''}
+  document.addEventListener('itinerarychange',clearTests);
+  document.addEventListener('tripbuild',()=>{
+    clearProbe();
+    if(batches.busy)clearTests();
+  });
   $('testStop').onclick=()=>{stopTests();$('testStatus').textContent='已停止，完成 '+completed+' / 12 趟'};
   $('testStart').onclick=()=>{
     stopTests();completed=0;failures=0;$('testRuns').replaceChildren();$('testStart').disabled=true;$('testStop').disabled=false;$('testStatus').textContent='后台仿真中…';
-    worker=new Worker('test-worker.js?v=urban-4');
-    worker.onerror=()=>{stopTests();$('testStatus').textContent='测试进程中断，可重新运行'};
-    worker.onmessage=({data:r})=>{
+    batches.start({},r=>{
       if(r.error){stopTests();$('testStatus').textContent=r.error;return}
       if(r.finished){stopTests();$('testStatus').textContent='完成 '+completed+' 趟 · '+(completed-failures)+' 趟通过 · '+failures+' 趟待复核';return}
       completed++;const ok=r.done&&!r.contacts.length&&!r.red&&!r.laneFrames;if(!ok)failures++;
       const b=document.createElement('button');b.className='testRow';b.textContent=(ok?'通过':'复核')+' · '+N.roads[0].name+' · '+Tp.climates[r.c.weather][0]+' · '+time(r.t)+(r.contacts.length?' · 接触 '+r.contacts.join('、'):'')+(r.red?' · 红灯越线 '+r.red:'')+(r.minMargin===null?'':' · 直道最小余量 '+r.minMargin.toFixed(2)+' m')+(r.laneFrames?' · 触线 '+r.laneFrames+' 帧':'')+(r.heard?' · 警笛已识别':'');
       b.onclick=()=>{$('comfort').value=r.c.comfort||2;for(const k of Object.keys(fields))$(k).value=r.c[k];$('seed').value=r.c.seed;mapCenter=null;build({});jump(Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt)));start();open('perception')};
       $('testRuns').append(b);$('testStatus').textContent='已完成 '+completed+' / 12 趟';
-    };
-    worker.postMessage({route:N.route,stage:N.stage,config:cfg()});
+    },()=>{stopTests();$('testStatus').textContent='测试进程中断，可重新运行'});
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gain)gain.gain.setTargetAtTime(0,audio.currentTime,.02)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel!=='navigation')open('navigation')});

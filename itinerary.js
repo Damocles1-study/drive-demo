@@ -1,5 +1,9 @@
-const Trip=(()=>{
- const N=Network,dt=.2,clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function createSimulation(route, stage=0) {
+ const N=createNetwork(route,stage),dt=.2;
+ const DriveChecks=createDriveChecks(N),Roadside=createRoadside(N);
+ const SceneSensing=createSceneSensing(N),MotorTracking=createMotorTracking(SceneSensing,dt);
+ const StreetLife=createStreetLife(N,Roadside,DriveChecks,pose,dt),Encounters=createEncounters(N,dt);
+ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
  const defaults={start:'osm0',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'auto',seed:1,stop:'none',bay:'auto'};
  const climates={soft:['柔和日照',85,1,0],glare:['低角度强光',27,.97,0],drizzle:['小雨',62,.83,1],storm:['暴雨',24,.58,3],fog:['浓雾',17,.72,0],night:['夜间',32,.86,0]};
  const bays=[{id:'A',width:2.45,walk:8},{id:'B',width:2.95,walk:16},{id:'C',width:2.7,walk:11}];
@@ -320,5 +324,6 @@ const Trip=(()=>{
      s.waits[e.id]=s.t-s.startTime;next(s,e.b);
    }
  }
- return {defaults,climates,bays,create,step,pose,lane,dt,parkingPose};
-})();
+ const Trip={defaults,climates,bays,create,step,pose,lane,dt,parkingPose};
+ return {Network:N,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encounters,Trip};
+}

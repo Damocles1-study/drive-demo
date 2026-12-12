@@ -1,7 +1,8 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {route,config,longRoute,read} from './fixture.mjs'
-import {serve,version} from './site.mjs'
+import {checkLateReplies} from './jobs.mjs'
+import {serve,checkCache} from './site.mjs'
 
 export async function snapshots(consumers=false){
   const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
@@ -13,12 +14,12 @@ export async function snapshots(consumers=false){
     page.on('pageerror',e=>errors.push(e.message))
     await page.addInitScript(route=>sessionStorage.setItem('drive.route',JSON.stringify(route)),route)
     await page.goto(url)
-    await page.waitForFunction(async v=>navigator.serviceWorker.controller?.state==='activated'&&(await caches.keys()).includes(v),version)
-    await page.evaluate(async()=>{await navigator.serviceWorker.ready})
+    await checkCache(page)
     await page.waitForLoadState('networkidle')
     await ctx.setOffline(true)
     assert.ok((await page.reload()).fromServiceWorker())
     await page.evaluate(seed=>{pause();$('seed').value=seed;build()},config.seed)
+    await page.evaluate(checkLateReplies)
     await page.addScriptTag({path:'tests/legacy-snapshot.js'})
     await page.addScriptTag({path:'tests/snapshot-check.js'})
     await assert.rejects(page.evaluate(()=>{

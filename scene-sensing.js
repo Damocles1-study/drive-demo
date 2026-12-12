@@ -1,6 +1,6 @@
 // Quantities are in the same east/south metre frame as Network and the 3D meshes.
 // A ray returns its first intersected vertical surface at sensor height.
-const SceneSensing = (() => {
+function createSceneSensing(Network) {
   const tiles = new Map(), cell = 40, count = 33;
   let stageEdge, additions = [];
   const catalog = new Map();
@@ -86,4 +86,4 @@ const SceneSensing = (() => {
     return {origin:p,rays,faces:[...faces.values()].sort((a,b)=>a.distance-b.distance),corner};
   }
   return {prepare,nearby,cast,motorRange,scan,catalog,get additions(){prepare();return additions}};
-})();
+}

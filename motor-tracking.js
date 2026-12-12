@@ -1,5 +1,5 @@
 // Motor tracks receive only visible measurements. Scene labels are for presentation.
-const MotorTracking = (() => {
+function createMotorTracking(SceneSensing, dt) {
   const lifetime = 5;
   const motor = a => ['car', 'truck', 'ambulance', 'fire'].includes(a.type);
   const gate = age => 1.1 + .65 * age + .19 * age * age;
@@ -26,7 +26,7 @@ const MotorTracking = (() => {
     for (const t of memory) {
       const age = s.t - t.seen;
       for (const a of visible) {
-        if (t.count === 1 && age > Trip.dt + .01) continue;
+        if (t.count === 1 && age > dt + .01) continue;
         if (t.type !== a.type || Math.cos(t.ang - a.ang) < .35) continue;
         const error = Math.hypot(a.x - t.x - t.vx * age, a.pz - t.z - t.vz * age);
         if (error <= gate(age) + (t.count === 1 ? age * 16 : 0)) pairs.push({t, a, error});
@@ -37,9 +37,9 @@ const MotorTracking = (() => {
     for (const pair of pairs) {
       const {t, a, error} = pair, age = s.t - t.seen;
       if (matched.has(t) || used.has(a)) continue;
-      if (age > Trip.dt + .01 && pairs.some(q => q !== pair && (q.a === a || q.t === t) && q.error <= error + .55)) continue;
+      if (age > dt + .01 && pairs.some(q => q !== pair && (q.a === a || q.t === t) && q.error <= error + .55)) continue;
       const vx = (a.x - t.x) / age, vz = (a.pz - t.z) / age;
-      if (age > Trip.dt + .01) t.match = {at:s.t, gap:age, error, gate:gate(age), px:t.x+t.vx*age, pz:t.z+t.vz*age, x:a.x, z:a.pz};
+      if (age > dt + .01) t.match = {at:s.t, gap:age, error, gate:gate(age), px:t.x+t.vx*age, pz:t.z+t.vz*age, x:a.x, z:a.pz};
       const weight = t.count === 1 ? 1 : .55;
       Object.assign(t, {x:a.x, z:a.pz, y:a.y, ang:a.ang, label:a.id, seen:s.t, count:t.count+1,
         vx:t.vx + weight * (vx-t.vx), vz:t.vz + weight * (vz-t.vz)});
@@ -75,4 +75,4 @@ const MotorTracking = (() => {
     }
   }
   return {motor, blocker, update};
-})();
+}

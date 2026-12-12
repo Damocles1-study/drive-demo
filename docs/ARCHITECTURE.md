@@ -32,7 +32,9 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 
 1. **已落地**。src/replay.ts 纯函数读取旧快照，Vite 仅打包此库，dist 不发布。无路由、DOM、控制或 Worker 写入。
 2. **共享快照已落地**。恢复点 `codex/pre-snapshot-a5c4b39`。页面与测试 Worker 都加载 snapshot.js，现预缓存 36 个文件。先在原页面旁路对照，随后将 snapshot(s) 改为薄包装。实验和导出继续读同一 frames。测试保留旧函数作参照，按 runId、stage、tick 定位首个字段差异。Worker 分批传输仅供一致性验证，主站仍同步预演。详见[离散帧验证](BENCHMARK.md#stage-1-离散帧验证)。
-3. 把地图、时钟、种子、配置、交通和观察目录封装进每次运行实例。由同一核心为主线程和 Worker 提供 reset、step、snapshot、dispose，异步返回须核对 runId。先保留 200 ms 与当前积分次序，再独立变更物理模型。
+3. **运行实例已在回放 Worker 验证**。恢复点 `codex/pre-runtime-c636bbd`。createSimulation(route, stage) 显式组装 Network、DriveChecks、Roadside、SceneSensing、MotorTracking、StreetLife、Encounters 与 Trip。位姿函数和 dt 注入交通模块，消除对全局 Trip 的反向读取。运行时只读上海地物和 Routes 的切段与断面查询，寻路图和原始底图仍在同一脚本环境共享。页面单独恢复会话或随机选路，Worker 无需 self.workerRoute。缓存已增至 37 个文件。
+   - [createRun](../simulation-run.js) 封装单趟回放和 200 ms 步进，详见[生命周期](DATA_CONTRACT.md#运行实例)。正常批测和专项对照各自使用独立 Worker，同一批内各趟串行创建 Trip 状态并复用该批地图。dashboard 按任务持有 Worker 和编号，重算取消在途任务，切路清空列表，忽略过期消息与错误。
+   - 驾驶台当前使用一个兼容实例，切段仍调用 install 和 reset。主线程预演、选择泊位分叉、动画插值、镜面刷新和播放 UI 尚待接入统一时钟和运行生命周期。
 4. Worker 分块预演，周期检查点与有限窗口回放。所有视图只读同一对离散帧和插值因子。跳转刷新三镜，过期纹理和任务取消。完成历史入口、断网及结果等价验证后再让 Pages 加载版本化构建产物。
 5. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
 

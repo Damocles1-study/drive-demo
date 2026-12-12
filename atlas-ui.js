@@ -1,3 +1,9 @@
+// Only the classic page restores browser state or chooses a random starting route.
+const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encounters,Trip}=(()=>{
+ let route,stage=0;
+ try{route=JSON.parse(sessionStorage.getItem('drive.route'));stage=Number(sessionStorage.getItem('drive.stage'))||0}catch{}
+ return createSimulation(route?.steps?.length?route:Routes.random(),stage);
+})();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
  trip:['训练工况',{auto:'混合交通',rescue:'紧急车辆让行',works:'施工占道控速'}],

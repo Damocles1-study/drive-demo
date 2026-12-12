@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {route,config,read,longRoute} from './fixture.mjs'
-import {files,version,serve} from './site.mjs'
+import {files,version,serve,checkCache} from './site.mjs'
 
 const {server,url}=await serve()
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome',headless:true})
@@ -51,7 +51,7 @@ try{
     assert.equal(report.overflow,0)
     assert.equal(report.elapsed,240.6)
     assert.ok(report.fps>0)
-    await page.waitForFunction(async v=>(await caches.keys()).includes(v)&&!!navigator.serviceWorker.controller,version)
+    await checkCache(page)
     const smoke=await page.evaluate(async()=>{
       const click=sel=>document.querySelector(sel).click()
       const views=[]
@@ -101,7 +101,12 @@ try{
       return {views,labs,lessons,entries:projectJournal.length}
     })
     if(!mobile){
-      await page.evaluate(()=>document.getElementById('testStart').click())
+      await page.evaluate(()=>{$('probeRun').click();$('testStart').click()})
+      await page.waitForFunction(()=>!$('probeRun').disabled)
+      report.probe=await page.locator('#probeOut .readout').allTextContents()
+      assert.equal(report.probe.length,2)
+      assert.match(report.probe[0],/开阔视野/)
+      assert.match(report.probe[1],/镜头遮挡/)
       await page.waitForFunction(()=>!document.getElementById('testStart').disabled,null,{timeout:90000})
       report.worker=await page.locator('#testStatus').textContent()
       assert.match(report.worker,/完成 12 趟 · 12 趟通过 · 0 趟待复核/)
@@ -119,7 +124,7 @@ try{
       report.next=next
     }
     await ctx.setOffline(true)
-    await page.reload()
+    assert.ok((await page.reload()).fromServiceWorker())
     assert.ok(await page.evaluate(()=>!$('projectLog').open&&!!scene&&frames.length>1&&run.done))
     await ctx.setOffline(false)
     if(!mobile)for(const [legacy,panel] of Object.entries({braking:'systems',junction:'perception',journey:'audit'})){

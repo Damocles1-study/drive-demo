@@ -1,5 +1,5 @@
 // Each run draws once. Seeking, branching and sensor comparisons retain those draws.
-const Encounters = (() => {
+function createEncounters(Network, dt) {
   function plan(seed) {
     let state=Number(seed)>>>0;
     function rand(){state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296}
@@ -22,7 +22,7 @@ const Encounters = (() => {
       const entry=q.late?12.5:8,clock=s.t+4-entry,cycle=Math.floor(clock/24);
       const elapsed=(clock%24+24)%24,sign=cycle%2?1:-1;
       const goal=sign*(5.25-Math.min(10.5,elapsed*q.walk)),old=s.local.walkZ??goal;
-      let z=old+Math.max(-q.walk*Trip.dt,Math.min(q.walk*Trip.dt,goal-old));
+      let z=old+Math.max(-q.walk*dt,Math.min(q.walk*dt,goal-old));
       if(Math.abs(e.len-10-s.d)<3.8&&Math.abs(z-s.lat)<1.65&&Math.abs(z-s.lat)<Math.abs(old-s.lat))z=old;
       s.local.walkZ=z;
       obj('横道行人','ped',e.len-10,z,0,-sign*Math.PI/2);
@@ -80,4 +80,4 @@ const Encounters = (() => {
     return lane;
   }
   return {plan,apply};
-})();
+}

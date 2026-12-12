@@ -1,5 +1,5 @@
 // All distances use the same east/south metre frame as the driving mesh.
-const Roadside = (() => {
+function createRoadside(Network) {
   const cell = 48;
   const survey = new Map(), junctions = new Map();
   let stage, corridor;
@@ -120,4 +120,4 @@ const Roadside = (() => {
     return null;
   }
   return {clear,planSignals};
-})();
+}
