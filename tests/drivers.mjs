@@ -5,7 +5,8 @@ import {createAudit} from '../dist/replay.mjs'
 import {core,config,read} from './fixture.mjs'
 import {fixedRoutes} from './routes.mjs'
 const {createSimulation,Trip:base}=core()
-const controls=process.argv.includes('--new')?['traffic']:['smooth','traffic']
+const world=process.argv.includes('--world')
+const controls=world?['world']:process.argv.includes('--new')?['traffic']:['smooth','traffic']
 const rows=[]
 const reference=JSON.parse(read('docs/dynamics.json')).filter(r=>r.meeting==='smooth')
 for(const meeting of controls){
@@ -19,16 +20,53 @@ for(const meeting of controls){
     const row={meeting,weather,route,generated:s.life.users.length,frames:0,entries:0,exits:0,
       cars:0,peds:0,moving:0,walkWait:0,longestWait:0,longestWalk:0,actions:{},passes:0,reversePasses:0,
       yellow:0,red:[],egoRed:0,abrupt:[],maxStep:0}
+    let lastPose,visible=new Set()
+    const coverage={outside:0,approach:0,joined:0,enteredView:0,warm:0,maxEgo:0,detours:{}}
     const seen=new Set(),waiting=new Map(),byID=new Map()
     const record=()=>{
       const tick=Math.round(s.t*5)
-      audit.add({p:Trip.pose(s),actors:s.actors,cfg:s.cfg,mode:s.mode})
+      const actors=world?s.actors.concat(s.life.outside):s.actors,p=Trip.pose(s)
+      audit.add({p,actors,cfg:s.cfg,mode:s.mode})
+      if(world){
+        assert.ok(Array.isArray(s.life.outside))
+        coverage.outside+=s.life.outside.length
+        if(lastPose)coverage.maxEgo=Math.max(coverage.maxEgo,Math.hypot(p.x-lastPose.x,p.z-lastPose.z))
+        lastPose=p
+        for(const a of s.actors)if(!visible.has(a.id)&&(a.direction||a.type==='ped')){
+          coverage.enteredView++
+          if(byID.has(a.id))coverage.warm++
+        }
+        visible=new Set(s.actors.map(a=>a.id))
+      }
       const next=new Set()
-      for(const a of s.actors){
+      for(const a of actors){
         const motor=['car','ambulance'].includes(a.type)
         if(!motor&&a.type!=='ped')continue
         const at=a.origin+a.d
         const prev=byID.get(a.id)
+        if(world){
+          if(a.approach!==undefined)coverage.approach++
+          else if(prev?.approach!==undefined)coverage.joined++
+          if(a.extra){
+            const u=s.life.users[Number(a.id.replace(/^\D+/,''))-1]
+            const stats=coverage.detours[a.id]??={lap:u.bypass.length,original:u.bypass.original,
+              speed:u.v,metres:0,wait:0,maxSpeed:0,clearance:Infinity}
+            if(prev){
+              const step=Math.hypot(a.x-prev.x,a.pz-prev.pz)
+              stats.metres+=step
+              stats.maxSpeed=Math.max(stats.maxSpeed,step/Trip.dt)
+              if(step<.001)stats.wait++
+            }
+            // Conservative swept clearance. Bound both rectangles by
+            // discs and project the cone onto the step's centre segment.
+            for(const c of actors)if(c.type==='cone'){
+              const dx=(prev??a).x-a.x,dz=(prev??a).pz-a.pz
+              const t=Math.max(0,Math.min(1,((c.x-a.x)*dx+(c.pz-a.pz)*dz)/(dx*dx+dz*dz||1)))
+              const reach=(Math.hypot(...DriveChecks.sizes.cone)+Math.hypot(...DriveChecks.sizes.ped))/2
+              stats.clearance=Math.min(stats.clearance,Math.hypot(a.x+dx*t-c.x,a.pz+dz*t-c.pz)-reach)
+            }
+          }
+        }
         next.add(a.id)
         const stopped=!!prev&&Math.hypot(prev.x-a.x,prev.pz-a.pz)<.001
         waiting.set(a.id,stopped?(waiting.get(a.id)||0)+1:0)
@@ -84,6 +122,7 @@ for(const meeting of controls){
       assert.equal(old.frames,frames)
       assert.deepEqual(findings,old.findings)
     }
+    if(world)row.coverage={...coverage,steps:audit.report().steps}
     rows.push({...row,frames,rejected:s.life.rejected,arrived:s.done,motors:seen.size,guards,appearances,findings,jumps})
   }
   const group=rows.filter(r=>r.meeting===meeting),sum=f=>group.reduce((n,r)=>n+Number(f(r)),0)
@@ -95,4 +134,4 @@ for(const meeting of controls){
 }
 const json='[\n'+rows.map(row=>JSON.stringify(row,(k,v)=>typeof v==='number'?+v.toFixed(5):v)).join(',\n')+'\n]\n'
 if(process.argv.includes('--collect'))process.stdout.write(json)
-else assert.deepEqual(JSON.parse(json),JSON.parse(read('docs/drivers.json')).filter(r=>controls.includes(r.meeting)))
+else assert.deepEqual(JSON.parse(json),JSON.parse(read(world?'docs/world.json':'docs/drivers.json')).filter(r=>controls.includes(r.meeting)))

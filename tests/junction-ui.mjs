@@ -166,6 +166,24 @@ try{
       await build()
       return started&&!$('driverMoments').childElementCount&&!$('scanInfo').textContent
     }))
+    await page.evaluate(async route=>{
+      $('meeting').value='world'
+      await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false})
+      pause()
+    },fixedRoutes()[3])
+    await page.click('#scanTrip')
+    await page.waitForFunction(()=>$('scanTrip').textContent==='再次复核')
+    assert.match(await page.textContent('#scanInfo'),/2853 帧 · 共 0 对接触/)
+    assert.match(await page.textContent('#driverTotals'),/显示范围外累计 [1-9]\d+ 个对象帧.*全段越线 32 次.*红灯 0 次/)
+    await page.locator('#driverMoments button').filter({hasText:'施工绕行'}).click()
+    assert.match(await page.textContent('#driverNow'),/行人 22.*施工绕行.*每圈多走 1.06 米/)
+    assert.ok(await page.evaluate(()=>{
+      const sync=simulateHere({config:cfg()})
+      return !$('worldNote').hidden&&!$('projectLog').open&&!playback.playing&&
+        $('runTag').dataset.engine==='worker'&&document.documentElement.scrollWidth===innerWidth&&
+        [playback.tick,1774,128,frames.length-1].every(i=>
+          !frames[i].outside&&JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors))
+    }))
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()

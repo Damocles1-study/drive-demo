@@ -279,3 +279,22 @@ Node 24.24.0 在同一实例预热 3 次、重置 20 次，每次重置后运行
 在本版独立副本运行 `git apply docs/drivers-first.patch`，随后 `pnpm run build` 和 `node tests/drivers.mjs --new --collect > first-drivers.json`，可复现[改进入场及弯道协调前](drivers-first.patch)的 69 趟到达，18 对接触、6 次红灯越线。强光与夜间路线 9、小雨（drizzle）路线 1 超时。该版没有拒绝生成计数。已在本机隔离副本复跑核对。上一轮的 sight-only.patch 对应 ee28be3，需在该版副本复现。
 
 `pnpm test`、`pnpm run contract`、`pnpm run stage 1`、`pnpm run traffic`、`pnpm run weather` 和 `pnpm run dynamics` 通过。原 7 入口、4 路线、3862 步无字段差异、时钟倒退或重放漂移。`node tests/compare-runtime.mjs` 复核原 17363 帧一致。`node tests/cache-upgrade.mjs ee28be3` 缓存 16 → 17，旧页和新页断网通过，40 文件共 3405003 字节。另测逆序输入 2000 步、两种断网模拟视口的首次决策定位、复核取消、Worker 与同步抽帧一致及日志默认关闭。Stage 2 尚缺集成测量，`pnpm run stage 2` 仍为 BLOCKED（2）。
+
+## Stage 2 全段交通与施工绕行
+
+2026-12-12，恢复标签 `codex/pre-continuity-8ae87ca`，Node 24.24.0、本机 Chrome。用 `pnpm run drivers` 复核原两组 144 趟，`pnpm run world` 复算[全段交通](world.json)和[原接缝](world-seams.json)。原 12 条上海路线、连续模式、六天气、种子 20261212、舒适度 2、每组 2820 个初始角色记录。以下全为仿真。全段两组包括显示范围外参与者，原独立驾驶只核对当时的活动范围，时长、对象数量和交互都不同。
+
+|指标|原独立驾驶|仅扩大积分与复核范围|全段交通|
+|---|---:|---:|---:|
+|到达 / 总趟数|72 / 72|72 / 72|72 / 72|
+|仿真帧|242616|245757|247205|
+|不同接触对数按趟求和|10|62|0|
+|周边越线 / 其中红灯 / 黄灯|1161 / 0 / 25|6295 / 0 / 129|6588 / 0 / 149|
+|近场停车 / 近距出现保护帧 / 拒绝生成车步|0 / 3 / 1|0 / 4 / 1|0 / 0 / 0|
+|单步超 2.05 m 次数|1|2|0|
+
+- [中间版](world-first.json)有 48 对小犬与骑手、6 对救护车与行人、6 对锥桶与行人和 2 对机动车接触。晴天路线 3 步 58 就能在近处范围外检出原锥桶接触。在本版独立副本应用 `git apply docs/world-first.patch` 后执行 `pnpm run build && node tests/drivers.mjs --world --collect > first.json`，与 world-first.json 对照。已在隔离副本复算。另一中间版在入口不响应接点以外的镜像线，保留越线判据时检出 108 次红灯越线。复现时以最终版为起点，在 street-life.js 的 driverPlan 内、计算停止线 gap 前插入 `if(car.approach!==undefined&&line>car.approach)continue;` 后执行同一采集命令。最终版在入口也响应原相位，镜像线和切线均是假设。
+- 全段交通核对 8359890 个显示范围外对象帧、192349027 个相邻对象对步。无未知尺寸、待核查接触或同道路自车红灯越线。路线上 2037 次车或行人进入近处组，其中 1804 次上帧已在范围外，168 次在起步第一步，65 次来自回环切线入口。入口累计 36895 车帧，539 次从入口到主路，入口让行 2203 车步。机动车与行人最长连续静止分别为 30.8、20.4 s。未检出机动车报告速度差分越界。未给不在模拟中的回环 130 m 计分。
+- [单测](../tests/world.test.mjs)核对强光路线 9 的对向车35 和行人21 在进入近处前持续更新。路线 3 行人22 与原锥桶在六天气均未检出接触，原环路约 24.28339 m，绕行后 25.34241 m，保留两端，最大步均速度 1.27366 m/s，静止 0 步，步间外接圆最小净空下界 0.26282 m。注入范围外重叠锥桶仍检出。保留原暴雨、浓雾路线 1 步 1286，暴雨路线 9 步 3552 的保护正例及一次拒绝生成。原晴天路线 11 步 2740 路线里程前进 1.99991 m，偏移曲线上两端相距 2.05919 m。新组自车最大单步 2.00000 m，周边机动车 1.58199 m。
+- [接缝测试](../tests/world-seams.mjs)按原 19 个段界和六天气检查 114 次。每次用同图新实例从上帧状态副本重演过界步，完整状态一致。自车最大单步 0.83542 m，最大速度变化 0.3348 m/s，同 ID 参与者 4426 对，最大单步 1.53362 m，81 对跟踪键未变。未更换投影或传递到分段路网，未覆盖任意道路交叉交通。
+- `pnpm test`、`pnpm run contract`、`pnpm run stage 1`、`pnpm run traffic`、`pnpm run weather`、`pnpm run dynamics` 通过。4 路线 3862 步 7 入口差异、时钟倒退和漂移为零。`node tests/compare-runtime.mjs` 对照原 17363 帧一致。`node tests/cache-upgrade.mjs 8ae87ca` 核对缓存 17 → 18，旧页和新页断网通过。断网桌面与手机模拟视口均核对路线 3 的 2853 帧、32 次越线、施工绕行定位和按需恢复。未测真机。`pnpm run stage 2` 仍为 BLOCKED（2），缺完整集成套件。

@@ -167,6 +167,7 @@ var DriveChunks = (function(exports) {
 				}
 			};
 			send({
+				...input.auditWorld ? { auditWorld: true } : {},
 				replay: runId,
 				stage,
 				route: input.route,

@@ -84,3 +84,10 @@
 - cfg.meeting 可选 traffic，行程设置中的「周边交通 → 独立驾驶」。沿用 smooth 的会车与保护字段。Roadside 模拟信号增加 reverse，以正向道路起点计算反向停止线里程，可超出原路段。转为全程里程后再比较。
 - 独立驾驶的机动车新增 direction（+1 同向、−1 对向）、cruise（目标速度大小）、action（当前决策）、可选 target 和 yieldTo。actor.id 不因方向改变。行人等待时 crossWait 为正在避让的对象 ID。origin + d 为段内路网累计里程。smooth 与 traffic 的 life.rejected 统计因自车近场保护拒绝生成的机动车车步，单一对象连续多步可重复累计。
 - [逐趟对照](drivers.json)中 generated 为初始用户记录数，含行人、车辆和施工等。motors 为本趟出现过的不同机动车 ID 数，entries 与 exits 计进出活动范围，末帧活跃不计退出。cars、peds 为对象帧数，moving 为连续帧有至少 1 mm 位移的机动车车步。longestWait、longestWalk 为相邻位移小于 1 mm 的最长连续步数。passes 为两方向总越线数，reversePasses 是其中反向次数。abrupt 为报告速度差分越界清单，maxStep 为机动车最大相邻位移。findings、guards、appearances、jumps 沿用全体复核。事件帧乘 0.2 为段内秒数。
+
+## 全段交通复核
+
+- `cfg.meeting=world` 可选。近处 `actors` 保持原用途。其余已建模角色在 `life.outside`，同一时刻两组 ID 互斥。两组均随检查点恢复。`approach` 为对向车仍在模拟入口时的主路接点里程。行人 `extra` 是绕行每圈多走的米数。
+- 仅独立复核请求 `auditWorld:true` 时，Worker 通过 `run.snapshot(true)` 复制 `frame.outside`。缺此数组时全段复核报错。驾驶台合并两组检查接触和越线，仅对近处决策创建首次定位按钮。正常播放与轨迹导出不增加范围外角色。
+- [全段报告](world.json)沿用 drivers 逐趟字段，进入、退出、静止及越线均以整个已建模区间计。coverage 的 outside 是范围外对象帧，approach 是入口车帧，joined 是相邻帧由入口转入主路次数。enteredView 计机动车与行人进入近处组次数，warm 是其中上帧已在范围外更新的次数。maxEgo 为自车最大单步位移（米），steps 为可插值对象对步数。detours 按行人汇总新旧圈长 lap、original，位移和 metres（米），静止步数 wait，设定与最大步均速度 speed、maxSpeed（米每秒），步间中心线段至锥桶中心减双方外接半径的最小净空下界 clearance（米）。
+- [接缝报告](world-seams.json)的 initial、returning、unexpected 分别为没有上帧位置的首次步进、从回环进入切线段和其他近处进入。crossings 按原段界记步末 tick、自车位移 step、速度变化 dv、同 ID 对象数 common、其中最大位移 maxStep 和跟踪键前后对照 keys。只在同一投影、相同道路编号下重演一步。

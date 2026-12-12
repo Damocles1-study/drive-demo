@@ -6,6 +6,7 @@ export interface ReplayRequest {
   stage: number
   route: object
   config: {seed: number}
+  auditWorld?: boolean
   fork?: {tick: number, bay: string}
 }
 
@@ -105,7 +106,7 @@ export function loadReplay(input: ReplayRequest, signal: AbortSignal, progress?:
         } else send({action:'next', runId, stage, tick:frames.length})
       } catch (error) { fail(error) }
     }
-    send({replay:runId, stage, route:input.route, config:input.config, fork:input.fork, pull:true, checkpoints:!!storage})
+    send({...(input.auditWorld?{auditWorld:true}:{}), replay:runId, stage, route:input.route, config:input.config, fork:input.fork, pull:true, checkpoints:!!storage})
   })
 }
 

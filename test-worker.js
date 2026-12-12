@@ -22,7 +22,7 @@ function produce(job) {
     do {
       if (job.tick && !run.step()) throw Error('Unexpected end of replay');
       if (!frames.length && job.checkpoints) checkpoint = run.checkpoint();
-      const sample = run.snapshot();
+      const sample = run.snapshot(job.auditWorld);
       if (sample.tick !== job.tick) throw Error('Replay tick mismatch');
       frames.push(sample.frame);
       if (fork && fork.tick === job.tick) run.chooseBay(fork.bay);
@@ -56,7 +56,7 @@ function replayMessage(data) {
   }
   if (activeReplay) release(activeReplay);
   const {replay:runId, stage=0, route, config, fork} = data;
-  const job = activeReplay = {runId, stage, tick:0, run:createRun(), pull:data.pull === true, checkpoints:data.checkpoints === true, fork};
+  const job = activeReplay = {runId, stage, tick:0, run:createRun(), auditWorld:data.auditWorld===true, pull:data.pull === true, checkpoints:data.checkpoints === true, fork};
   try {
     if (fork && (!Number.isSafeInteger(fork.tick) || fork.tick < 0 || typeof fork.bay !== 'string'))
       throw Error('Invalid parking fork');

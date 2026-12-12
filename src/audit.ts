@@ -88,13 +88,23 @@ export function createAudit(sizes:Record<string,number[]>){
       const metres=distance(p,q)
       if(metres>2.05){jumps.push({tick,id:q.id,metres});moved.add(q.id)}
     }
-    for(const b of now.values())for(const d of now.values()){
+    // Bound each swept box by its centre segment expanded by an
+    // orientation-independent radius. Keep pair and step counts unchanged.
+    const bounds=Array.from(now.values(),q=>{
+      const old=previous.get(q.id),p=old?.type===q.type?old:q,r=radius(q)
+      return {q,old,x0:Math.min(p.x,q.x)-r,x1:Math.max(p.x,q.x)+r,
+        z0:Math.min(p.z,q.z)-r,z1:Math.max(p.z,q.z)+r}
+    })
+    for(const left of bounds)for(const right of bounds){
+      const {q:b,old:a}=left,{q:d,old:c}=right
       if(d===b)break
       pairs++
-      const a=previous.get(b.id),c=previous.get(d.id)
+      const adjacent=a&&c&&a.type===b.type&&c.type===d.type
+      if(adjacent)steps++
+      if(left.x1+1e-8<right.x0||right.x1+1e-8<left.x0||
+         left.z1+1e-8<right.z0||right.z1+1e-8<left.z0)continue
       let kind:ReturnType<typeof sweep>
-      if(a&&c&&a.type===b.type&&c.type===d.type){
-        steps++
+      if(adjacent){
         kind=sweep(a,b,c,d)
       }else kind=distance(b,d)<=radius(b)+radius(d)&&gap(b,d)<=0?'endpoint':'clear'
       if(kind==='clear')continue

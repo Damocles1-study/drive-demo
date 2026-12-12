@@ -408,15 +408,27 @@ var DriveLanes = (function(exports) {
 					moved.add(q.id);
 				}
 			}
-			for (const b of now.values()) for (const d of now.values()) {
+			const bounds = Array.from(now.values(), (q) => {
+				const old = previous.get(q.id), p = old?.type === q.type ? old : q, r = radius(q);
+				return {
+					q,
+					old,
+					x0: Math.min(p.x, q.x) - r,
+					x1: Math.max(p.x, q.x) + r,
+					z0: Math.min(p.z, q.z) - r,
+					z1: Math.max(p.z, q.z) + r
+				};
+			});
+			for (const left of bounds) for (const right of bounds) {
+				const { q: b, old: a } = left, { q: d, old: c } = right;
 				if (d === b) break;
 				pairs++;
-				const a = previous.get(b.id), c = previous.get(d.id);
+				const adjacent = a && c && a.type === b.type && c.type === d.type;
+				if (adjacent) steps++;
+				if (left.x1 + 1e-8 < right.x0 || right.x1 + 1e-8 < left.x0 || left.z1 + 1e-8 < right.z0 || right.z1 + 1e-8 < left.z0) continue;
 				let kind;
-				if (a && c && a.type === b.type && c.type === d.type) {
-					steps++;
-					kind = sweep(a, b, c, d);
-				} else kind = distance(b, d) <= radius(b) + radius(d) && gap$2(b, d) <= 0 ? "endpoint" : "clear";
+				if (adjacent) kind = sweep(a, b, c, d);
+				else kind = distance(b, d) <= radius(b) + radius(d) && gap$2(b, d) <= 0 ? "endpoint" : "clear";
 				if (kind === "clear") continue;
 				const row = b.id < d.id ? [b, d] : [d, b], ids = row.map((q) => q.id), types = row.map((q) => q.type);
 				const key = JSON.stringify(ids);

@@ -2,6 +2,7 @@
 function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  const N=Network,roads=N.roads,ends=[];let length=0;
  const signals=[];
+ const independent=s=>s.cfg.meeting==='traffic'||s.cfg.meeting==='world';
  function reset(){ends.length=0;length=0;
  for(const e of roads){length+=e.len;ends.push(length)}
  signals.splice(0,signals.length,...Roadside.planSignals());
@@ -11,6 +12,47 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  function edgeAt(d){const i=ends.findIndex(v=>v>=d);return roads[i<0?roads.length-1:i]}
  function point(d,lat){const e=edgeAt(d);const local=d-ends[e.index]+e.len;return lat===undefined?N.drivingPoint(e,local):N.laneSample(e,local,lat)}
  function curb(d){const e=edgeAt(d);return N.section(e,d-ends[e.index]+e.len).width/2}
+ // Preserve the two ends of the crossing. Search both sides of the cones,
+ // then parameterize the shortest clear loop by its world-space arc length.
+ function walkBypass(u,works){
+   if(!works||u.d<works.d-5||u.d>works.d+14)return;
+   const cones=Array.from({length:4},(_,i)=>point(works.d+2.8*i,3.95));
+   const half=u.roadside+.25,r=.65,arc=Math.PI*r,straight=2*half,lap=2*(straight+arc);
+   const clearance=(Math.hypot(...DriveChecks.sizes.ped)+Math.hypot(...DriveChecks.sizes.cone))/2+.15;
+   const n=4*Math.ceil(lap/.16);
+   let best,original;
+   for(const offset of [0,-1,1,-1.25,1.25,-1.5,1.5,-2,2]){
+     const path=[];
+     let last,length=0,clear=true;
+     for(let i=0;i<=n;i++){
+       const t=lap*i/n,back=t>=straight+arc,at=back?t-straight-arc:t;
+       const turn=Math.max(0,at-straight)/r,sign=back?-1:1;
+       const z=sign*(Math.min(straight,at)-half+r*Math.sin(turn));
+       const f=Math.min(1,Math.abs(z-3.95)/(z>3.95?half+r-3.95:2.4));
+       const d=u.d+sign*r*Math.cos(turn)+offset*(1-f*f*(3-2*f));
+       const q=point(d,z);
+       if(cones.some(c=>Math.hypot(c.x-q.x,c.z-q.z)<clearance))clear=false;
+       if(last)length+=Math.hypot(last.x-q.x,last.z-q.z);
+       path.push({d,z,length});
+       last=q;
+     }
+     if(!offset){
+       if(clear)return;
+       original=length;
+     }else if(clear&&(!best||length<best.length))best={path,length,original,lap,offset};
+   }
+   return best;
+ }
+ function bypassPoint(route,t){
+   const {path,length}=route,at=t%length;
+   let lo=0,hi=path.length-1;
+   while(hi-lo>1){
+     const m=(hi+lo)>>1;
+     if(path[m].length<at)lo=m;else hi=m;
+   }
+   const a=path[lo],b=path[hi],f=(at-a.length)/(b.length-a.length||1);
+   return {d:a.d+(b.d-a.d)*f,z:a.z+(b.z-a.z)*f,angle:Math.atan2(b.z-a.z,b.d-a.d)};
+ }
  function create(s){
    let seed=s.cfg.seed>>>0;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
    const corridor=[];for(let d=0;d<length;d+=2)corridor.push(point(d));
@@ -51,7 +93,12 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    for(const u of users)if(u.type==='car'||u.type==='ambulance')
      u.oncoming=twoWay.find(q=>q.from+10<u.d&&u.d<=q.to);
    const life={users,history:[],positions:new Map()};
-   if(s.cfg.meeting==='traffic'||s.cfg.meeting==='smooth')life.rejected=0;
+   if(independent(s)||s.cfg.meeting==='smooth')life.rejected=0;
+   if(s.cfg.meeting==='world'){
+     life.outside=[];
+     const works=users.find(u=>u.type==='works');
+     for(const u of users)if(u.type==='ped')u.bypass=walkBypass(u,works);
+   }
    return life;
  }
  const sampleRate=4000,block=64;
@@ -79,13 +126,13 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  // Scan potential occupied stations, not the future frames of this run.
  function meetingLimit(s,along,d,u,id,stop,stopping=0){
    const approach=u.type==='ambulance'?7:4,gap=d-along;
-   const range=(s.cfg.meeting==='smooth'||s.cfg.meeting==='traffic')?5*(10+approach):Math.min(5*(10+approach),s.viewRange);
+   const range=(s.cfg.meeting==='smooth'||independent(s))?5*(10+approach):Math.min(5*(10+approach),s.viewRange);
    if(u.wait){
      if(along<u.wait.clear)return d<=u.wait.line;
      delete u.wait;
    }
    if(!u.oncoming||gap<0||gap>range)return false;
-   const coordinated=s.cfg.meeting==='traffic';
+   const coordinated=independent(s);
    const sweep=[];
    for(let at=d;at>=Math.max(u.oncoming.from,along-5);at-=.5){
      const edge=edgeAt(at),p=N.drivingPoint(edge,at-ends[edge.index]+edge.len,true);
@@ -132,7 +179,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
  }
  // Independent longitudinal decisions read only the previous tick. Station
  // increases along the itinerary, including across a change of road name.
- function driverPlan(car,others,ego,t,grip,range){
+ function driverPlan(car,others,ego,t,grip,range,world=false){
    const dir=car.direction,at=car.origin+car.d,v=Math.abs(car.speed);
    const half=DriveChecks.sizes[car.type][0]/2,b=4*grip;
    let room=Infinity,action='巡航',target='';
@@ -147,6 +194,14 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      const gap=dir*(line-at)-half;
      if(gap<0||gap>range)continue;
      if(phase(t,q.offset).color!=='绿')constrain(gap-.65,'等灯',q.edge.name);
+   }
+   if(car.approach!==undefined&&at-car.approach>9){
+     const join=car.approach;
+     const yieldAtEntry=(station,id)=>{
+       if(station>=join-32&&station<=join+8)constrain(at-join-10,'入口让行',id);
+     };
+     yieldAtEntry(ego.at,'自车');
+     for(const a of others)if(a.direction===1)yieldAtEntry(a.origin+a.d,a.id);
    }
    function follow(ahead,speed,front,id){
      const gap=dir*(ahead-at);
@@ -165,10 +220,13 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      }else if(a.type==='ped'){
        const edge=edgeAt(station),local=station-ends[edge.index]+edge.len;
        const lateral=a.z-dir*N.section(edge,local).center;
-       if(a.crossWait&&Math.abs(lateral)>=1.8)continue;
+       if(a.crossWait&&Math.abs(lateral)>=1.8&&!(world&&car.target===a.id&&v>0))continue;
        const cross=a.speed*Math.sin(a.ang-N.sample(edge,local).ang);
        // Predict lateral occupation from nose arrival through rear clearance.
        // Use a low speed floor while waiting to avoid an infinite prediction.
+       // With a long vehicle include a possible restart from the curb.
+       if(world&&gap<half+3+v*dt+v*v/(2*b)&&Math.abs(lateral)<1.8+Math.max(1.4,Math.abs(cross))*(dt+v/b))
+         constrain(gap-half-2,'让行人',a.id);
        const enter=Math.max(0,(gap-half-1)/Math.max(v,2)-.5);
        const leave=Math.min(5,(gap+half+1)/Math.max(v,2)+.5);
        if(enter>leave)continue;
@@ -188,7 +246,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    for(const f of motors)for(const r of motors){
      if(f.direction!==1||r.direction!==-1)continue;
      const start=f.origin+f.d,end=r.origin+r.d;
-     if(end-start>35||end-start<0)continue;
+     if(r.approach!==undefined||end-start>35||end-start<0)continue;
      const backwards=[];
      for(let d=end;d>=start-5;d-=.5){
        const e=edgeAt(d),p=N.drivingPoint(e,d-ends[e.index]+e.len,true);
@@ -230,6 +288,18 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      committed(a.origin+a.d,a.z,Math.abs(a.speed),DriveChecks.sizes[a.type][0]/2,a.direction))blocker=a.id;
    return blocker;
  }
+ // Use the last 30 m of the original off-route loop as a tangent
+ // approach to the reverse lane. Its station counts down to the join.
+ function motorPoint(d,reverse,join){
+   const station=join!==undefined?Math.min(join,d):d;
+   const edge=edgeAt(station),local=station-ends[edge.index]+edge.len;
+   const q=N.drivingPoint(edge,local,reverse);
+   if(d>station){
+     q.x+=(d-station)*Math.cos(q.ang);
+     q.z+=(d-station)*Math.sin(q.ang);
+   }
+   return q;
+ }
  function apply(s,e,{limit,stop},lane,previousActors,grip){
    const ego=pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
    const signal=signals.find(q=>q.edge===e && q.d>s.d+2.24);
@@ -268,24 +338,30 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
        s.actors.push({id,type,d,z:side,x:q.x,y:q.h,pz:q.z,ang:q.ang+Math.atan2(lateral,speed),speed,opacity:Math.min(1,(e.len-d)/7)});
      }
    }
-   const traffic=s.cfg.meeting==='traffic',plans=new Map(),prior=new Map();
+   const world=s.cfg.meeting==='world';
+   if(world){
+     previousActors=previousActors.concat(s.life.outside);
+     s.life.outside=[];
+   }
+   const traffic=independent(s),plans=new Map(),prior=new Map();
    if(traffic)for(const a of previousActors){
      prior.set(a.id,a);
-     if(a.direction)plans.set(a.id,driverPlan(a,previousActors,{at:along,v:s.v},s.t,grip,s.viewRange));
+     if(a.direction)plans.set(a.id,driverPlan(a,previousActors,{at:along,v:s.v},s.t,grip,s.viewRange,world));
    }
    if(traffic&&s.cfg.link!=='loss')reserveBends(previousActors,plans,grip);
    for(const [i,u] of s.life.users.entries()){
      const clock=(u.clock||0)+dt;u.clock=clock;
      if(u.type==='works'){
-       if(Math.abs(u.d-along)>150)continue;
+       const distant=Math.abs(u.d-along)>150;
+       if(distant&&!world)continue;
        for(let j=0;j<4;j++){
          const q=point(u.d+j*2.8,3.95);
-         s.actors.push({id:'施工锥桶'+j,type:'cone',x:q.x,pz:q.z,y:q.h,ang:q.ang,d:u.d+j*2.8-origin,z:3.95,speed:0});
+         (distant?s.life.outside:s.actors).push({id:'施工锥桶'+j,type:'cone',x:q.x,pz:q.z,y:q.h,ang:q.ang,d:u.d+j*2.8-origin,z:3.95,speed:0});
        }
        if(along>u.d-30&&along<u.d+13)limit(3.8,'施工区控速','锥桶占用路缘，保持车道中心低速通过');
        continue;
      }
-     let d=u.d,z,angle=0,speed=0;
+     let d=u.d,z,angle=0,speed=0,join;
      if(u.type==='ped'||u.type==='ebike'||u.type==='dog'){
        // An oval with tangent semicircles at the ends gives riders and walkers room to turn.
        const walk=u.type==='ped',half=walk?u.roadside+.25:u.type==='dog'?3:12,r=walk?.65:u.type==='dog'?.55:1.15;
@@ -297,6 +373,17 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
        else if(t<2*straight+arc){x=half-(t-straight-arc);y=r;yaw=Math.PI}
        else{yaw=Math.PI+(t-2*straight-arc)/r;x=-half+r*Math.sin(yaw);y=-r*Math.cos(yaw)}
        d+=walk?-y:x;z=walk?x:(u.roadside+(u.type==='dog'?1.9:1.4))+y;angle=yaw+(walk?Math.PI/2:0);
+       if(world&&u.type==='ebike'&&y>0){
+         const dog=s.life.users.find(q=>q.type==='dog');
+         if(dog&&Math.abs(dog.roadside-u.roadside)<1){
+           const w=Math.max(0,Math.min(1,(10-Math.abs(d-dog.d))/4));
+           z+=1.5*w*w*(3-2*w)*(y/r)**2;
+         }
+       }
+       if(u.bypass){
+         const route=u.bypass;
+         ({d,z,angle}=bypassPoint(route,clock*u.v+(u.phase%route.lap)*route.length/route.lap));
+       }
        speed=u.v;
      }
      else if(u.type==='lead'||!u.oncoming){
@@ -305,7 +392,11 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      }
      else {
        const {from,to}=u.oncoming;speed=u.type==='ambulance'?-7:-4;
-       d=to-((to-u.d-clock*speed)%(to-from+160));if(d<from)continue;
+       d=to-((to-u.d-clock*speed)%(to-from+160));if(world){
+         join=to;
+         if(d<from)d+=to-from+160;
+         if(d>to+30)continue;
+       }else if(d<from)continue;
        const edge=edgeAt(d);z=-N.section(edge,d-ends[edge.index]+edge.len).center;angle=Math.PI;
      }
      if(u.retreat){
@@ -315,11 +406,12 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
        z=u.retreat.z;angle=u.retreat.side*Math.PI/2;
        if(along>d+8&&Math.abs(gap)<.05){u.clock=0;u.phase=u.retreat.side>0?2*half+Math.PI*.65/2:4*half+1.5*Math.PI*.65;u.retreat=null}
      }
-     if(Math.abs(d-along)>160)continue;
+     if(!world&&Math.abs(d-along)>160)continue;
      const motor=['car','lead','ambulance'].includes(u.type),edge=edgeAt(d);
-     const p=motor?N.drivingPoint(edge,d-ends[edge.index]+edge.len,speed<0):point(d,z),id=({lead:'同向轿车',dog:'路旁小犬',ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
+     const p=motor?motorPoint(d,speed<0,join):point(d,z),id=({lead:'同向轿车',dog:'路旁小犬',ped:'过街行人',ebike:'路缘骑手',car:'对向车',ambulance:'救护车'})[u.type]+(i+1);
      let a={id,type:u.type==='lead'?'car':u.type,x:p.x,y:p.h,pz:p.z,ang:p.ang+angle,d:d-origin,z,speed};
      const previous=s.life.positions.get(i);
+     if(u.bypass){a.action='施工绕行';a.extra=u.bypass.length-u.bypass.original}
      if(traffic&&u.type==='ped'&&prior.has(id)&&!u.retreat){
        const old=prior.get(id),blocked=crossingBlocked(old,z,previousActors,{at:along,z:lane,v:s.v},grip);
        if(blocked){
@@ -345,7 +437,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
              u.seen={at,v,t:s.t};
            // Bridge a brief loss with a constant-speed estimate. Existing
            // reservations are released by ego distance even after sight is lost.
-           if(u.wait||u.seen&&s.t-u.seen.t<=2){
+           if(previous.approach===undefined&&(u.wait||u.seen&&s.t-u.seen.t<=2)){
              const estimate=u.wait?at:u.seen.at-u.seen.v*(s.t-u.seen.t);
              meetingLimit(s,along,estimate,u,id,stop,v*v/(2*b));
            }
@@ -359,7 +451,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
          const travel=(v+next)*dt/2;
          u.clock-=dt-travel/Math.abs(speed);
          d=at+Math.sign(speed)*travel;
-         const road=edgeAt(d),local=d-ends[road.index]+road.len,q=N.drivingPoint(road,local,speed<0);
+         const road=edgeAt(d),local=d-ends[road.index]+road.len,q=motorPoint(d,speed<0,join);
          a={...a,d:d-origin,x:q.x,pz:q.z,y:q.h,ang:q.ang+angle,speed:Math.sign(speed)*next};
          if(traffic)a.z=Math.sign(speed)*N.section(road,local).center;
          if(u.wait&&next<1e-6)a.waiting='预约让行';
@@ -367,7 +459,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
        else{
          delete u.seen;delete u.wait;
          if(traffic){
-           const first=driverPlan({...a,origin},previousActors,{at:along,v:s.v},s.t,grip,s.viewRange);
+           const first=driverPlan({...a,origin},previousActors,{at:along,v:s.v},s.t,grip,s.viewRange,world);
            const entrySpeed=Math.sqrt(8*grip*Math.max(0,first.room-.1));
            a.speed=a.direction*Math.min(a.cruise,entrySpeed);
            if(entrySpeed<a.cruise)a.action='入场限速';
@@ -405,12 +497,15 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      }
      a.origin=origin;
      if(meeting)d=a.d+origin;
+     if(join!==undefined&&d>join)a.approach=join;
      a.opacity=Math.min(1,u.type==='lead'?(length-d)/8:1,(160-Math.abs(d-along))/22);
      if(['car','ambulance'].includes(u.type)){
        const from=u.oncoming?.from||0,to=u.oncoming?.to||length;
-       a.opacity*=Math.min(1,(d-from)/8,(to-d)/8);
+       a.opacity*=Math.min(1,(d-from)/8,((world&&u.oncoming?to+30:to)-d)/8);
      }
-     s.life.positions.set(i,a);s.actors.push(a);
+     s.life.positions.set(i,a);
+     if(world&&Math.abs(d-along)>160){a.opacity=0;s.life.outside.push(a)}
+     else s.actors.push(a);
      if(u.type==='ambulance'&&Math.abs(d-along)<75){
        const heard=listen(s.t,Math.abs(d-along),i);s.life.history.push(heard.confidence>.65?heard.hz:0);if(s.life.history.length>8)s.life.history.shift();
        s.siren={...heard,identified:s.life.history.includes(500)&&s.life.history.includes(750)};

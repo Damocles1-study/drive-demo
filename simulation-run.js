@@ -36,9 +36,10 @@ function createRun() {
     return true;
   }
 
-  function snapshot() {
+  function snapshot(auditWorld=false) {
     const r = current();
     const raw = serializeSnapshot(r.Network, r.Trip, r.state);
+    if (auditWorld && r.state.life.outside) raw.outside = r.state.life.outside;
     // The speed profile is a large, immutable table shared across adjacent ticks.
     // Detach it once per path, without freezing or exposing the live simulation.
     const profile = raw.preview?.profile;

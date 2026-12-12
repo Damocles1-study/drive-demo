@@ -84,31 +84,36 @@
   }
   function showDrivers(s){
     const box=$('driverLab');
-    box.hidden=s.cfg.meeting!=='traffic';
+    const world=s.cfg.meeting==='world';
+    box.hidden=!world&&s.cfg.meeting!=='traffic';
+    $('worldNote').hidden=!world;
     if(box.hidden||panel!=='audit'||!$('contactAudit').open)return;
-    const lines=s.actors.filter(a=>a.direction||a.crossWait).map(a=>{
+    const lines=s.actors.filter(a=>a.direction||a.crossWait||a.extra).map(a=>{
       const target=a.crossWait||a.target;
       const peer=s.actors.find(q=>q.id===target);
       return driverName(a)+'　'+(a.crossWait?'等待过街':a.action)+
-        (target?' · '+(peer?driverName(peer):target):'')+'　'+Math.abs(a.speed).toFixed(1)+' m/s';
+        (target?' · '+(peer?driverName(peer):target):'')+'　'+Math.abs(a.speed).toFixed(1)+' m/s'+(a.extra?' · 每圈多走 '+a.extra.toFixed(2)+' 米':'');
     });
     $('driverNow').textContent=lines.join('\n')||'当前没有活跃机动车或等候行人';
   }
   $('contactAudit').ontoggle=()=>showDrivers(currentFrame());
   // Count nose crossings from consecutive positions, independently of
   // controller actions. Never connect across disappearance or re-entry.
-  function driverReview(){
+  function driverReview(world){
     const lines=StreetLife.signals.map(q=>{
       const offset=N.roads.slice(0,q.edge.index).reduce((n,e)=>n+e.len,0);
       return {forward:offset+q.d,reverse:offset+q.reverse,phase:q.offset};
     });
     const first=new Map();
-    let last=new Map(),red=0,passes=0,yellow=0,entries=0;
+    let last=new Map(),outside=0,red=0,passes=0,yellow=0,entries=0;
     function add(f,tick){
       const next=new Map();
+      outside+=f.outside?.length||0;
       for(const a of f.actors){
         const action=a.crossWait?'等待过街':a.action;
         if(action&&!['进入','起步','巡航'].includes(action)&&!first.has(action))first.set(action,tick);
+      }
+      for(const a of world?f.actors.concat(f.outside):f.actors){
         if(!a.direction)continue;
         const at=a.d+a.origin,old=last.get(a.id);
         next.set(a.id,at);
@@ -128,7 +133,8 @@
       last=next;
     }
     function render(){
-      summary.textContent='机动车进入 '+entries+' 次，拒绝生成 '+run.life.rejected+' 车步。连续可见时越线 '+
+      summary.textContent=(world?'显示范围外累计 '+outside+' 个对象帧。':'')+
+        '机动车进入 '+entries+' 次，拒绝生成 '+run.life.rejected+' 车步。'+(world?'全段':'连续可见时')+'越线 '+
         passes+' 次，其中黄灯 '+yellow+' 次、红灯 '+red+' 次。点击下方按钮查看首次记录。';
       for(const [action,tick] of first){
         const b=document.createElement('button');
@@ -152,7 +158,8 @@
     cancelScan();
     const controller=scanning=new AbortController();
     const audit=DriveLanes.createAudit(DriveChecks.sizes);
-    const review=run.cfg.meeting==='traffic'?driverReview():null;
+    const world=run.cfg.meeting==='world';
+    const review=world||run.cfg.meeting==='traffic'?driverReview(world):null;
     const index=frameIndex();
     scan.textContent='停止复核';
     info.textContent='正在重算本段…';
@@ -162,11 +169,12 @@
           const ref=index[this.frames.length];
           if(!ref||ref.id!==f.id||ref.t!==f.t||ref.p.x!==f.p.x||ref.p.z!==f.p.z)
             throw Error('复算轨迹不一致');
-          audit.add(f);review?.add(f,this.frames.length);
+          if(world&&!Array.isArray(f.outside))throw Error('缺少显示范围外的交通记录，请刷新后重试');
+          audit.add(world?{...f,actors:f.actors.concat(f.outside)}:f);review?.add(f,this.frames.length);
           this.frames.push(f.t);
         }
       }};
-      await DriveChunks.loadReplay({...tripInput,runId:'audit-'+(++serial)},controller.signal,
+      await DriveChunks.loadReplay({...tripInput,auditWorld:world,runId:'audit-'+(++serial)},controller.signal,
         n=>info.textContent='已核查 '+n+' / '+index.length+' 帧',storage);
       if(controller!==scanning)return;
       const r=audit.report();

@@ -295,6 +295,28 @@ function createSimulation(route, stage=0) {
    if((e.type==='express'||e.type==='avenue')&&s.d<e.speed*dt&&s.lat===0)s.lat=laneGoal;
    const lateralMove=clamp(targetLane-s.lat,-dt,dt);s.lat+=lateralMove;s.brake=s.v<speed-.09;
    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
+   // The offset lane can be longer than the reference polyline. Limit
+   // station advance to the distance budget on the actual curved lane.
+   if(c.meeting==='world'&&move>0&&e.sections){
+     const budget=(speed+s.v)*dt/2;
+     function arc(step){
+       let last=p,length=0;
+       for(let i=1;i<=4;i++){
+         const q=N.drivingPoint(e,oldD+step*i/4);
+         length+=Math.hypot(q.x-last.x,q.z-last.z);
+         last=q;
+       }
+       return length;
+     }
+     if(arc(move)>budget+1e-7){
+       let lo=0,hi=move;
+       for(let i=0;i<16;i++){
+         const mid=(lo+hi)/2;
+         if(arc(mid)>budget)hi=mid;else lo=mid;
+       }
+       move=lo;
+     }
+   }
    if(s.signalStop!=null&&move>=s.signalStop-s.d){
      move=Math.max(0,s.signalStop-s.d);s.v=0;s.brake=true;s.mode='信号控制';s.reason='车头停在停止线前，等待放行';
    }
