@@ -28,7 +28,7 @@ export function sweptContact(a:Pose,b:Pose,c:Pose,d:Pose){
   for(let k=0;k<=4;k++)if(bodyContact(blend(a,b,k/4),blend(c,d,k/4)))return true
   return false
 }
-function location(p:Path,d:number,offset:number,band?:Corridor,reach=0):Pose{
+export function location(p:Path,d:number,offset:number,band?:Corridor,reach=0):Pose{
   function at(s:number):Point{
     if(band&&s>=p.length)return band.exit.at(reach+s-p.length).point
     const f=Math.max(0,Math.min(1,(-s-2.5)/8))

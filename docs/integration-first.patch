@@ -1,0 +1,182 @@
+--- a/street-life.js
++++ b/street-life.js
+@@ -19,90 +19,31 @@
+    }
+    return crossings;
+  }
+- function loopPoint(life,u,clock){
+-   let d=u.d,z,angle;
+-   // An oval with tangent semicircles at the ends gives riders and walkers room to turn.
+-   const walk=u.type==='ped',half=walk?u.roadside+.25:u.type==='dog'?3:12,r=walk?.65:u.type==='dog'?.55:1.15;
+-   const straight=2*half,arc=Math.PI*r,lap=2*(straight+arc);
+-   const t=(clock*u.v+u.phase)%lap;
+-   let x,y,yaw;
+-   if(t<straight){x=t-half;y=-r;yaw=0}
+-   else if(t<straight+arc){yaw=(t-straight)/r;x=half+r*Math.sin(yaw);y=-r*Math.cos(yaw)}
+-   else if(t<2*straight+arc){x=half-(t-straight-arc);y=r;yaw=Math.PI}
+-   else{yaw=Math.PI+(t-2*straight-arc)/r;x=-half+r*Math.sin(yaw);y=-r*Math.cos(yaw)}
+-   d+=walk?-y:x;z=walk?x:(u.roadside+(u.type==='dog'?1.9:1.4))+y;angle=yaw+(walk?Math.PI/2:0);
+-   if(life.outside&&u.type==='ebike'&&y>0){
+-     const dog=life.users.find(q=>q.type==='dog');
+-     if(dog&&Math.abs(dog.roadside-u.roadside)<1){
+-       const w=Math.max(0,Math.min(1,(10-Math.abs(d-dog.d))/4));
+-       z+=1.5*w*w*(3-2*w)*(y/r)**2;
+-     }
+-   }
+-   if(u.bypass){
+-     const route=u.bypass;
+-     ({d,z,angle}=bypassPoint(route,clock*u.v+(u.phase%route.lap)*route.length/route.lap));
+-   }
+-   return {d,z,angle};
+- }
+- // Predict unimpeded motion on each vulnerable user's own loop. No future
+- // replay samples. A later stop or retreat can invalidate this forecast.
+- function forecastConflict(life,plan,others,start){
+-   const candidates=others.filter(a=>['ped','dog','ebike'].includes(a.type)&&
+-     Math.abs(a.d+a.origin-plan.station)<55).map(a=>({
+-       a,u:life.users[Number(a.id.replace(/^\D+/,''))-1],
+-       radius:2.45+Math.hypot(...DriveChecks.sizes[a.type])/2+.55
+-     })).filter(q=>q.u);
+-   if(!candidates.length)return;
+-   let d=start,v=0;
+-   for(let step=1;d<plan.end;step++){
+-     if(step>=3){
+-       const next=Math.min(v+2*dt,4);
+-       d=Math.min(plan.end,d+dt*(v+next)/2);v=next;
+-     }
+-     const {point:[x,z]}=plan.pose(d);
+-     for(const {a,u,radius} of candidates){
+-       const q=loopPoint(life,u,u.clock+step*dt),p=point(q.d,q.z);
+-       if(Math.hypot(p.x-x,p.z-z)<radius)return a;
+-     }
+-   }
+- }
+  function crossTraffic(s,along,origin,ego,previous,stop){
+    const active=[],tick=Math.round(s.t/dt);
+    for(const [i,plan] of junctions().plans.entries()){
+      const car=s.life.crossings[i];
+      if(car.clear||plan.station-along>65)continue;
+-     if(car.noSpace){car.deferred++;continue}
+      const id='横向车'+(i+1),offset=plan.offset+19,color=phase(s.t,offset).color;
+-     const others=[{id:'自车',x:ego.x,pz:ego.z,origin,d:s.d,direction:1},...previous.filter(a=>a.id!==id)];
+-     function occupied(points,predict=false){
++     const others=[{id:'自车',x:ego.x,pz:ego.z},...previous.filter(a=>a.id!==id)];
++     function occupied(points){
+        return others.find(a=>{
+-         if(predict&&a.speed>0&&['ped','dog','ebike'].includes(a.type))return false;
+          const size=DriveChecks.sizes[a.type]||[4.5,2.05];
+          const radius=Math.hypot(...size)/2+2.45+.3;
+          return points.some(([x,z])=>(a.x-x)**2+(a.pz-z)**2<radius**2);
+        });
+      }
+      if(!car.enter){
+-       const block=occupied([plan.slots[car.slot]]);
++       const block=occupied([plan.points[0]]);
+        if(block){car.deferred++;continue}
+        car.enter=tick;
+      }
+      let action='横向等灯',target='';
+      if(!car.grant&&color==='绿'){
+        // Require the nose to cross while green, including two reaction ticks.
+-       const gap=-car.start-2.2;
+-       const delay=.4+dt*Math.ceil((gap<=4?Math.sqrt(gap):2+(gap-4)/4)/dt);
+-       if(phase(s.t+delay,offset).color!=='绿')action='等待下轮绿灯';
++       if(phase(s.t+1.2,offset).color!=='绿')action='等待下轮绿灯';
+        else{
+-         // A main-road vehicle past its own stop line retains priority
+-         // through the far line, even if temporarily stopped off our path.
+-         const committed=others.find(a=>{
+-           if(!a.direction)return false;
+-           const at=a.origin+a.d,half=(DriveChecks.sizes[a.type]?.[0]??4.5)/2;
+-           return at+half>=plan.forward&&at-half<=plan.reverse;
+-         });
+-         const path=plan.points.slice(plan.slots.length-1-car.slot);
+-         const block=committed||occupied(path,true)||forecastConflict(s.life,plan,others,car.start);
++         const block=occupied(plan.points);
+          if(block){
+            action='等待净空';target=block.id;car.blocked++;
+            car.firstBlock??={tick,target};
+@@ -225,28 +166,14 @@
+      u.oncoming=twoWay.find(q=>q.from+10<u.d&&u.d<=q.to);
+    const life={users,history:[],positions:new Map()};
+    if(independent(s)||s.cfg.meeting==='smooth')life.rejected=0;
++   if(s.cfg.meeting==='junction')life.crossings=junctions().plans.map(p=>({
++     node:p.node,d:p.start,v:0,blocked:0,deferred:0
++   }));
+    if(full(s)){
+      life.outside=[];
+      const works=users.find(u=>u.type==='works');
+      for(const u of users)if(u.type==='ped')u.bypass=walkBypass(u,works);
+    }
+-   if(s.cfg.meeting==='junction')life.crossings=junctions().plans.map(p=>{
+-     // Keep the parked body clear of the whole local loop, even when a
+-     // rider is far away at the moment this approach first becomes visible.
+-     const samples=[];
+-     for(const u of users)if(['ebike','ped','dog'].includes(u.type)&&Math.abs(u.d-p.station)<60){
+-       const clearance=2.45+Math.hypot(...DriveChecks.sizes[u.type])/2+.35;
+-       const lap=u.bypass?.length??(u.type==='ebike'?48+2*Math.PI*1.15:
+-         u.type==='dog'?12+2*Math.PI*.55:4*(u.roadside+.25)+2*Math.PI*.65);
+-       for(let d=0;d<lap;d+=.1){
+-         const q=loopPoint(life,u,d/u.v);
+-         samples.push({...point(q.d,q.z),clearance});
+-       }
+-     }
+-     const free=p.slots.findIndex(([x,z])=>samples.every(q=>Math.hypot(q.x-x,q.z-z)>q.clearance));
+-     const slot=Math.max(0,free),start=p.start-slot/2;
+-     return {node:p.node,d:start,start,slot,noSpace:free<0,v:0,blocked:0,deferred:0};
+-   });
+    return life;
+  }
+  const sampleRate=4000,block=64;
+@@ -516,7 +443,27 @@
+      }
+      let d=u.d,z,angle=0,speed=0,join;
+      if(u.type==='ped'||u.type==='ebike'||u.type==='dog'){
+-       ({d,z,angle}=loopPoint(s.life,u,clock));
++       // An oval with tangent semicircles at the ends gives riders and walkers room to turn.
++       const walk=u.type==='ped',half=walk?u.roadside+.25:u.type==='dog'?3:12,r=walk?.65:u.type==='dog'?.55:1.15;
++       const straight=2*half,arc=Math.PI*r,lap=2*(straight+arc);
++       const t=(clock*u.v+u.phase)%lap;
++       let x,y,yaw;
++       if(t<straight){x=t-half;y=-r;yaw=0}
++       else if(t<straight+arc){yaw=(t-straight)/r;x=half+r*Math.sin(yaw);y=-r*Math.cos(yaw)}
++       else if(t<2*straight+arc){x=half-(t-straight-arc);y=r;yaw=Math.PI}
++       else{yaw=Math.PI+(t-2*straight-arc)/r;x=-half+r*Math.sin(yaw);y=-r*Math.cos(yaw)}
++       d+=walk?-y:x;z=walk?x:(u.roadside+(u.type==='dog'?1.9:1.4))+y;angle=yaw+(walk?Math.PI/2:0);
++       if(world&&u.type==='ebike'&&y>0){
++         const dog=s.life.users.find(q=>q.type==='dog');
++         if(dog&&Math.abs(dog.roadside-u.roadside)<1){
++           const w=Math.max(0,Math.min(1,(10-Math.abs(d-dog.d))/4));
++           z+=1.5*w*w*(3-2*w)*(y/r)**2;
++         }
++       }
++       if(u.bypass){
++         const route=u.bypass;
++         ({d,z,angle}=bypassPoint(route,clock*u.v+(u.phase%route.lap)*route.length/route.lap));
++       }
+        speed=u.v;
+      }
+      else if(u.type==='lead'||!u.oncoming){
+--- a/src/crossing.ts
++++ b/src/crossing.ts
+@@ -50,10 +50,7 @@
+           Math.min(p.entryWidth,p.exitWidth)<1.92)continue
+       const end=band.path.length+half
+       const pose=(d:number)=>location(band.path,d,0,band,reach)
+-      const room=Math.min(24,band.entry.size-reach-half)
+-      const slots=Array.from({length:1+Math.floor((room+start)*2)},(_,i)=>pose(start-i/2).point)
+-      const points=slots.slice(1).reverse().concat(Array.from({length:Math.ceil((end-start)*2)+1},
+-        (_,i)=>pose(Math.min(end,start+i/2)).point))
++      const points=Array.from({length:Math.ceil((end-start)*2)+1},(_,i)=>pose(Math.min(end,start+i/2)).point)
+       const mainBand=follow(main,reach,graph.trace)
+       const strips=[mainBand.entry,mainBand.exit,band.entry,band.exit]
+       function inside(body:Body,l=half,w=.96){
+@@ -67,7 +64,7 @@
+       const meta={...info,reason:'可预约',side:p.id,offset:line.offset,
+         forward:offset+line.d,reverse:offset+line.reverse,start,end,
+         extended:p.entryLength<reach-start+half||p.exitLength<reach+2*half}
+-      return {...meta,plan:{...meta,pose,points,slots,inside}}
++      return {...meta,plan:{...meta,pose,points,inside}}
+     }
+     return {...info,reason:candidates.length?'横向车道空间不足':'没有独立横向冲突臂'}
+   })

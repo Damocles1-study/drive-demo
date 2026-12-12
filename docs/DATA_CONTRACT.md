@@ -91,3 +91,10 @@
 - 仅独立复核请求 `auditWorld:true` 时，Worker 通过 `run.snapshot(true)` 复制 `frame.outside`。缺此数组时全段复核报错。驾驶台合并两组检查接触和越线，仅对近处决策创建首次定位按钮。正常播放与轨迹导出不增加范围外角色。
 - [全段报告](world.json)沿用 drivers 逐趟字段，进入、退出、静止及越线均以整个已建模区间计。coverage 的 outside 是范围外对象帧，approach 是入口车帧，joined 是相邻帧由入口转入主路次数。enteredView 计机动车与行人进入近处组次数，warm 是其中上帧已在范围外更新的次数。maxEgo 为自车最大单步位移（米），steps 为可插值对象对步数。detours 按行人汇总新旧圈长 lap、original，位移和 metres（米），静止步数 wait，设定与最大步均速度 speed、maxSpeed（米每秒），步间中心线段至锥桶中心减双方外接半径的最小净空下界 clearance（米）。
 - [接缝报告](world-seams.json)的 initial、returning、unexpected 分别为没有上帧位置的首次步进、从回环进入切线段和其他近处进入。crossings 按原段界记步末 tick、自车位移 step、速度变化 dv、同 ID 对象数 common、其中最大位移 maxStep 和跟踪键前后对照 keys。只在同一投影、相同道路编号下重演一步。
+
+## 主行程路口预约
+
+- `cfg.meeting=junction` 使用全段交通的 `life.outside` 和复核协议。StreetLife.junctions() 提供 rows、plans、issues。rows 按当前路网通行顺序列出 node、station、主车道对 main、地图信号匹配 signal、原因 reason。可预约记录另有 side、offset、forward、reverse、start、end、extended。这里 start 是候车搜索起点，extended 只表示初始停车和清空长度需要相邻折线。
+- 横向车 `cross` 指 plans 的零起下标，不使用主路 direction。车心弧长 progress 自进口停止线起算，车头在 −2.2 m 越线。color 为横向当前模拟灯色。life.crossings 同序保存本车真实采用的 start、候车偏移步数 slot、noSpace、弧长 d 和速度 v，检查点不保存几何函数。
+- [逐趟复核](integration.json)中 main、other、side 是自车、周边主路车、横向车的车头越线次数。red 和 yellow 记录步末 tick。crossings 内 enter、grant、line、clear 为入场、获准、独立测得越线和驶离的帧号，缺省表示尚未发生。deferred 计入场推迟步数，blocked 计可申请绿灯期间的占用阻塞步数，firstBlock 为首次及其对象，maxWait 是最长入场至授权或行程结束的等待步数。holds 计至少一车主约束为路口预约让行的帧。egoEdge、otherEdge、sideEdge 为三类路缘警示，k 表示该步的第几个四分点。
+- [黄灯追溯](yellow.json)的 start 为首个黄灯步起点的车头距离 gap、速度大小 speed、按天气系数计算的制动距离 brake 和入口标记 entry。tick 为该步末帧，elapsed 是从首个黄灯采样到越线采样的秒差。

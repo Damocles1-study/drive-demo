@@ -184,6 +184,31 @@ try{
         [playback.tick,1774,128,frames.length-1].every(i=>
           !frames[i].outside&&JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors))
     }))
+    await page.evaluate(async route=>{
+      $('meeting').value='junction'
+      await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false})
+      pause()
+    },fixedRoutes()[0])
+    await page.click('#scanTrip')
+    await page.waitForFunction(()=>$('scanTrip').textContent==='再次复核')
+    assert.match(await page.textContent('#crossNote'),/28 个多臂路口中，5 个接入横向来车，5 辆获准，5 辆驶离/)
+    assert.match(await page.textContent('#driverTotals'),/横向越线 5 次，其中黄灯 0 次、红灯 0 次/)
+    assert.match(await page.textContent('#scanInfo'),/3542 帧 · 共 0 对接触/)
+    for(const label of ['横向获准','横向越线','横向驶离']){
+      const button=page.locator('#driverMoments button').filter({hasText:label})
+      await button.click()
+      assert.equal(await page.evaluate(()=>playback.tick),Number(await button.getAttribute('data-tick')))
+      assert.match(await page.textContent('#driverNow'),/横向车/)
+    }
+    assert.ok(await page.evaluate(()=>{
+      const sync=simulateHere({config:cfg()})
+      return !$('projectLog').open&&!playback.playing&&$('runTag').dataset.engine==='worker'&&
+        document.documentElement.scrollWidth===innerWidth&&[playback.tick,1460,2490,3200,128].every(i=>
+          JSON.stringify(frames[i].actors)===JSON.stringify(sync.frames[i].actors))
+    }))
+    if(!await page.evaluate(()=>$('laneAudit').open))await page.click('#laneAudit summary')
+    assert.match(await page.textContent('#laneRows'),/可预约/)
+    assert.match(await page.textContent('#laneRows'),/无地图信号点/)
     assert.deepEqual(errors,[])
     console.log({mobile,tick,time})
     await context.close()

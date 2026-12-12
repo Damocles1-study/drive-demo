@@ -297,7 +297,7 @@ function createSimulation(route, stage=0) {
    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
    // The offset lane can be longer than the reference polyline. Limit
    // station advance to the distance budget on the actual curved lane.
-   if(c.meeting==='world'&&move>0&&e.sections){
+   if((c.meeting==='world'||c.meeting==='junction')&&move>0&&e.sections){
      const budget=(speed+s.v)*dt/2;
      function arc(step){
        let last=p,length=0;

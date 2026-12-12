@@ -162,6 +162,11 @@ export function createLaneGraph(segments: Segment[], rules: Rule[] = [], signals
     }
     return {issues,junctions}
   }
-  return {inspect,intersection,trace,links,arcCount:arcs.size}
+  function lateral(lane:string){
+    const arc=arcs.get(lane.split('/')[0]!)!
+    return arc.offset+arc.width*arc.lanes.indexOf(lane)
+  }
+  return {inspect,intersection,trace,lateral,links,arcCount:arcs.size}
 }
 export {createAudit,sweep} from './audit'
+export {connectTraffic} from './crossing'

@@ -69,7 +69,7 @@ function createRoadside(Network) {
     }
     return true;
   }
-  function planSignals(){
+  function planSignals(skipped){
     const signals=[];
     if(!Network.surveyFrame)return signals;
     let start=0,lastStation=-Infinity;
@@ -88,17 +88,18 @@ function createRoadside(Network) {
         hits.sort((a,b)=>a.along-b.along);
         for(const {node,along} of hits){
           const [x,z]=node.p,station=edge.marks[i-1]+along;
-          if(start+station-lastStation<15)continue;
+          const skip=reason=>skipped?.push({node:x+','+z,station:start+station,reason});
+          if(start+station-lastStation<15){skip('信号间距不足 15 米');continue}
           const arms=[...node.arms.values()];
-          if(!arms.some(a=>Math.cos(a.ang-ang)<-.9))continue;
+          if(!arms.some(a=>Math.cos(a.ang-ang)<-.9)){skip('进口朝向不符');continue}
           const cross=arms.filter(a=>Math.abs(Math.sin(a.ang-ang))>.4);
-          if(!cross.length)continue;
+          if(!cross.length){skip('没有符合角度的横向道路');continue}
           const depth=Math.max(...cross.map(a=>a.width/(2*Math.abs(Math.sin(a.ang-ang)))));
           const d=station-depth-4;
-          if(d<3)continue;
+          if(d<3){skip('停止线距本路段起点不足 3 米');continue}
           const half=edge.sections[i-1].width/2;
           const p=farPole(x,z,ang,depth,half);
-          if(!p)continue;
+          if(!p){skip('灯杆净空不足');continue}
           signals.push({edge,d,reverse:station+depth+4,p,x,z,offset:Math.floor(x+z)%38});
           lastStation=start+station;
         }

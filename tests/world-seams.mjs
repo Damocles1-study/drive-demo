@@ -5,13 +5,14 @@ import {core,config,maps,read} from './fixture.mjs'
 import {fixedRoutes} from './routes.mjs'
 
 const {createSimulation,Trip:base}=core()
+const junction=process.argv.includes('--junction')
 const results=[]
 for(const [index,r] of fixedRoutes().entries()){
   const route={...r,continuous:true},parts=maps.stages(r)
   const seams=parts.slice(1).map((_,i)=>parts.slice(0,i+1).flat().length)
   for(const weather of Object.keys(base.climates)){
     const {Trip,Network}=createSimulation(route),other=createSimulation(route)
-    const s=Trip.create({...config,weather,meeting:'world'})
+    const s=Trip.create({...config,weather,meeting:junction?'junction':'world'})
     const row={index,weather,initial:0,returning:0,unexpected:[],crossings:[]}
     let oldAll=new Map(),oldView=new Set()
     while(!s.done&&s.t<1500){
@@ -59,4 +60,4 @@ console.error({initial:results.reduce((n,r)=>n+r.initial,0),returning:results.re
   maxSpeedChange:Math.max(...seams.map(q=>Math.abs(q.dv))),common:seams.reduce((n,q)=>n+q.common,0),
   maxActor:Math.max(...seams.map(q=>q.maxStep)),keys:keys.length,changed:keys.filter(([,a,b])=>a!==b).length})
 if(process.argv.includes('--collect'))process.stdout.write(json)
-else assert.deepEqual(JSON.parse(json),JSON.parse(read('docs/world-seams.json')))
+else assert.deepEqual(JSON.parse(json),JSON.parse(read(junction?'docs/integration-seams.json':'docs/world-seams.json')))

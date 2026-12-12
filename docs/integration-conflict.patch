@@ -1,0 +1,30 @@
+--- a/street-life.js
++++ b/street-life.js
+@@ -71,9 +71,8 @@
+    for(const [i,plan] of junctions().plans.entries()){
+      const car=s.life.crossings[i];
+      if(car.clear||plan.station-along>65)continue;
+-     if(car.noSpace){car.deferred++;continue}
+      const id='横向车'+(i+1),offset=plan.offset+19,color=phase(s.t,offset).color;
+-     const others=[{id:'自车',x:ego.x,pz:ego.z,origin,d:s.d,direction:1},...previous.filter(a=>a.id!==id)];
++     const others=[{id:'自车',x:ego.x,pz:ego.z},...previous.filter(a=>a.id!==id)];
+      function occupied(points,predict=false){
+        return others.find(a=>{
+          if(predict&&a.speed>0&&['ped','dog','ebike'].includes(a.type))return false;
+@@ -94,15 +93,7 @@
+        const delay=.4+dt*Math.ceil((gap<=4?Math.sqrt(gap):2+(gap-4)/4)/dt);
+        if(phase(s.t+delay,offset).color!=='绿')action='等待下轮绿灯';
+        else{
+-         // A main-road vehicle past its own stop line retains priority
+-         // through the far line, even if temporarily stopped off our path.
+-         const committed=others.find(a=>{
+-           if(!a.direction)return false;
+-           const at=a.origin+a.d,half=(DriveChecks.sizes[a.type]?.[0]??4.5)/2;
+-           return at+half>=plan.forward&&at-half<=plan.reverse;
+-         });
+-         const path=plan.points.slice(plan.slots.length-1-car.slot);
+-         const block=committed||occupied(path,true)||forecastConflict(s.life,plan,others,car.start);
++         const block=occupied(plan.points.slice(plan.slots.length-1-car.slot),true)||forecastConflict(s.life,plan,others,car.start);
+          if(block){
+            action='等待净空';target=block.id;car.blocked++;
+            car.firstBlock??={tick,target};

@@ -79,16 +79,27 @@
   const scan=$('scanTrip'),info=$('scanInfo'),scanRows=$('scanRows');
   const decisions=$('driverMoments'),summary=$('driverTotals');
   function driverName(a){
+    if(a.cross!==undefined)return a.id+' · '+a.color+'灯';
+    if(a.type==='ebike'||a.type==='dog')return a.id;
     return (a.direction>0?'同向':a.direction<0?'对向':'')+
       (a.type==='car'?'轿车':a.type==='ambulance'?'救护车':'行人')+' '+a.id.replace(/^\D+/,'');
   }
   function showDrivers(s){
     const box=$('driverLab');
-    const world=s.cfg.meeting==='world';
+    const world=['world','junction'].includes(s.cfg.meeting);
     box.hidden=!world&&s.cfg.meeting!=='traffic';
     $('worldNote').hidden=!world;
     if(box.hidden||panel!=='audit'||!$('contactAudit').open)return;
-    const lines=s.actors.filter(a=>a.direction||a.crossWait||a.extra).map(a=>{
+    const note=$('crossNote');
+    note.hidden=s.cfg.meeting!=='junction';
+    if(!note.hidden&&!pendingTrip){
+      const {rows,plans}=StreetLife.junctions(),cars=run.life.crossings;
+      note.textContent=rows.length?'本段 '+rows.length+' 个多臂路口中，'+plans.length+' 个接入横向来车，'+
+        cars.filter(c=>c.grant).length+' 辆获准，'+cars.filter(c=>c.clear).length+' 辆驶离。'+
+        '横向绿灯与主路绿灯相隔 19 秒，使用仿真位置检查净空。下方路口列表列出未接入原因。':
+        '本段没有可匹配的上海离线路口，沿用全段交通。';
+    }
+    const lines=s.actors.filter(a=>a.cross!==undefined||a.direction||a.crossWait||a.extra).map(a=>{
       const target=a.crossWait||a.target;
       const peer=s.actors.find(q=>q.id===target);
       return driverName(a)+'　'+(a.crossWait?'等待过街':a.action)+
@@ -105,6 +116,8 @@
       return {forward:offset+q.d,reverse:offset+q.reverse,phase:q.offset};
     });
     const first=new Map();
+    const plans=run.life.crossings?StreetLife.junctions().plans:[];
+    let side=0,sideRed=0,sideYellow=0;
     let last=new Map(),outside=0,red=0,passes=0,yellow=0,entries=0;
     function add(f,tick){
       const next=new Map();
@@ -114,6 +127,18 @@
         if(action&&!['进入','起步','巡航'].includes(action)&&!first.has(action))first.set(action,tick);
       }
       for(const a of world?f.actors.concat(f.outside):f.actors){
+        if(a.cross!==undefined){
+          const old=last.get(a.id);
+          next.set(a.id,a.progress);
+          if(old!==undefined&&old< -2.2&&a.progress>=-2.2){
+            side++;
+            const color=StreetLife.phase(f.t,plans[a.cross].offset+19).color;
+            if(color==='红')sideRed++;
+            if(color==='黄')sideYellow++;
+            if(!first.has('横向越线'))first.set('横向越线',tick);
+          }
+          continue;
+        }
         if(!a.direction)continue;
         const at=a.d+a.origin,old=last.get(a.id);
         next.set(a.id,at);
@@ -134,8 +159,10 @@
     }
     function render(){
       summary.textContent=(world?'显示范围外累计 '+outside+' 个对象帧。':'')+
-        '机动车进入 '+entries+' 次，拒绝生成 '+run.life.rejected+' 车步。'+(world?'全段':'连续可见时')+'越线 '+
-        passes+' 次，其中黄灯 '+yellow+' 次、红灯 '+red+' 次。点击下方按钮查看首次记录。';
+        (plans.length?'主路':'')+'机动车进入 '+entries+' 次，拒绝生成 '+run.life.rejected+' 车步。'+(world?'全段':'连续可见时')+'越线 '+
+        passes+' 次，其中黄灯 '+yellow+' 次、红灯 '+red+' 次。'+
+        (plans.length?'横向越线 '+side+' 次，其中黄灯 '+sideYellow+' 次、红灯 '+sideRed+' 次。':'')+
+        '点击下方按钮查看首次记录。';
       for(const [action,tick] of first){
         const b=document.createElement('button');
         b.textContent=action+' · '+playback.simSeconds(tick/5).toFixed(1)+' s';
@@ -158,7 +185,7 @@
     cancelScan();
     const controller=scanning=new AbortController();
     const audit=DriveLanes.createAudit(DriveChecks.sizes);
-    const world=run.cfg.meeting==='world';
+    const world=['world','junction'].includes(run.cfg.meeting);
     const review=world||run.cfg.meeting==='traffic'?driverReview(world):null;
     const index=frameIndex();
     scan.textContent='停止复核';
@@ -379,8 +406,16 @@
       box.append(button);
     }
     for(const {reason,at} of issues)add(at,at.name,labels[reason]);
-    for(const j of junctions)add(j.at,j.from===j.at.name?j.from:j.from+' → '+j.at.name,
-      j.movement+' · '+j.degree+' 个路口分支 · 本方向 '+j.entry+' → '+j.exit+' 车道',j);
+    const rows=run.life.crossings?StreetLife.junctions().rows:[];
+    const skipped=[];
+    if(rows.length)Roadside.planSignals(skipped);
+    function status(row){
+      if(!row)return '';
+      const detail=skipped.find(q=>q.node===row.node&&Math.abs(q.station-row.station)<.05);
+      return ' · '+(row.reason==='主行程未设对应灯'&&detail?detail.reason:row.reason);
+    }
+    for(const [i,j] of junctions.entries())add(j.at,j.from===j.at.name?j.from:j.from+' → '+j.at.name,
+      j.movement+' · '+j.degree+' 个路口分支 · 本方向 '+j.entry+' → '+j.exit+' 车道'+status(rows[i]),j);
   }
   $('shortExample').onclick=()=>{
     graph??=DriveLanes.createLaneGraph(Routes.surveySegments(),[],ShanghaiData.signals);

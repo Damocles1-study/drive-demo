@@ -461,21 +461,21 @@ var DriveLanes = (function(exports) {
 		};
 	}
 	// src/meeting.ts
-	var half = 2.2;
+	var half$1 = 2.2;
 	var side = .96;
 	var dt = .2;
 	var wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 	var gap$1 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 	function bodyContact(a, b) {
 		const dx = a.point[0] - b.point[0], dy = a.point[1] - b.point[1];
-		if (Math.hypot(dx, dy) > 2 * Math.hypot(half, side)) return false;
+		if (Math.hypot(dx, dy) > 2 * Math.hypot(half$1, side)) return false;
 		for (const angle of [
 			a.angle,
 			b.angle,
 			a.angle + Math.PI / 2,
 			b.angle + Math.PI / 2
 		]) {
-			const reach = (p) => half * Math.abs(Math.cos(angle - p.angle)) + side * Math.abs(Math.sin(angle - p.angle));
+			const reach = (p) => half$1 * Math.abs(Math.cos(angle - p.angle)) + side * Math.abs(Math.sin(angle - p.angle));
 			if (Math.abs(dx * Math.cos(angle) + dy * Math.sin(angle)) > reach(a) + reach(b)) return false;
 		}
 		return true;
@@ -530,14 +530,14 @@ var DriveLanes = (function(exports) {
 		const start = (p) => needsStrip(p) ? 10.5 : 2.75;
 		const last = (p) => start(p) + (depth - 1) * 6;
 		const setback = Math.max(...paths.map(last));
-		const exit = (p) => Math.max(half, ...paths.filter((q) => opposing(q, p)).map((q) => last(q) + 2 * half + 1));
-		const short = paths.some((p) => p.entryLength < model.reach + last(p) + half || p.exitLength < model.reach + exit(p) + half || Math.min(p.entryWidth, p.exitWidth) < 2 * side);
+		const exit = (p) => Math.max(half$1, ...paths.filter((q) => opposing(q, p)).map((q) => last(q) + 2 * half$1 + 1));
+		const short = paths.some((p) => p.entryLength < model.reach + last(p) + half$1 || p.exitLength < model.reach + exit(p) + half$1 || Math.min(p.entryWidth, p.exitWidth) < 2 * side);
 		const limits = bands.flatMap(({ path: p, entry, exit: out }) => [{
 			arm: entry,
-			need: model.reach + last(p) + half
+			need: model.reach + last(p) + half$1
 		}, {
 			arm: out,
-			need: model.reach + exit(p) + half
+			need: model.reach + exit(p) + half$1
 		}]);
 		const stop = limits.find((q) => q.arm.size < q.need);
 		const issue = short ? "可用路段不足" + (stop ? " · " + stop.arm.reason + "，缺 " + (stop.need - stop.arm.size).toFixed(1) + " 米" : "") : bay.some(Boolean) && !strip ? "缺少避让空间" : "";
@@ -580,7 +580,7 @@ var DriveLanes = (function(exports) {
 			for (const x of [
 				-2.2,
 				0,
-				half
+				half$1
 			]) for (const y of [
 				-.96,
 				0,
@@ -604,7 +604,7 @@ var DriveLanes = (function(exports) {
 			z: p.point[1],
 			h: 0,
 			ang: p.angle,
-			l: half,
+			l: half$1,
 			w: side
 		});
 		const hits = /* @__PURE__ */ new Set(), uncertain = /* @__PURE__ */ new Set();
@@ -615,7 +615,7 @@ var DriveLanes = (function(exports) {
 				owner = cars.findIndex((c, i) => {
 					if (c.cleared || before[i].color !== "绿" || -c.d > visibility) return false;
 					if (cars.some((q) => q.approach === c.approach && q.row < c.row && !q.cleared)) return false;
-					const distance = -c.d - half + (c.offset ? .6 : 0);
+					const distance = -c.d - half$1 + (c.offset ? .6 : 0);
 					const seconds = distance <= 4 ? Math.sqrt(distance) : 2 + (distance - 4) / 4;
 					return tick % 60 + c.delay + Math.ceil(seconds / dt) < 40;
 				});
@@ -635,7 +635,7 @@ var DriveLanes = (function(exports) {
 					if (step > 0) delta *= distance / step;
 				}
 				const d = search ? Math.min(c.d + delta, c.p.length + exit(c.p)) : c.d + delta;
-				if (c.d + half <= 0 && d + half > 0) events.push({
+				if (c.d + half$1 <= 0 && d + half$1 > 0) events.push({
 					tick,
 					kind: before[owner].color,
 					id: c.id
@@ -695,6 +695,128 @@ var DriveLanes = (function(exports) {
 				width: arm.width,
 				added
 			}))
+		};
+	}
+	// src/crossing.ts
+	var start = -2.75;
+	var half = 2.2;
+	var arm = (s) => s.slice(0, -1);
+	function connectTraffic(graph, roads, signals) {
+		let base = 0;
+		const starts = /* @__PURE__ */ new Map();
+		const pieces = roads.flatMap((e) => {
+			starts.set(e.id, base);
+			base += e.len;
+			return e.pts.slice(1).map((b, i) => ({
+				id: e.ids[i],
+				a: e.pts[i],
+				b,
+				road: e.id,
+				d: e.marks[i],
+				name: e.name,
+				center: e.sections[i].center
+			}));
+		});
+		const { junctions, issues } = graph.inspect(pieces);
+		const rows = junctions.map(({ node, at, pairs, signal }) => {
+			const station = starts.get(at.road) + at.d;
+			const index = pieces.indexOf(at);
+			const pair = pairs.find(([a, b]) => Math.abs(graph.lateral(a) - pieces[index - 1].center) < 1e-6 && Math.abs(graph.lateral(b) - pieces[index].center) < 1e-6);
+			const line = signals.find((q) => q.x + "," + q.z === node && Math.abs(starts.get(q.edge.id) + (q.d + q.reverse) / 2 - station) < .05);
+			const info = {
+				station,
+				node,
+				main: pair?.join(">") ?? "",
+				signal
+			};
+			if (!signal) return {
+				...info,
+				reason: "无地图信号点"
+			};
+			if (!line) return {
+				...info,
+				reason: "主行程未设对应灯"
+			};
+			if (!pair) return {
+				...info,
+				reason: "主车道偏移不符"
+			};
+			const model = graph.intersection(node), id = info.main;
+			const main = model.paths.find((p) => p.id === id);
+			if (!main) return {
+				...info,
+				reason: "主转向未建模"
+			};
+			const shared = [arm(main.entry), arm(main.exit)];
+			const conflicts = new Set(model.zones.flatMap((z) => z.a === id ? [z.b] : z.b === id ? [z.a] : []));
+			const candidates = model.paths.filter((p) => conflicts.has(p.id) && !shared.includes(arm(p.entry)) && !shared.includes(arm(p.exit))).sort((a, b) => Math.cos(b.inAngle - b.outAngle) - Math.cos(a.inAngle - a.outAngle));
+			const { reach } = model;
+			for (const p of candidates) {
+				const band = follow(p, reach, graph.trace);
+				if (band.entry.size < reach - start + half || band.exit.size < reach + 2 * half || Math.min(p.entryWidth, p.exitWidth) < 1.92) continue;
+				const end = band.path.length + half;
+				const pose = (d) => location(band.path, d, 0, band, reach);
+				const room = Math.min(24, band.entry.size - reach - half);
+				const slots = Array.from({ length: 1 + Math.floor((room + start) * 2) }, (_, i) => pose(start - i / 2).point);
+				const points = slots.slice(1).reverse().concat(Array.from({ length: Math.ceil((end - start) * 2) + 1 }, (_, i) => pose(Math.min(end, start + i / 2)).point));
+				const mainBand = follow(main, reach, graph.trace);
+				const strips = [
+					mainBand.entry,
+					mainBand.exit,
+					band.entry,
+					band.exit
+				];
+				function inside(body, l = half, w = .96) {
+					for (const x of [
+						-l,
+						0,
+						l
+					]) for (const y of [
+						-w,
+						0,
+						w
+					]) {
+						const q = shift([body.x, body.pz], body.ang, x, y);
+						if (!strips.some((strip) => strip.contains(q, 1e400))) return false;
+					}
+					return true;
+				}
+				const offset = starts.get(line.edge.id);
+				const meta = {
+					...info,
+					reason: "可预约",
+					side: p.id,
+					offset: line.offset,
+					forward: offset + line.d,
+					reverse: offset + line.reverse,
+					start,
+					end,
+					extended: p.entryLength < reach - start + half || p.exitLength < reach + 2 * half
+				};
+				return {
+					...meta,
+					plan: {
+						...meta,
+						pose,
+						points,
+						slots,
+						inside
+					}
+				};
+			}
+			return {
+				...info,
+				reason: candidates.length ? "横向车道空间不足" : "没有独立横向冲突臂"
+			};
+		});
+		return {
+			issues,
+			rows: rows.map((row) => {
+				if (!("plan" in row)) return row;
+				const { plan, ...info } = row;
+				return info;
+			}),
+			plans: rows.flatMap((row) => "plan" in row ? [row.plan] : [])
 		};
 	}
 	// src/lanes.ts
@@ -899,10 +1021,15 @@ var DriveLanes = (function(exports) {
 				junctions
 			};
 		}
+		function lateral(lane) {
+			const arc = arcs.get(lane.split("/")[0]);
+			return arc.offset + arc.width * arc.lanes.indexOf(lane);
+		}
 		return {
 			inspect,
 			intersection,
 			trace,
+			lateral,
 			links,
 			arcCount: arcs.size
 		};
@@ -910,6 +1037,7 @@ var DriveLanes = (function(exports) {
 	exports.bodyContact = bodyContact;
 	exports.checkPhases = checkPhases;
 	exports.compare = compare;
+	exports.connectTraffic = connectTraffic;
 	exports.contact = contact;
 	exports.createAudit = createAudit;
 	exports.createLaneGraph = createLaneGraph;
