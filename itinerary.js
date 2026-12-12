@@ -37,27 +37,12 @@ const Trip=(()=>{
    s.prevId=s.id;s.prevLat=s.lat;s.id=s.path[0];s.d=0;s.dir=1;s.startTime=s.t;s.local={};s.marking='中心实线';s.history.push(s.id);s.lat=s.id==='bay'?0:lane(N.byId[s.id]);
    record(s,'导航',N.byId[s.id].name+' · '+(via?'途经'+N.nodes[via][2]:'前往'+N.nodes[c.dest][2]));
  }
- function lane(e){return ['express','avenue','ramp'].includes(e.type)?4.9:e.type==='alley'?1.1:1.65}
+ function lane(e,d=0){if(e.sections)return N.section(e,d).center;return ['express','avenue','ramp'].includes(e.type)?4.9:e.type==='alley'?1.1:1.65}
  function offset(s,e){
    return s.lat*(e.type==='garage'?Math.min(1,s.d/7):e.type==='park'?Math.min(1,(e.len-s.d)/7):1);
  }
  function pose(s){
-   const e=N.byId[s.id],p=N.sample(e,s.d,offset(s,e));
-   if(!s.dock&&!s.uturn&&s.dir===1){
-     const R=5,nearEnd=s.d>e.len-R&&s.path.length>1,nearStart=s.d<R&&s.prevId&&N.byId[s.prevId].b===e.a;
-     if(nearEnd||nearStart){
-       const a=nearEnd?e:N.byId[s.prevId],b=nearEnd?N.byId[s.path[1]]:e;
-       const la=nearEnd?s.lat:s.prevLat,lb=nearEnd?lane(b):s.lat;
-       const i=N.sample(a,a.len-R,la),k=N.sample(b,R,lb),j=N.sample(a,a.len,la);
-       // Intersect the incoming and outgoing lane tangents for a continuous turn.
-       const dx=Math.cos(i.ang),dz=Math.sin(i.ang),ex=Math.cos(k.ang),ez=Math.sin(k.ang),det=dx*ez-dz*ex;
-       if(Math.abs(det)>.12){const t=clamp(((k.x-i.x)*ez-(k.z-i.z)*ex)/det,0,2*R);j.x=i.x+dx*t;j.z=i.z+dz*t}
-       else {j.x=(i.x+k.x)/2;j.z=(i.z+k.z)/2}
-       const u=nearEnd?(s.d-e.len+R)/(2*R):.5+s.d/(2*R);
-       for(const axis of ['x','z','h'])p[axis]=(1-u)**2*i[axis]+2*u*(1-u)*j[axis]+u*u*k[axis];
-       p.ang=Math.atan2((1-u)*(j.z-i.z)+u*(k.z-j.z),(1-u)*(j.x-i.x)+u*(k.x-j.x));
-     }
-   }
+   const e=N.byId[s.id],p=e.sections?N.drivingPoint(e,s.d):N.laneSample(e,s.d,offset(s,e));
    if(s.dir<0){p.ang+=Math.PI;p.z+=Math.cos(p.ang)*2.25;p.x-=Math.sin(p.ang)*2.25}
    if(s.uturn){const f=clamp((s.t-s.uturn)/4,0,1),r=1.125,a=p.ang;
      p.x+=r*(Math.sin(Math.PI*f)*Math.cos(a)+(1-Math.cos(Math.PI*f))*Math.sin(a));
@@ -122,7 +107,7 @@ const Trip=(()=>{
    const decel=4.6*cl[2]*(suv?.92:1);
    function stop(line,action,cause){limit(Math.sqrt(2*decel*.58*Math.max(0,line-s.d-.7-s.v*.42)),action,cause)}
    function segment(name,a,b){if(s.d>=a&&s.d<=b)s.marks.push(name)}
-   const laneGoal=lane(e);let targetLane=laneGoal;
+   const laneGoal=lane(e,s.d);if(e.sections)s.lat=laneGoal;let targetLane=laneGoal;
    if(s.autoDest&&s.t<8&&s.history.length===1){s.gear='P';s.v=0;s.mode='等待出发确认';s.reason='8 仿真秒内可指定目的地，超时使用推荐停车场';return}
    if(s.service&&s.t<s.until){s.gear='P';s.v=0;s.mode=s.service;s.reason='驻车计时，完成后继续导航';
      if(s.service==='补能')s.energy=Math.min(65,s.energyStart+(65-s.energyStart)*(1-(s.until-s.t)/(s.cfg.stop==='none'?12:21)));
@@ -305,6 +290,9 @@ const Trip=(()=>{
    if((e.type==='express'||e.type==='avenue')&&s.d<e.speed*dt&&s.lat===0)s.lat=laneGoal;
    const lateralMove=clamp(targetLane-s.lat,-dt,dt);s.lat+=lateralMove;s.brake=s.v<speed-.09;
    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
+   if(s.signalStop!=null&&move>=s.signalStop-s.d){
+     move=Math.max(0,s.signalStop-s.d);s.v=0;s.brake=true;s.mode='信号控制';s.reason='车头停在停止线前，等待放行';
+   }
    // Check the steered pose at the next tick, including the curved connector at a junction.
    if(move>0){
      s.d+=move;const ahead=pose(s);s.d=oldD;

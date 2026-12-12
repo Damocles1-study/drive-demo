@@ -9,5 +9,18 @@ const DriveChecks=(()=>{
      return Math.abs(dx*Math.cos(a)+dz*Math.sin(a))<ego+other-.035;
    });
  }
- return {contact};
+ // Project all four corners onto the current straight road cross-section.
+ function laneEnvelope(e,d,p,body){
+   const q=Network.section(e,d),ref=Network.sample(e,d,q.center);
+   const sn=Math.sin(ref.ang),cs=Math.cos(ref.ang),angle=p.ang-ref.ang;
+   const lateral=-(p.x-ref.x)*sn+(p.z-ref.z)*cs;
+   const width=body==='suv'?2.05:1.92;
+   const extent=2.25*Math.abs(Math.sin(angle))+width/2*Math.abs(Math.cos(angle));
+   const straight=[-3,0,3].every(n=>{
+     const section=Network.section(e,d+n),tangent=Network.drivingPoint(e,d+n);
+     return section===q&&Math.cos(tangent.ang-ref.ang)>.9999&&Math.abs(-(tangent.x-ref.x)*sn+(tangent.z-ref.z)*cs)<.03;
+   })&&d>=3&&d<=e.len-3;
+   return {width,lateral,angle,left:q.laneWidth/2+lateral-extent,right:q.laneWidth/2-lateral-extent,straight,section:q};
+ }
+ return {contact,laneEnvelope,sizes};
 })();

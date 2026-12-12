@@ -9,15 +9,15 @@ const Routes = (() => {
     if(!graph.has(a))graph.set(a,[]);
     graph.get(a).push({a,b,id,name,length});
   }
-  function addRoad(name,one,pts){
+  function addRoad(name,one,pts,width=9){
     for(let i=1;i<pts.length;i++){
       const a=pts[i-1],b=pts[i],length=distance(a,b);if(length<.2)continue;
       const id=segments.length,from=a.join(','),to=b.join(',');
-      segments.push({a,b,from,to,length,one,name:name||'街区支路',id});
+      segments.push({a,b,from,to,length,one,width,name:name||'街区支路',id});
       link(from,to,id,name,length);if(!one)link(to,from,id,name,length);
     }
   }
-  for(const [type,name,,one,pts] of ShanghaiData.roads)if(!foot.has(type))addRoad(name,one,pts);
+  for(const [type,name,width,one,pts] of ShanghaiData.roads)if(!foot.has(type))addRoad(name,one,pts,width);
   const localCount=segments.length;
   const inSurvey=p=>Math.abs(p[0]-origin[0])<.0127&&Math.abs(p[1]-origin[1])<.0092;
   function snap(ll,regional){
@@ -90,5 +90,28 @@ const Routes = (() => {
     }
     return result;
   }
-  return {geo:geographic,project,offline,random,stages};
+  function crossSection(width,one){
+    const count=width<5.9?1:one?Math.max(1,Math.round(width/3.2)):2*Math.max(1,Math.round(width/7));
+    const laneWidth=width/count,center=(Math.floor(count/2)+.5)*laneWidth-width/2;
+    return {width,one:!!one,count,laneWidth,center};
+  }
+  function sectionFor(id,a,b,name){
+    let segment=segments[id];
+    if(!segment&&Math.abs(a[0])<1250&&Math.abs(a[1])<1050){
+      // Older lessons and online routes can lack OSM IDs. Match position and tangent once.
+      const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      let best=4;
+      for(let i=0;i<localCount;i++){
+        const s=segments[i],dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1];
+        const alignment=(dx*Math.cos(ang)+dz*Math.sin(ang))/s.length;
+        if((s.one?alignment:Math.abs(alignment))<.90)continue;
+        const f=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/s.length**2));
+        const score=Math.hypot(x-s.a[0]-f*dx,z-s.a[1]-f*dz)+(s.name===name?0:1);
+        if(score<best){best=score;segment=s}
+      }
+    }
+    return crossSection(segment?.width||9,segment?.one||false);
+  }
+  function roadWidth(edge,d){return Network.section(edge,d).width}
+  return {roadWidth,crossSection,sectionFor,geo:geographic,project,offline,random,stages};
 })();

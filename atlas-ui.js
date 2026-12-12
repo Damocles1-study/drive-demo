@@ -10,7 +10,7 @@ const controls=$('settings');
 for(const [id,[label,choices]] of Object.entries(fields)){const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');sel.id=id;
  for(const [value,name] of Object.entries(choices))sel.add(new Option(name,value));sel.value=Tp.defaults[id];l.append(sel);controls.append(l)}
 let scene;try{scene=makeAtlasWorld($('world'))}catch(err){$('err').hidden=false;console.error(err)}
-let frames=[],events=[],run,idx=0,playing=false,raf=0,last=0,carry=0,view='driver',reconstruct=false,eventRows=[],learned={};
+let frames=[],events=[],run,idx=0,playing=false,raf=0,last=0,carry=0,view=matchMedia('(min-width:1100px)').matches?'dual':'driver',reconstruct=false,eventRows=[],learned={};
 try{learned=JSON.parse(localStorage.getItem('atlasTravelCosts')||'{}')||{}}catch{}
 function shuffleSeed(){$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0]||1}
 shuffleSeed();
@@ -60,13 +60,55 @@ function map(s){
  const metres=[5,10,20,50,100,200,500].find(m=>m*scale>=38)||500;
  g.fillStyle='#5c7378';g.fillRect(10,h-10,metres*scale,2);g.fillText(metres+' m',10,h-15);
 }
+function drawWorld(frame){
+ if(!scene)return;
+ if(view==='dual'||view==='display'){
+   const actorTrails=frame.actors.filter(a=>a.type!=='cone').slice(0,24).map(a=>{
+     const points=[a];
+     for(let i=idx-1;i>=0&&i>=idx-15;i--){
+       const last=frames[i].actors.find(q=>q.id===a.id);if(!last)break;
+       points.push(last);
+     }
+     return points;
+   });
+   frame={...frame,actorTrails};
+ }
+ scene.draw(frame,view,reconstruct);
+}
+function drawCabPreview(s){
+ const g=$('cabPreview').getContext('2d'),p=s.p,ax=Math.cos(p.ang),az=Math.sin(p.ang);
+ const project=(x,z)=>{
+   const dx=x-p.x,dz=z-p.z,forward=dx*ax+dz*az,side=dz*ax-dx*az;
+   const scale=155/Math.max(1,forward+12);
+   return [100+side*scale,19+5.4*scale,forward,scale];
+ };
+ g.fillStyle='#1c3037';g.fillRect(0,0,200,108);
+ let j=0,d=s.d;const route=s.path.length?s.path:[s.id];
+ g.beginPath();
+ for(let i=0;i<35;i++,d+=1.6){
+   let edge=N.byId[route[j]];
+   while(d>edge.len&&j+1<route.length){d-=edge.len;edge=N.byId[route[++j]]}
+   const q=N.drivingPoint(edge,d),[x,y]=project(q.x,q.z);
+   if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+ }
+ g.strokeStyle='#59aafa';g.lineWidth=5;g.stroke();
+ for(const a of s.tracks){
+   const [x,y,forward,scale]=project(a.x,a.pz);
+   if(forward<1||forward>70)continue;
+   g.fillStyle='#eac992';g.fillRect(x-scale*.5,y-scale,Math.max(3,scale),Math.max(3,scale));
+ }
+ g.fillStyle='#e5f2ee';g.fillRect(93,78,14,19);
+}
+$('openDisplay').onclick=()=>document.querySelector('[data-view="display"]').click();
 function draw(render=true){
- const s=frames[idx];if(!s)return;if(render)scene?.draw(s,view,reconstruct);if(!$('navigation').hidden)map(s);$('scrub').value=idx;
+ const s=frames[idx];if(!s)return;if(render)drawWorld(s);if(!$('navigation').hidden)map(s);$('scrub').value=idx;
  ObservationView.update(s);
  window.updateCockpit?.(s);
  TrackingView.update(s);
  $('runTag').textContent='种子 '+s.cfg.seed;
- $('cab').hidden=view!=='driver';$('cab').style.right=reconstruct?'37%':'0';
+ $('cab').hidden=!['driver','dual'].includes(view);$('cab').style.right=view==='dual'?'42%':reconstruct?'37%':'0';
+ if(!$('cab').hidden)drawCabPreview(s);
+ $('displayTag').hidden=view!=='display'&&view!=='dual';
  $('cabSpeed').textContent=Math.round(s.v*3.6);$('cabGear').textContent=s.gear;$('cabMode').textContent=s.mode;
  $('sensorState').textContent=fields.sensor[1][s.cfg.sensor];
  $('trackState').textContent=(s.sight?.faces.length||0)+' 栋建筑 · '+s.tracks.length+' 个交通目标';
@@ -104,7 +146,7 @@ function renderBetween(a,b,u){
    const n=b.actors.find(o=>o.id===actor.id);
    return n?{...actor,x:mix(actor.x,n.x),y:mix(actor.y,n.y),pz:mix(actor.pz,n.pz),ang:angle(actor.ang,n.ang,u)}:actor;
  });
- scene?.draw({...a,p,actors,t:mix(a.t,b.t),km:mix(a.km,b.km)},view,reconstruct);
+ drawWorld({...a,p,actors,t:mix(a.t,b.t),km:mix(a.km,b.km)});
 }
 let statsAt=0,renderCount=0;
 function tick(now){
@@ -145,8 +187,8 @@ mapCanvas.onpointerup=e=>{
  for(const m of marks){const d=Math.hypot(m.x-x,m.z-z);if(d<radius){closest=m;radius=d}}
  if(closest)ObservationView.choose(closest.id);
 };
-$('vision').onclick=()=>{reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
-document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
+$('vision').onclick=()=>{if(view==='dual')document.querySelector('[data-view="driver"]').click();reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
+document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
 $('world').addEventListener('orbit',()=>{if(['chase','detail','inside'].includes(view))draw()});for(const key of Object.keys(fields))$(key).onchange=()=>{
  const resume=playing;$('preset').value='custom';
  mapCenter=null;build();if(resume)start()

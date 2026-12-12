@@ -37,25 +37,58 @@ const District = (() => {
       }
       if(!vertices.length)return;
       const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
-      const mat=new T.MeshBasicMaterial({color,side:T.DoubleSide});group.add(new T.Mesh(geo,mat));
+      const mat=new T.MeshBasicMaterial({color,side:T.DoubleSide});
+      if(polys===ShanghaiData.asphalt){
+        const cv=document.createElement('canvas');cv.width=cv.height=128;
+        const ctx=cv.getContext('2d'),grain=ctx.createImageData(128,128);let seed=21;
+        for(let i=0;i<grain.data.length;i+=4){
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          const v=207+(seed>>>27);grain.data.set([v,v,v,255],i);
+        }
+        ctx.putImageData(grain,0,0);const texture=new T.CanvasTexture(cv);
+        texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=T.SRGBColorSpace;
+        const uv=[];for(let i=0;i<vertices.length;i+=3)uv.push(vertices[i]/3,vertices[i+2]/3);
+        geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));mat.map=texture;
+      }
+      group.add(new T.Mesh(geo,mat));
     }
 
     surface(ShanghaiData.asphalt,.02,0x576269);surface(ShanghaiData.walk,.032,0xcac7bc);surface(ShanghaiData.water,.004,0x76a5b5);surface(ShanghaiData.grass,.008,0x9db494);
     // Dashed lane dividers stop before each street junction.
-    const markings=[];
+    const markings=[],centrelines=[],junctions=new Map();
+    for(const [type,,width,,pts] of ShanghaiData.roads){
+      if(footTypes.has(type))continue;
+      for(let i=0;i<pts.length;i++){
+        const key=pts[i].join(','),entry=junctions.get(key)||{degree:0,width:0};
+        entry.degree+=(i>0)+(i<pts.length-1);entry.width=Math.max(width,entry.width);junctions.set(key,entry);
+      }
+    }
+    function inset(p,endpoint){
+      const node=junctions.get(p.join(','));
+      return node.degree>2?node.width/2+1.5:endpoint?4:0;
+    }
     for(const [type,,width,one,pts] of ShanghaiData.roads){
       if(footTypes.has(type)||width<5.9)continue;
-      const lanes=Math.max(2,Math.round(width/3.4));
+      const lanes=Routes.crossSection(width,one).count;
       for(let n=1;n<pts.length;n++){
        const a=pts[n-1],b=pts[n],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
-       for(let lane=1;lane<lanes;lane++)for(let d=n===1?6:1;d<len-(n===pts.length-1?6:1);d+=8){
-        const offset=lane*width/lanes-width/2;
+       const start=inset(a,n===1),end=len-inset(b,n===pts.length-1);
+       if(end<=start)continue;
+       if(!one){
+         for(const offset of [-.13,.13])for(const [along,side] of [[start,-.055],[end,-.055],[end,.055],[start,-.055],[end,.055],[start,.055]]){
+           centrelines.push(a[0]+along*dx/len-(offset+side)*dz/len,.055,a[1]+along*dz/len+(offset+side)*dx/len);
+         }
+       }
+       for(let lane=1;lane<lanes;lane++)for(let d=start;d<end-.2;d+=8){
+        const offset=lane*width/lanes-width/2;if(!one&&Math.abs(offset)<.2)continue;
         for(const [along,side] of [[0,-.07],[2.8,-.07],[2.8,.07],[0,-.07],[2.8,.07],[0,.07]]){
-         markings.push(a[0]+(d+along)*dx/len-(offset+side)*dz/len,.052,a[1]+(d+along)*dz/len+(offset+side)*dx/len);
+         markings.push(a[0]+Math.min(end,d+along)*dx/len-(offset+side)*dz/len,.052,a[1]+Math.min(end,d+along)*dz/len+(offset+side)*dx/len);
         }
        }
       }
     }
+    const centre=new T.BufferGeometry();centre.setAttribute('position',new T.Float32BufferAttribute(centrelines,3));
+    group.add(new T.Mesh(centre,new T.MeshBasicMaterial({color:0xe6bd65,side:T.DoubleSide})));
     const stripes=new T.BufferGeometry();stripes.setAttribute('position',new T.Float32BufferAttribute(markings,3));
     group.add(new T.Mesh(stripes,new T.MeshBasicMaterial({color:0xe7e3d3,side:T.DoubleSide})));
     const facade=document.createElement('canvas');facade.width=96;facade.height=96;const g=facade.getContext('2d');

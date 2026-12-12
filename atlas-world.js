@@ -52,13 +52,24 @@ function makeAtlasWorld(canvas,reuse){
    el.dataset.n=i;if(el.textContent!==name)el.textContent=name;
   });
  }
+ const shadowSites=[];
  const treeGeo=new T.IcosahedronGeometry(1,1);
- function tree(e,d,z,i){const p=N.sample(e,d,z);box(p.x,1.5,p.z,.25,3,.25,0x7f715e);const m=k.mesh(fixed,treeGeo,i%2?0x79977f:0x91a57c,p.x,3.5,p.z);m.scale.set(1.65,2,1.55)}
+ function canopy(x,z,i){
+   const size=1+.2*Math.sin(x+z);shadowSites.push([x,z,size]);
+   box(x,1.65,z,.23,3.3,.25,0x6d6154);
+   for(let j=0;j<5;j++){
+     const theta=j*2.4+i;
+     const m=k.mesh(fixed,treeGeo,[0x526d46,0x647d4a,0x759259,0x819855,0x718c54][j],
+       x+(j?Math.cos(theta)*1.04:0),3.55+(j===0?1.2:.28*Math.sin(theta)),z+(j?Math.sin(theta):0));
+     m.rotation.y=theta;m.scale.set(1.38*size,(j===0?1.9:1.55)*size,1.34*size);
+   }
+ }
+ function tree(e,d,z,i){const p=N.sample(e,d,z);canopy(p.x,p.z,i)}
  const within=e=>e.pts.some(([x,z])=>Math.abs(x)<1300&&Math.abs(z)<1150);
  if(N.roads.some(within)){
   District.geometry(T,fixed);box(0,-.42,0,2900,.7,2500,0xb7c6ae);
   for(const [i,[x,z]] of ShanghaiData.trees.entries()){
-    box(x,1.45,z,.22,2.9,.22,0x6f6652);const m=k.mesh(fixed,treeGeo,i%2?0x789b70:0x698e70,x,3.8,z);m.scale.set(1.65,2,1.65);
+    canopy(x,z,i);
   }
  }
  // Online corridors outside the offline survey get continuous road and verge geometry.
@@ -67,12 +78,49 @@ function makeAtlasWorld(canvas,reuse){
      const a=e.pts[i-1],b=e.pts[i],x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
      if(Math.abs(x)<1170&&Math.abs(z)<990)continue;
      const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
-     box(x,-.5,z,len+12,.55,400,0xb6c5ae,ang);box(x,-.085,z,len+2,.16,9,0x56646b,ang);
-     box(x,.015,z,len,.025,.12,0xe5c581,ang);
+     const section=e.sections[i-1],half=section.width/2;
+     box(x,-.5,z,len+12,.55,400,0xb6c5ae,ang);box(x,-.085,z,len+.3,.16,section.width,0x56646b,ang);
+     for(let n=1;n<section.count;n++){
+       const lateral=n*section.laneWidth-half;
+       if(!section.one&&n===section.count/2){box(x,.015,z,len,.025,.14,0xe5c581,ang);continue}
+       for(let d=2;d<len-2;d+=8)at(e,e.marks[i-1]+d,lateral,.015,2.8,.025,.12,0xf0eee2);
+     }
+     for(const side of [-1,1]){
+       const shift=side*(half-.18);box(x-Math.sin(ang)*shift,.016,z+Math.cos(ang)*shift,len,.025,.12,0xf0eee2,ang);
+       const walk=side*(half+.85);box(x-Math.sin(ang)*walk,.055,z+Math.cos(ang)*walk,len,.16,1.7,0xbeb9ab,ang);
+     }
      for(let d=8;d<len;d+=24)tree(e,e.marks[i-1]+d,10,Math.floor(d));
    }
-   if(e.len>35){const p=N.sample(e,18,-5.5);textSign(e.name,p.x,2.8,p.z,p.ang)}
+   if(e.len>35){const p=N.sample(e,18,-(Routes.roadWidth(e,18)/2+.5));box(p.x,1.35,p.z,.09,2.7,.09,0x6c7574);textSign(e.name,p.x,2.8,p.z,p.ang)}
  }
+ // Add lane arrows and street furniture along the active corridor.
+ const arrowVertices=[];
+ for(const e of N.roads){
+   for(let d=13;d<e.len-6;d+=35){
+     const p=N.sample(e,d,N.section(e,d).center),ax=Math.cos(p.ang),az=Math.sin(p.ang);
+     for(const [l,w] of [[-2,-.14], [1,-.14],[1,.14],[-2,-.14],[1,.14],[-2,.14],[.5,-.65],[2.3,0],[.5,.65]])
+       arrowVertices.push(p.x+l*ax-w*az,.08,p.z+l*az+w*ax);
+   }
+   for(let d=17,i=0;d<e.len-8;d+=32,i++){
+     const side=i%2?-1:1;
+     const width=Routes.roadWidth(e,d);
+     const verge=side*(width/2+1.1);
+     at(e,d,verge,2.7,.14,5.4,.14,0x626e70);
+     at(e,d,verge-side*.57,5.38,.32,.13,1.28,0x576567);
+     at(e,d,verge-side,5.28,.38,.07,.56,0xffedbe);
+     tree(e,d+5,verge+side*1.1,i);
+     tree(e,d,-verge-side*.9,i+1);
+     if(d+16<e.len-5)tree(e,d+16,verge+side*1.1,i+3);
+     if(i%4===0){
+       at(e,d+2,verge+side,.51,3,.16,.55,0x9c7756);
+       for(const shift of [.9,3.1])at(e,d+shift,verge+side,.25,.15,.5,.48,0x556164);
+       at(e,d+2,verge+side*1.35,1.45,3.7,2.8,.09,0x809e9f);
+       at(e,d+2,verge+side*.8,2.9,4,.16,1.7,0x405d67);
+     }
+   }
+ }
+ const arrows=new T.BufferGeometry();arrows.setAttribute('position',new T.Float32BufferAttribute(arrowVertices,3));
+ fixed.add(new T.Mesh(arrows,new T.MeshBasicMaterial({color:0xf2efdf,side:T.DoubleSide})));
  for(const b of SceneSensing.additions){
   box(b.x,b.h/2,b.z,14,b.h,10,0xcfc3ae,b.ang);
   for(let y=2.1;y<b.h-1;y+=3)for(const side of [-1,1]){
@@ -85,9 +133,21 @@ function makeAtlasWorld(canvas,reuse){
    return lights;
  });
  for(const q of StreetLife.signals){
-  at(q.edge,q.d,1.65,.067,.28,.02,3.1,0xe9e4d7);
-  for(let z=-3.2;z<=3.3;z+=.88)at(q.edge,q.d+3,z,.064,2.4,.018,.45,0xf3f1dc);
+  at(q.edge,q.d,N.section(q.edge,q.d).center,.067,.28,.02,N.section(q.edge,q.d).laneWidth-.12,0xe9e4d7);
+  for(let z=-Routes.roadWidth(q.edge,q.d)/2+.4;z<Routes.roadWidth(q.edge,q.d)/2-.15;z+=.88)at(q.edge,q.d+3,z,.064,2.4,.018,.45,0xf3f1dc);
  }
+ const shadeCanvas=document.createElement('canvas');shadeCanvas.width=shadeCanvas.height=64;
+ const shadeCtx=shadeCanvas.getContext('2d'),shadeRamp=shadeCtx.createRadialGradient(32,32,0,32,32,32);
+ shadeRamp.addColorStop(0,'rgba(30,39,45,.36)');shadeRamp.addColorStop(.64,'rgba(32,40,45,.23)');shadeRamp.addColorStop(1,'rgba(36,45,49,0)');
+ shadeCtx.fillStyle=shadeRamp;shadeCtx.fillRect(0,0,64,64);
+ const shadowMaterial=new T.MeshBasicMaterial({map:new T.CanvasTexture(shadeCanvas),transparent:true,depthWrite:false});
+ const shadowPlane=new T.PlaneGeometry(1,1);shadowPlane.rotateX(-Math.PI/2);
+ const shadows=new T.InstancedMesh(shadowPlane,shadowMaterial,shadowSites.length);
+ const shadowTransform=new T.Object3D();shadowSites.forEach(([x,z,size],i)=>{
+   shadowTransform.position.set(x-1.8,.15,z-1.1);shadowTransform.scale.set(7.4*size,1,4.6*size);
+   shadowTransform.rotation.y=-.43;shadowTransform.updateMatrix();shadows.setMatrixAt(i,shadowTransform.matrix);
+ });
+ fixed.add(shadows);
  k.batchCity(fixed);fixed.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
  const tail=[],blink=[];
  function emitter(parent,x,y,z,color){const m=new T.Mesh(new T.BoxGeometry(.065,.16,.34),new T.MeshBasicMaterial({color}));m.position.set(x,y,z);parent.add(m);return m}
@@ -97,7 +157,7 @@ function makeAtlasWorld(canvas,reuse){
  const beam=new T.SpotLight(0xffedc6,90,32,.51,.5,1);scene.add(beam,beam.target);
  const rainGeo=new T.BufferGeometry(),rainXYZ=new Float32Array(900);
  rainGeo.setAttribute('position',new T.BufferAttribute(rainXYZ,3));const streaks=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc3dce3,transparent:true,opacity:.58}));streaks.frustumCulled=false;scene.add(streaks);
- const hood=new T.Group();k.box(hood,1.45,.94,0,1.25,.12,1.77,0xba6039);k.box(hood,.76,.88,0,.65,.24,1.8,0x33443a);scene.add(hood);
+ const hood=new T.Group();k.box(hood,1.45,.94,0,1.25,.12,1.77,0x9d553a);k.box(hood,.76,.88,0,.65,.24,1.8,0x33443a);scene.add(hood);
  const vehicle=buildVehicle(T,k),ego=vehicle.root,fleet=new Map();scene.add(ego);for(const sign of [-1,1]){tail.push(emitter(ego,-2.24,.77,sign*.60,0x913c2c));blink.push(emitter(ego,-2.25,.76,sign*.84,0x785933))}
  function actor(a){let g;if(['child','officer','ped','bike','ebike'].includes(a.type)){g=k.human(['bike','ebike'].includes(a.type));if(a.type==='child')g.scale.setScalar(.65)}
   else if(['fire','ambulance'].includes(a.type)){
@@ -114,6 +174,9 @@ function makeAtlasWorld(canvas,reuse){
     if(!materials.has(m.material))materials.set(m.material,m.material.clone());m.material=materials.get(m.material);
   });g.userData.materials=[...materials.values()];scene.add(g);return g}
  const puddle=k.box(scene,0,0,0,13,.035,5,0x648c94);puddle.visible=false;
+ const skyCanvas=document.createElement('canvas');skyCanvas.width=512;skyCanvas.height=256;
+ const skyContext=skyCanvas.getContext('2d'),skyMap=new T.CanvasTexture(skyCanvas);skyMap.colorSpace=T.SRGBColorSpace;
+ skyMap.mapping=T.EquirectangularReflectionMapping;let skyColor;
  const cam=new T.PerspectiveCamera(51,1,.16,260),L=new T.PerspectiveCamera(75,1.65,.16,120),R=L.clone(),W=240,H=146;
  const rt=()=>new T.WebGLRenderTarget(W,H,{depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
  const left=rt(),right=rt();left.depthTexture=new T.DepthTexture(W,H,T.UnsignedShortType);
@@ -161,7 +224,42 @@ function makeAtlasWorld(canvas,reuse){
    cueGeo.setDrawRange(0,n*2);cueGeo.attributes.position.needsUpdate=true;
    cue.visible=canvas.dataset.detect==='on'&&n>0;
  }
+ const trailGeometry=new T.BufferGeometry(),trailData=new Float32Array(24*16*6);
+ trailGeometry.setAttribute('position',new T.BufferAttribute(trailData,3));
+ const trails=new T.LineSegments(trailGeometry,new T.LineBasicMaterial({color:0xffbe74}));
+ trails.frustumCulled=false;trails.visible=false;scene.add(trails);
  const grid=new T.GridHelper(140,35,0x587365,0x314a40);cloud.add(grid);
+ const displayCamera=new T.PerspectiveCamera(48,1,.18,270);
+ const ribbonGeo=new T.BufferGeometry(),ribbonXYZ=new Float32Array(48*6);
+ ribbonGeo.setAttribute('position',new T.BufferAttribute(ribbonXYZ,3));
+ const indices=[];for(let i=0;i<47;i++){const n=i*2;indices.push(n,n+1,n+2,n+1,n+3,n+2)}
+ ribbonGeo.setIndex(indices);
+ const ribbon=new T.Mesh(ribbonGeo,new T.MeshBasicMaterial({color:0x258cf4,transparent:true,opacity:.77,side:T.DoubleSide,depthWrite:false}));
+ ribbon.visible=false;ribbon.frustumCulled=false;scene.add(ribbon);
+ function display(s,x,w,h){
+   let j=0,d=s.d;const route=s.path.length?s.path:[s.id];
+   for(let i=0;i<48;i++,d+=1.25){
+     let e=N.byId[route[j]];
+     while(d>e.len&&j+1<route.length){d-=e.len;e=N.byId[route[++j]]}
+     const q=N.drivingPoint(e,d),offX=-Math.sin(q.ang)*.58,offZ=Math.cos(q.ang)*.58;
+     ribbonXYZ.set([q.x-offX,q.h+.095,q.z-offZ,q.x+offX,q.h+.095,q.z+offZ],i*6);
+   }
+   ribbonGeo.attributes.position.needsUpdate=true;ribbon.visible=!s.dock;
+   const p=s.p,dx=Math.cos(p.ang),dz=Math.sin(p.ang);
+   vehicle.update(s,false);ego.visible=true;hood.visible=false;
+   let count=0;
+   for(const history of s.actorTrails||[]){
+     for(let j=1;j<history.length&&count<trailData.length/6;j++){
+       const a=history[j-1],b=history[j];trailData.set([a.x,a.y+.13,a.pz,b.x,b.y+.13,b.pz],6*count++);
+     }
+   }
+   trailGeometry.attributes.position.needsUpdate=true;trailGeometry.setDrawRange(0,2*count);trails.visible=true;
+   displayCamera.aspect=w/h;displayCamera.updateProjectionMatrix();
+   displayCamera.position.set(p.x-12*dx,p.h+8.6,p.z-12*dz);
+   displayCamera.lookAt(p.x+10*dx,p.h+.3,p.z+10*dz);
+   r.setScissor(x,0,w,h);r.setViewport(x,0,w,h);r.render(scene,displayCamera);
+   detections(s,displayCamera,w,h);overlay.style.left=x+'px';ribbon.visible=false;trails.visible=false;
+ }
  let orbit=.32,drag;canvas.onpointerdown=e=>{drag=[e.clientX,orbit];canvas.setPointerCapture(e.pointerId)};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.onpointermove=e=>{if(drag){orbit=drag[1]+(e.clientX-drag[0])*.011;canvas.dispatchEvent(new Event('orbit'))}};
  const flat=new T.Scene(),ortho=new T.OrthographicCamera(-1,1,1,-1,0,1);
  const cameraImage=new T.ShaderMaterial({uniforms:{tex:{value:left.texture},glare:{value:0}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D tex;uniform float glare;void main(){vec3 col=texture2D(tex,v).rgb;col=mix(col,vec3(1.,.88,.65),glare*.8*exp(-3.*distance(v,vec2(.62,.64))));gl_FragColor=vec4(col,1.);
@@ -172,10 +270,18 @@ function makeAtlasWorld(canvas,reuse){
  const mirrorScreen=new T.Mesh(new T.PlaneGeometry(2,2),mirrorMat);mirrorScreen.geometry.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mirrorScene.add(mirrorScreen);
  let mirrorTime=-Infinity,mirrorIndex=0;
  function draw(s,view,perception){
+  const dual=view==='dual';if(dual)view='driver';overlay.style.left='0px';
   const width=canvas.clientWidth,height=canvas.clientHeight;const size=r.getSize(new T.Vector2());if(size.x!==width||size.y!==height)r.setSize(width,height,false);
   const p=s.p,an=p.ang,dx=Math.cos(an),dz=Math.sin(an),wet=['storm','drizzle'].includes(s.cfg.weather),night=s.cfg.weather==='night'||s.cfg.period==='late',fog=s.cfg.weather==='fog';
-  const bg=night?0x354553:fog?0xc7c9bf:wet?0x9db0b5:s.cfg.weather==='glare'?0xf3dbb5:0xcdddd8;
-  if(!scene.background){scene.background=new T.Color();scene.fog=new T.Fog(bg,58,230)}scene.background.setHex(bg);scene.fog.color.setHex(bg);scene.fog.near=fog?6:wet?21:58;scene.fog.far=fog?49:wet?105:230;
+  const bg=night?0x354553:fog?0xc7c9bf:wet?0x9db0b5:s.cfg.weather==='glare'?0xf3dbb5:0xadcddd;
+  if(skyColor!==bg){
+    skyColor=bg;const gradient=skyContext.createLinearGradient(0,0,0,256);
+    gradient.addColorStop(0,night?'#182533':wet||fog?'#8d9fa4':'#548cc2');
+    gradient.addColorStop(.50,'#'+bg.toString(16).padStart(6,'0'));
+    gradient.addColorStop(1,night?'#2a3436':'#c3c9c1');
+    skyContext.fillStyle=gradient;skyContext.fillRect(0,0,512,256);skyMap.needsUpdate=true;scene.background=skyMap;
+  }
+  if(!scene.fog)scene.fog=new T.Fog(bg,58,230);scene.fog.color.setHex(bg);scene.fog.near=fog?6:wet?21:58;scene.fog.far=fog?49:wet?105:230;
   sun.intensity=night?.35:wet?.8:s.cfg.weather==='glare'?3.7:2;hemi.intensity=night?.64:1.65;
   sun.position.set(p.x+24,p.h+48,p.z+30);sun.target.position.set(p.x,p.h,p.z);
 
@@ -194,7 +300,7 @@ function makeAtlasWorld(canvas,reuse){
    m.position.set(a.x,a.y,a.pz);m.rotation.y=-a.ang;if(m.userData.flash)m.userData.flash.visible=Math.floor(s.t*6)%2===0;if(m.userData.legs)m.userData.legs.forEach((leg,i)=>leg.rotation.z=(i?1:-1)*.25*Math.sin(s.t*(4+Math.abs(a.speed||0)*.5)+a.id.charCodeAt(a.id.length-1)))}
   heads.forEach((head,i)=>{const q=StreetLife.signals[i],color=StreetLife.phase(s.t,q.offset).color;head.forEach((lamp,j)=>lamp.material.color.setHex(color===['红','黄','绿'][j]?[0xff4940,0xffbb32,0x42ed99][j]:0x384548))});
   puddle.visible=s.surface.includes('积水');if(puddle.visible){const spot=N.sample(N.byId[s.id],N.byId[s.id].len*(s.id==='tidal'?.51:.61));puddle.position.set(spot.x,spot.h+.08,spot.z);puddle.rotation.y=-spot.ang}
-  const split=perception?Math.floor(width*.63):width;
+  const split=dual?Math.floor(width*.58):perception?Math.floor(width*.63):width;
   r.setScissorTest(false);ego.visible=false;cue.visible=false;
   for(const [cam,target,lat] of [[L,left,-.25],[R,right,.25]]){
    if(!perception&&(view!=='camera'||target===right))continue;
@@ -202,9 +308,9 @@ function makeAtlasWorld(canvas,reuse){
   }
   r.setRenderTarget(null);r.setScissorTest(true);r.setViewport(0,0,split,height);r.setScissor(0,0,split,height);
   ego.visible=['chase','detail','inside','driver'].includes(view);vehicle.update(s,view==='inside'||view==='driver',view==='driver');hood.visible=view==='driver';cam.aspect=split/height;cam.fov=view==='driver'?67:52;cam.updateProjectionMatrix();
-  if(view==='camera'){cameraImage.uniforms.glare.value=s.cfg.weather==='glare'?1:0;r.render(flat,ortho)}
+  if(view==='display'){display(s,0,width,height)}else if(view==='camera'){cameraImage.uniforms.glare.value=s.cfg.weather==='glare'?1:0;r.render(flat,ortho)}
   else{focusCue(s);if(view==='driver')cam.position.set(p.x+dx*.2+dz*.33,p.h+1.34,p.z+dz*.2-dx*.33);else {const close=view==='detail'||view==='inside',dist=close?5.4:11.5,angle=an+orbit+(close?.73:0);cam.position.set(p.x-dist*Math.cos(angle),p.h+(view==='inside'?3.8:close?2.1:5.1),p.z-dist*Math.sin(angle))}const aim=view==='driver'?32:view==='chase'?4.2:0;const yaw=view==='driver'&&canvas.dataset.look==='right'?1.38:0;cam.lookAt(p.x+Math.cos(an+yaw)*aim,p.h+(aim?1.05:.88)+(view==='driver'?aim*Math.sin(s.pitch||0):0),p.z+Math.sin(an+yaw)*aim);r.render(scene,cam)}
-  annotate(s,view,split,height);detections(s,view==='camera'?L:cam,split,height);
+  annotate(s,view,split,height);if(view!=='display')detections(s,view==='camera'?L:cam,split,height);
   if(perception){const w=width-split;r.setScissor(split,0,w,height);r.setViewport(split,0,w,height);
    let hitCount=0;
    for(const hit of s.sight?.rays||[])if(SceneSensing.catalog.has(hit.id)){
@@ -218,7 +324,7 @@ function makeAtlasWorld(canvas,reuse){
    });
    let road=0,d=s.d;for(let i=0;i<48;i++,d+=1.2){
     let e=N.byId[s.path[road]]||N.byId[s.id];while(d>e.len&&road<s.path.length-1){d-=e.len;e=N.byId[s.path[++road]]}
-    const q=N.sample(e,d,Trip.lane(e));pathXYZ.set([q.x,q.h+.12,q.z],i*3);
+    const q=N.drivingPoint(e,d);pathXYZ.set([q.x,q.h+.12,q.z],i*3);
    }
    pathGeo.attributes.position.needsUpdate=true;
    u.inv.value.copy(L.projectionMatrixInverse);u.cw.value.copy(L.matrixWorld);u.fusion.value=s.cfg.sensor==='fusion'?1:0;u.quality.value=s.viewRange<35?.45:1;
@@ -239,10 +345,11 @@ function makeAtlasWorld(canvas,reuse){
    }
    if(refresh){mirrorTime=now;mirrorIndex=(mirrorIndex+1)%3}
   }
+  if(dual)display(s,split,width-split,height);
   r.setScissorTest(false);
  }
  return {draw,renderer:r,dispose(){
-  labels.remove();overlay.remove();focusMaterial.dispose();outlineMat.dispose();
+  skyMap.dispose();labels.remove();overlay.remove();focusMaterial.dispose();outlineMat.dispose();
   const resources=new Set();
   for(const graph of [scene,cloud,flat,mirrorScene])graph.traverse(m=>{
     if(m.geometry)resources.add(m.geometry);
