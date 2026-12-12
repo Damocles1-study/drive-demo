@@ -2,7 +2,7 @@
 
 ## 当前可执行子集
 
-[src/replay.ts](../src/replay.ts) 的 readFrame(frame, {runId,stage,tick}) 接受 atlas-ui.snapshot 产物，返回独立冻结对象。schema 为 legacy-replay/1。仅供迁移比对，主站尚未消费。调用者提供本次运行唯一标识，不用种子代替。改路线、种子或参数重算要分配新 runId。
+[src/replay.ts](../src/replay.ts) 的 readFrame(frame, {runId,stage,tick}) 接受 [serializeSnapshot(network, trip, state)](../snapshot.js) 产物，返回独立冻结对象。schema 为 legacy-replay/1。仅供迁移比对，主站尚未消费。调用者提供本次运行唯一标识，不用种子代替。改路线、种子或参数重算要分配新 runId。
 
 |字段|定义|
 |---|---|
@@ -13,6 +13,12 @@
 |tracks|仅机动车，key、phase（seen/predict/match）、lastSeenMs、eastM/southM。取 px/pz，失测时为估计位置。编号只在本段本次运行内有效。|
 
 拒绝无效索引、时间错位和非有限测量。只读投影删除 actors、世界 ID 和未来帧，仍继承旧观测精确几何与旧决策的真值依赖，不能用来证明隔离已完成。
+
+## 经典脚本的快照边界
+
+页面的 snapshot(s) 保留原调用方式。序列化器只采样当前 Network 和 Trip，不步进、不写状态。保留旧浅复制语义，cfg、ban、dock 有顶层副本，actors、tracks、preview 等仍可能共享引用。调用者不得修改。只有 readFrame 的投影独立冻结，旧导出 JSON 仍为轨迹摘要。
+
+测试 Worker 的独立回放消息为 `{route, stage, config, replay: runId}`，每次运行新建 Worker。响应 `{runId, stage, tick, frames, finished}` 中 tick 是批首索引，每批至多 128 帧，含首帧和末帧。finished 表示传输结束，抵达还需检查末帧 done。测试端核对批次连续、段号、运行标识、帧数与时间。重放以同一逻辑行程键对齐，验证器的场景名只在单次测试内有效。常规十二趟批测及专项对照不传 replay。
 
 ## 下一版接口设计
 

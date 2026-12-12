@@ -19,7 +19,7 @@ let activeCosts={},arrival={};
 const cfg=()=>{const o=Object.fromEntries(Object.keys(fields).map(k=>[k,$(k).value]));o.seed=Math.min(4294967295,Math.max(1,Number($('seed').value)>>>0));Object.assign(o,arrival);o.comfort=Number($('comfort').value);o.start='osm0';o.dest=N.roads.at(-1).b;return o};
 const group=c=>'cn-v1-'+c.weather+'-'+c.period;
 const time=t=>Math.floor(t/60)+':'+Math.floor(t%60).toString().padStart(2,'0');
-function snapshot(s){const e=N.byId[s.id],a=N.sample(e,s.d-1),b=N.sample(e,s.d+1);const pitch=Math.atan2(b.h-a.h,Math.hypot(b.x-a.x,b.z-a.z));return {motorTracks:s.motorTracks||[],sight:s.sight,preview:s.preview,kw:s.kw||0,pitch,d:s.d,steer:s.steer||0,accel:s.accel||0,siren:s.siren,t:s.t,id:s.id,p:Tp.pose(s),slope:s.encounters.slope,cfg:{...s.cfg},path:s.path,ban:[...s.ban],mode:s.mode,reason:s.reason,actual:s.actual||'—',cloud:s.cloud||'—',gear:s.gear,v:s.v,km:s.km,energy:s.energy,equip:s.equip||[],lamp:s.lamp,feedback:s.feedback,brake:s.brake,marking:s.marking,surface:s.surface||'干燥铺装',viewRange:s.viewRange||80,light:s.light,gate:s.gate??1,tracks:s.tracks,actors:s.actors,rules:s.rules,dock:s.dock?{...s.dock}:null,available:s.available||[],done:s.done}}
+function snapshot(s){return serializeSnapshot(N,Tp,s)}
 function pause(){playing=false;cancelAnimationFrame(raf);carry=0}
 function build(replayCosts=null){
  pause();document.dispatchEvent(new Event('tripbuild'));savedStage=false;const c=cfg();activeCosts={};run=Tp.create(c,activeCosts);frames=[snapshot(run)];

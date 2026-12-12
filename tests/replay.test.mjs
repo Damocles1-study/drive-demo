@@ -1,12 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {core,read,config} from './fixture.mjs'
+import {core,config} from './fixture.mjs'
 import {readFrame} from '../dist/replay.mjs'
 
-const {Trip,Network}=core()
-// Exercise the page's real serializer without initializing WebGL or the DOM.
-const ui=read('atlas-ui.js')
-const snapshot=new Function('N','Tp',ui.slice(ui.indexOf('function snapshot('),ui.indexOf('function pause('))+';return snapshot')(Network,Trip)
+const {Trip,Network,serializeSnapshot}=core()
+const snapshot=s=>serializeSnapshot(Network,Trip,s)
 const context={runId:'test',stage:0,tick:0}
 test('default route projects every original snapshot into detached, frozen telemetry',()=>{
   const s=Trip.create(config)
@@ -37,4 +35,22 @@ test('carry elapsed time and reject mismatched clocks, non-finite data and inval
   assert.throws(()=>readFrame(f,context),/Non-finite/)
   assert.throws(()=>readFrame(f,{...context,tick:1}),/clock/)
   assert.throws(()=>readFrame(f,{...context,tick:-1}),/index/)
+})
+
+test('serialization uses the supplied network and trip without advancing or changing state',()=>{
+  const s=Trip.create(config)
+  Trip.step(s)
+  const before=structuredClone(s)
+  const edge={id:s.id}
+  const network={byId:{[s.id]:edge},sample:(e,d)=>{
+    assert.equal(e,edge)
+    return {h:d,x:d,z:0}
+  }}
+  const trip={pose:state=>{assert.equal(state,s);return {x:42}}}
+  const f=serializeSnapshot(network,trip,s)
+  assert.equal(f.pitch,Math.PI/4)
+  assert.deepEqual(f.p,{x:42})
+  assert.deepEqual(s,before)
+  assert.notEqual(f.cfg,s.cfg)
+  assert.notEqual(f.ban,s.ban)
 })

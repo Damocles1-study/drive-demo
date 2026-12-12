@@ -22,5 +22,5 @@ export function worker(input) {
 
 export function core(r=route,stage=0) {
   const files=[...read('test-worker.js').match(/importScripts\(([^)]+)\)/)[1].matchAll(/'([^']+)'/g)].map(m=>m[1])
-  return new Function('self',load(files)+';return {Trip,Network,DriveChecks,StreetLife,MotorTracking}')({workerRoute:r,workerStage:stage})
+  return new Function('self',load(files)+';return {Trip,Network,DriveChecks,StreetLife,MotorTracking,serializeSnapshot}')({workerRoute:r,workerStage:stage})
 }

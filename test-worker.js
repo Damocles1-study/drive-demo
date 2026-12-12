@@ -1,7 +1,22 @@
 onmessage=({data})=>{
  try{
   self.workerRoute=data.route;self.workerStage=data.stage;
-  importScripts('shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js');
+  importScripts('shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js','snapshot.js');
+  // One replay per worker. Keep normal batch and probe messages unchanged.
+  if(data.replay){
+   const s=Trip.create(data.config),runId=data.replay,stage=Network.stage;
+   let tick=0,batch=[];
+   for(;;){
+    batch.push(serializeSnapshot(Network,Trip,s));
+    const finished=s.done||s.t>=1500;
+    if(batch.length===128||finished){
+     postMessage({runId,stage,tick,frames:batch,finished});
+     tick+=batch.length;batch=[];
+    }
+    if(finished)return;
+    Trip.step(s);
+   }
+  }
   function simulate(c){
    const s=Trip.create(c),contacts=new Set();let first=null,visible=0,heard=false,red=0,laneFrames=0,minMargin=null;
    while(!s.done&&s.t<1500){
