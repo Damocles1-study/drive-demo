@@ -66,21 +66,21 @@ const TrackingView = (() => {
   function episode(s){
     indexClips();
     const selected=s.motorTracks.find(t=>t.key===ObservationView.focus(s));
-    return clips.find(c=>c.key===selected?.key&&idx<=c.match+6)||clips.find(c=>idx<=c.match+6)||clips.at(-1);
+    return clips.find(c=>c.key===selected?.key&&playback.tick<=c.match+6)||clips.find(c=>playback.tick<=c.match+6)||clips.at(-1);
   }
   function show(c,i,play){
     jump(i);ObservationView.choose(c.key);
     if(play){el('rate').value='1';start()}
   }
   for(const button of steps)button.onclick=()=>{
-    const c=episode(frames[idx]);if(c)show(c,c[button.dataset.trackStep],false);
+    const c=episode(frames[playback.tick]);if(c)show(c,c[button.dataset.trackStep],false);
   };
   el('playTrack').onclick=()=>{
-    const c=episode(frames[idx]);if(c)show(c,Math.max(1,c.seen-10),true);
+    const c=episode(frames[playback.tick]);if(c)show(c,Math.max(1,c.seen-10),true);
   };
   function launch(kind){
     if(!N.route.trackingLesson){
-      saved={route:N.route,stage:N.stage,idx,config:cfg(),playing,rate:el('rate').value,arrival:{...arrival}};
+      saved={route:N.route,stage:N.stage,idx:playback.tick,phaseUs:playback.phaseUs,config:cfg(),playing:playback.playing,rate:el('rate').value,arrival:{...arrival}};
     }
     const corner=kind==='corner';
     const coords=(corner?[[772.8338533030452,-687.7028486883064],[801.74,-701.43],[785.77,-731.28]]:[[-896.64,135.09],[-781.04,132.47]]).map(Routes.geo);
@@ -91,7 +91,7 @@ const TrackingView = (() => {
     document.querySelector('[data-view="driver"]').click();
     activateRoute({source:'上海离线街图',start:coords[0],end:coords.at(-1),steps:routeSteps,trackingLesson:kind},0,false,1);
     document.querySelector('[data-app="perception"]').click();
-    const c=episode(frames[idx]);
+    const c=episode(frames[playback.tick]);
     if(c)show(c,Math.max(1,c.seen-10),true);
   }
   el('trackingLesson').onclick=()=>launch('van');
@@ -102,7 +102,7 @@ const TrackingView = (() => {
     for(const k of Object.keys(fields))el(k).value=prev.config[k];
     activateRoute(prev.route,prev.stage,false,prev.config.seed);
     if(Object.keys(prev.arrival).length){arrival=prev.arrival;build()}
-    el('rate').value=prev.rate;jump(prev.idx);if(prev.playing)start();
+    el('rate').value=prev.rate;jump(prev.idx,prev.phaseUs);if(prev.playing)start();
   };
   function update(s){
     const c=episode(s),id=ObservationView.focus(s);

@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {route,config,longRoute,read} from './fixture.mjs'
+import {checkPlayback} from './playback.mjs'
 import {checkLateReplies} from './jobs.mjs'
 import {serve,checkCache} from './site.mjs'
 
@@ -56,6 +57,7 @@ export async function snapshots(consumers=false){
     assert.equal(results[0].count,1204)
     assert.ok(results.length>=5)
     for(let i=4;i<results.length;i++)assert.equal(results[i].firstMs,results[i-1].lastMs)
+    if(consumers)console.log('Playback',await page.evaluate(checkPlayback,{route,longRoute,seed:config.seed}))
     assert.deepEqual(errors,[])
     console.table(results.map(({visits,...row})=>({...row,...visits})))
     return results

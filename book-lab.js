@@ -93,7 +93,7 @@ const BookLab=(()=>{
     locationCache={frames,sigma,data};return data;
   }
   function fusion(s,g,w,h,sigma){
-    const rows=locations(sigma).slice(Math.max(0,idx-60),idx+1),r=rows.at(-1);
+    const rows=locations(sigma).slice(Math.max(0,playback.tick-60),playback.tick+1),r=rows.at(-1);
     const project=boundsProject(rows.flatMap(q=>[q.truth,q.odo,q.estimate,...(q.obs?[q.obs]:[])]),w,h);
     for(const [k,c] of [['truth','#797d73'],['odo',amber],['estimate',blue]])line(g,rows.map(q=>project(q[k])),c);
     for(const q of rows)if(q.obs)dot(g,...project(q.obs),green,2.3);
@@ -107,7 +107,7 @@ const BookLab=(()=>{
   }
   function prediction(s,g,w,h,seconds){
     const a=movingTrack(s);if(!a){label(g,'等待连续运动观测',15,h/2);return '可用「定位示例」跳到目标已经建立速度估计的时刻。'}
-    const dt=Tp.dt,prior=frames[Math.max(0,idx-1)].tracks.find(t=>a.trackKey?t.trackKey===a.trackKey:t.id===a.id);
+    const dt=Tp.dt,prior=frames[Math.max(0,playback.tick-1)].tracks.find(t=>a.trackKey?t.trackKey===a.trackKey:t.id===a.id);
     const heading=Math.atan2(a.vz,a.vx),speed=Math.hypot(a.vx,a.vz);
     let rate=0;if(prior&&Math.hypot(prior.vx||0,prior.vz||0)>.3){
       const delta=heading-Math.atan2(prior.vz,prior.vx);rate=Math.atan2(Math.sin(delta),Math.cos(delta))/dt;
@@ -118,7 +118,7 @@ const BookLab=(()=>{
     for(let i=0;i<=Math.round(seconds/dt);i++){
       const t=i*dt;straight.push(local(a.x+a.vx*t,a.pz+a.vz*t));
       turn.push(Math.abs(rate)<.001?straight.at(-1):local(a.x+speed*(Math.sin(heading+rate*t)-Math.sin(heading))/rate,a.pz+speed*(Math.cos(heading)-Math.cos(heading+rate*t))/rate));
-      const f=frames[idx+i]?.actors.find(q=>q.id===a.id);if(f&&truth.length===i)truth.push(local(f.x,f.pz));
+      const f=frames[playback.tick+i]?.actors.find(q=>q.id===a.id);if(f&&truth.length===i)truth.push(local(f.x,f.pz));
     }
     const project=boundsProject([...straight,...turn,...truth],w,h);
     line(g,truth.map(project),'#747970',4);line(g,straight.map(project),amber,2,[5,3]);line(g,turn.map(project),green);dot(g,...project([0,0]),blue);
@@ -143,16 +143,16 @@ const BookLab=(()=>{
     return '反应 '+react.toFixed(1)+' m ＋ 制动 '+braking.toFixed(1)+' m。'+(hit?'与 '+hit.id+' 的静态停车余量 '+(gap-stop).toFixed(1)+' m。':'本帧观测在前方 '+Math.min(range,gap)+' m 检查范围内无静态包络冲突。')+' 当前控制为「'+s.mode+'」。';
   }
   function hardware(s,g,w,h,delay){
-    const lag=Math.round(delay/Tp.dt),start=Math.max(0,idx-40),now=[],late=[];
-    const x=i=>12+(i-idx+40)*(w-24)/40,y=v=>h*.48-v*h*.64;
+    const lag=Math.round(delay/Tp.dt),start=Math.max(0,playback.tick-40),now=[],late=[];
+    const x=i=>12+(i-playback.tick+40)*(w-24)/40,y=v=>h*.48-v*h*.64;
     line(g,[[12,y(0)],[w-12,y(0)]],grid,1);
-    for(let i=start;i<=idx;i++){const f=frames[i],old=frames[Math.max(0,i-lag)];
+    for(let i=start;i<=playback.tick;i++){const f=frames[i],old=frames[Math.max(0,i-lag)];
       now.push([x(i),y(f.steer)]);late.push([x(i),y(old.steer)]);
       if(f.brake){g.fillStyle=green;g.fillRect(x(i),h-29,Math.max(2,(w-24)/40),7)}
     }
     line(g,now,blue,2.5);line(g,late,amber,2,[4,3]);label(g,'0°',4,y(0)-3);label(g,'−8 s',10,h-5);label(g,'本帧',w-36,h-5);
-    const old=frames[Math.max(0,idx-lag)],deg=v=>(v*180/Math.PI).toFixed(1);
-    return '本帧 '+deg(s.steer)+'°，延迟读数 '+deg(old.steer)+'°（采样 '+old.t.toFixed(1)+' s）。挡位 '+s.gear+'，'+(s.brake?'制动':'未请求制动')+'，动力端 '+s.kw.toFixed(1)+' kW。';
+    const old=lag?frames[Math.max(0,playback.tick-lag)]:s,deg=v=>(v*180/Math.PI).toFixed(1);
+    return '本帧 '+deg(s.steer)+'°，延迟读数 '+deg(old.steer)+'°（采样 '+playback.simSeconds(old.t).toFixed(1)+' s）。挡位 '+s.gear+'，'+(s.brake?'制动':'未请求制动')+'，动力端 '+s.kw.toFixed(1)+' kW。';
   }
   // A small supervised baseline trained once on synthetic width/height observations.
   let weights;
@@ -197,7 +197,7 @@ const BookLab=(()=>{
     return '本帧 '+count+' 个样本，机动车命中 '+tp+'、误报 '+fp+'、漏报 '+fn+'。精确率 '+(tp+fp?(100*tp/(tp+fp)).toFixed(0)+'%':'—')+'，召回率 '+(tp+fn?(100*tp/(tp+fn)).toFixed(0)+'%':'—')+'。';
   }
   function scan(s,g,w,h,iterations){
-    const old=frames[Math.max(0,idx-3)],staticPoints=f=>(f.sight?.rays||[]).filter(r=>SceneSensing.catalog.has(r.id)).map(r=>[r.x-s.p.x,r.z-s.p.z]);
+    const old=frames[Math.max(0,playback.tick-3)],staticPoints=f=>(f.sight?.rays||[]).filter(r=>SceneSensing.catalog.has(r.id)).map(r=>[r.x-s.p.x,r.z-s.p.z]);
     const target=staticPoints(old),truth=staticPoints(s);
     const raw=truth.map(([x,z])=>[x*Math.cos(.025)-z*Math.sin(.025)+1.2,x*Math.sin(.025)+z*Math.cos(.025)-.7]);
     let aligned=raw,pairs=0;
@@ -232,22 +232,25 @@ const BookLab=(()=>{
     if(!w||!h)return;
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
     const g=canvas.getContext('2d');g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);g.font='11px system-ui';
-    $('bookPlay').textContent=playing?'暂停':'播放';
-    $('bookTime').textContent=s.t.toFixed(1)+' s';$('bookValue').textContent=value+' '+m[7];
-    $('bookResult').textContent=experiments[mode](s,g,w,h,value);
+    $('bookPlay').textContent=playback.playing?'暂停':'播放';
+    $('bookTime').textContent=playback.simSeconds(s.t).toFixed(1)+' s';$('bookValue').textContent=value+' '+m[7];
+    // Quantitative comparisons use the original sample time and sensor geometry.
+    const sample=['scan','prediction','fusion','classifier','projection'].includes(mode)?frames[playback.tick]:s;
+    $('bookTime').title='实验采样 '+playback.simSeconds(sample.t).toFixed(1)+' s';
+    $('bookResult').textContent=experiments[mode](sample,g,w,h,value);
   }
-  $('bookMode').onchange=()=>draw(frames[idx]);
-  $('bookInput').oninput=e=>{values[selected]=Number(e.target.value);draw(frames[idx])};
+  $('bookMode').onchange=()=>draw(currentFrame());
+  $('bookInput').oninput=e=>{values[selected]=Number(e.target.value);draw(currentFrame())};
   $('bookPlay').onclick=()=>$('play').click();
-  $('bookNext').onclick=()=>jump(idx+1);$('bookPrev').onclick=()=>jump(idx-1);
+  $('bookNext').onclick=()=>jump(playback.tick+1);$('bookPrev').onclick=()=>jump(playback.tick-1);
   $('bookFind').onclick=()=>{
     const tests={lane:s=>s.v>1,projection:s=>s.tracks.some(t=>t.source.includes('相机')),fusion:s=>s.t>10&&s.v>2,
       prediction:s=>!!movingTrack(s),brake:s=>s.brake&&s.tracks.length,hardware:s=>Math.abs(s.steer)>.06};
     tests.classifier=tests.projection;
     const staticHits=f=>f?.sight?.rays.filter(r=>SceneSensing.catalog.has(r.id)).length||0;
     tests.scan=(s,i)=>i>=3&&staticHits(s)>=3&&staticHits(frames[i-3])>=3;
-    const test=tests[selected];let i=frames.findIndex((s,k)=>k>idx+5&&test(s,k));if(i<0)i=frames.findIndex(test);
-    if(i>=0)jump(i);$('bookNotice').textContent=i>=0?'已暂停在 '+frames[i].t.toFixed(1)+' s，可逐帧观察。':'本趟没有满足条件的帧，可切换路况。';
+    const test=tests[selected];let i=frames.findIndex((s,k)=>k>playback.tick+5&&test(s,k));if(i<0)i=frames.findIndex(test);
+    if(i>=0)jump(i);$('bookNotice').textContent=i>=0?'已暂停在 '+playback.simSeconds(frames[i].t).toFixed(1)+' s，可逐帧观察。':'本趟没有满足条件的帧，可切换路况。';
   };
   return {draw};
 })();

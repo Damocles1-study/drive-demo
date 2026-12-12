@@ -27,10 +27,12 @@ async function checkConsumers(report) {
     for(const name of ['navigation','algorithm','systems','bookLab']){
       panel(name)
       for(let i=0;i<count;i++){
-        idx=i
+        playback.seek(i)
         observed={}
         draw(name==='navigation')
-        const f=frames[i],stamp=f.t.toFixed(1)+' s'
+        const f=frames[i],ms=Math.round(((f.cfg.elapsed||0)+f.t)*1000),stamp=(ms/1000).toFixed(1)+' s'
+        if(playback.cursor.simMs!==ms||playback.cursor.localMs!==Math.round(f.t*1000))
+          throw Error(at(i)+' playback time')
         if(name==='navigation'){
           check(observed.driver===f&&$('cabSpeed').textContent===String(Math.round(f.v*3.6))&&
             $('cabGear').textContent===f.gear,'driver',i)

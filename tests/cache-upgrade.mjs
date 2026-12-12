@@ -5,7 +5,8 @@ import {read,route} from './fixture.mjs'
 import assert from 'node:assert/strict'
 
 // Optional local test. Keep the old page open through a service worker update.
-const previous=file=>execFileSync('git',['show','c636bbdb435f9c96447e38800865dba3490b5471:'+file],{maxBuffer:10e6})
+const revision=process.argv[2]??'d7724b7166f19c60935e00c42e6285e185a92eff'
+const previous=file=>execFileSync('git',['show',revision+':'+file],{maxBuffer:10e6})
 const oldWorker=previous('offline-worker.js').toString()
 const oldFiles=JSON.parse(oldWorker.match(/const files=(\[.*?\]);/)[1])
 const assets=new Map([...oldFiles,'offline-worker.js'].map(f=>[f,previous(f)]))
@@ -18,8 +19,8 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(route=>sessionStorage.setItem('drive.route',JSON.stringify(route)),route)
  await page.goto(url)
- await checkCache(page,'drive-mainland-20261212-8',oldFiles)
- assert.equal(await page.evaluate(()=>typeof createSimulation),'undefined')
+ await checkCache(page,oldWorker.match(/const version='(.+?)'/)[1],oldFiles)
+ assert.equal(await page.evaluate(()=>typeof DrivePlayback),'undefined')
  upgrading=true
  const old=await page.evaluateHandle(()=>navigator.serviceWorker.controller)
  await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()})
@@ -34,7 +35,7 @@ try{
  await probe()
  console.log('old page/new worker offline probe passed')
  assert.ok((await page.reload()).fromServiceWorker())
- assert.ok(await page.evaluate(()=>typeof createSimulation==='function'&&run.done&&!$('projectLog').open))
+ assert.ok(await page.evaluate(()=>typeof DrivePlayback?.PlaybackClock==='function'&&run.done&&!$('projectLog').open))
  await probe()
  assert.deepEqual(errors,[])
  console.log('new page/new worker offline probe passed')

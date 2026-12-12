@@ -58,7 +58,7 @@ try{
       jump(50)
       for(const b of document.querySelectorAll('[data-view]')){
         b.click()
-        if(view!==b.dataset.view||idx!==50||$('cabSpeed').textContent!==String(Math.round(frames[idx].v*3.6)))throw Error('view')
+        if(view!==b.dataset.view||playback.tick!==50||$('cabSpeed').textContent!==String(Math.round(frames[playback.tick].v*3.6)))throw Error('view')
         views.push(view)
       }
       click('#vision');click('#vision')
@@ -72,9 +72,9 @@ try{
         $('bookMode').value=o.value
         $('bookMode').onchange()
         click('#bookFind')
-        const i=idx
+        const i=playback.tick
         click('#bookNext')
-        if(!$('bookResult').textContent||idx!==i+1||$('bookTime').textContent!==frames[idx].t.toFixed(1)+' s')throw Error(o.value)
+        if(!$('bookResult').textContent||playback.tick!==i+1||$('bookTime').textContent!==frames[playback.tick].t.toFixed(1)+' s')throw Error(o.value)
         labs.push(o.value)
       }
       click('#planTrip');click('#calculate')
@@ -87,8 +87,8 @@ try{
         const phases=[]
         for(const phase of ['seen','predict','match']){
           click('[data-track-step='+phase+']')
-          const f=frames[idx],t=f.motorTracks.find(a=>a.key===ObservationView.focus(f))
-          if(t.phase!==phase||playing)throw Error(phase)
+          const f=frames[playback.tick],t=f.motorTracks.find(a=>a.key===ObservationView.focus(f))
+          if(t.phase!==phase||playback.playing)throw Error(phase)
           phases.push([f.t,t.key,t.obstruction,t.match?.error??null])
         }
         lessons[id]=phases

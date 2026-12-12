@@ -15,7 +15,7 @@
 |dashboard → test-worker|每轮新建 Worker，以 importScripts 重载十份脚本。与页面依赖清单分离，缺大陆数据，接收已算路线。切路停止批测，专项对照任务没有相同的取消句柄，旧结果可能晚到。|
 |build-journal.cjs、project-journal、offline-worker|发布五个公开字段。日志在 pageshow 收起，展开用 textContent。Worker 预缓存 35 个文件，安装整体成功后接管，同源按去查询串路径优先缓存。|
 
-## 时钟与一致性
+## 审计时的时钟与一致性
 
 仿真是固定 5 Hz 的离线预演，步内存在控制反馈。动画用 requestAnimationFrame、倍速与最大 0.35 s 的墙钟增量消费数组。掉帧会跳过显示帧，预演结果独立。主线程预演会阻塞页面。单帧内先增 t 并移动参与者，以移动前自车位置观测，再积到新自车位置，sight.origin 与 p 可能相差一步。
 
@@ -30,12 +30,14 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 
 ## 迁移顺序与回滚
 
-1. **已落地**。src/replay.ts 纯函数读取旧快照，Vite 仅打包此库，dist 不发布。无路由、DOM、控制或 Worker 写入。
-2. **共享快照已落地**。恢复点 `codex/pre-snapshot-a5c4b39`。页面与测试 Worker 都加载 snapshot.js，现预缓存 36 个文件。先在原页面旁路对照，随后将 snapshot(s) 改为薄包装。实验和导出继续读同一 frames。测试保留旧函数作参照，按 runId、stage、tick 定位首个字段差异。Worker 分批传输仅供一致性验证，主站仍同步预演。详见[离散帧验证](BENCHMARK.md#stage-1-离散帧验证)。
-3. **运行实例已在回放 Worker 验证**。恢复点 `codex/pre-runtime-c636bbd`。createSimulation(route, stage) 显式组装 Network、DriveChecks、Roadside、SceneSensing、MotorTracking、StreetLife、Encounters 与 Trip。位姿函数和 dt 注入交通模块，消除对全局 Trip 的反向读取。运行时只读上海地物和 Routes 的切段与断面查询，寻路图和原始底图仍在同一脚本环境共享。页面单独恢复会话或随机选路，Worker 无需 self.workerRoute。缓存已增至 37 个文件。
+1. **已落地**。src/replay.ts 纯函数读取旧快照，Vite 独立构建回放库，dist 不发布。无路由、DOM、控制或 Worker 写入。
+2. **共享快照已落地**。恢复点 `codex/pre-snapshot-a5c4b39`。页面与测试 Worker 都加载 snapshot.js，该版预缓存 36 个文件。先在原页面旁路对照，随后将 snapshot(s) 改为薄包装。实验和导出继续读同一 frames。测试保留旧函数作参照，按 runId、stage、tick 定位首个字段差异。Worker 分批传输仅供一致性验证，主站仍同步预演。详见[离散帧验证](BENCHMARK.md#stage-1-离散帧验证)。
+3. **运行实例已在回放 Worker 验证**。恢复点 `codex/pre-runtime-c636bbd`。createSimulation(route, stage) 显式组装 Network、DriveChecks、Roadside、SceneSensing、MotorTracking、StreetLife、Encounters 与 Trip。位姿函数和 dt 注入交通模块，消除对全局 Trip 的反向读取。运行时只读上海地物和 Routes 的切段与断面查询，寻路图和原始底图仍在同一脚本环境共享。页面单独恢复会话或随机选路，Worker 无需 self.workerRoute。该版缓存增至 37 个文件。
    - [createRun](../simulation-run.js) 封装单趟回放和 200 ms 步进，详见[生命周期](DATA_CONTRACT.md#运行实例)。正常批测和专项对照各自使用独立 Worker，同一批内各趟串行创建 Trip 状态并复用该批地图。dashboard 按任务持有 Worker 和编号，重算取消在途任务，切路清空列表，忽略过期消息与错误。
-   - 驾驶台当前使用一个兼容实例，切段仍调用 install 和 reset。主线程预演、选择泊位分叉、动画插值、镜面刷新和播放 UI 尚待接入统一时钟和运行生命周期。
-4. Worker 分块预演，周期检查点与有限窗口回放。所有视图只读同一对离散帧和插值因子。跳转刷新三镜，过期纹理和任务取消。完成历史入口、断网及结果等价验证后再让 Pages 加载版本化构建产物。
-5. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
+   - 驾驶台当前使用一个兼容实例，切段仍调用 install 和 reset。主线程尚未改用 Worker 预演。
+4. **统一播放时钟已接入驾驶台**。恢复点 `codex/pre-clock-d7724b7`。由 [src/playback.ts](../src/playback.ts) 生成根目录 playback.js，作为经典脚本在 atlas-ui 前加载。修改源文件后执行 `node build-clock.mjs`，`pnpm run build` 会检查产物与源码一致。预缓存 38 个文件，dist 仍不发布。
+   - 每次显示从一个游标生成同一份展示帧，三维场景、导航、仪表和当前面板共用。跳转、暂停和切换视角时使镜面缓存失效，下次驾驶席绘制重画三镜，正常播放仍轮换刷新。教学计分、导出及控制读取离散样本。详见[播放时间](DATA_CONTRACT.md#播放时间)。
+5. 下一步将同步预演迁移到 Worker，分批处理、检查取消，建立周期检查点与有限窗口回放。先验证重算、切路、历史入口、离线与导出等价性，再切换常规驾驶入口。
+6. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
 
 本地与远端恢复点为 tag `codex/pre-2.0-b476d6f`。可在干净工作区用 `git switch -c codex/recover-2-0 codex/pre-2.0-b476d6f` 复核。回退发布按提交 revert，保留后续日志，升新缓存版本再发，避免强推或复用旧缓存键。

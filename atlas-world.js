@@ -361,7 +361,7 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
   if(dual)display(s,split,width-split,height);
   r.setScissorTest(false);
  }
- return {draw,renderer:r,dispose(){
+ return {draw,renderer:r,invalidateMirrors(){mirrorTime=-Infinity;mirrorIndex=0},dispose(){
   imagery?.close();skyMap.dispose();labels.remove();overlay.remove();focusMaterial.dispose();outlineMat.dispose();
   const resources=new Set();
   for(const graph of [scene,cloud,flat,mirrorScene])graph.traverse(m=>{

@@ -15,9 +15,9 @@ const fields={
 const controls=$('settings');
 for(const [id,[label,choices]] of Object.entries(fields)){const l=document.createElement('label');l.textContent=label;const sel=document.createElement('select');sel.id=id;
  for(const [value,name] of Object.entries(choices))sel.add(new Option(name,value));sel.value=Tp.defaults[id];l.append(sel);controls.append(l)}
-function refreshTerrain(){if(!playing && frames[idx])drawWorld(frames[idx])}
+function refreshTerrain(){if(playback && !playback.playing)drawWorld(currentFrame())}
+let frames=[],events=[],run,playback,runSequence=0,raf=0,view=matchMedia('(min-width:1100px)').matches?'dual':'driver',reconstruct=false,eventRows=[],learned={};
 let scene;try{scene=makeAtlasWorld($('world'),undefined,refreshTerrain)}catch(err){$('err').hidden=false;console.error(err)}
-let frames=[],events=[],run,idx=0,playing=false,raf=0,last=0,carry=0,view=matchMedia('(min-width:1100px)').matches?'dual':'driver',reconstruct=false,eventRows=[],learned={};
 try{learned=JSON.parse(localStorage.getItem('atlasTravelCosts')||'{}')||{}}catch{}
 function shuffleSeed(){$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0]||1}
 shuffleSeed();
@@ -26,21 +26,29 @@ const cfg=()=>{const o=Object.fromEntries(Object.keys(fields).map(k=>[k,$(k).val
 const group=c=>'cn-v1-'+c.weather+'-'+c.period;
 const time=t=>Math.floor(t/60)+':'+Math.floor(t%60).toString().padStart(2,'0');
 function snapshot(s){return serializeSnapshot(N,Tp,s)}
-function pause(){playing=false;cancelAnimationFrame(raf);carry=0}
-function build(replayCosts=null){
+function resetClock(continuing=false){
+ const runId=continuing?playback.cursor.runId:'page-'+(++runSequence);
+ playback=new DrivePlayback.PlaybackClock({runId,stage:N.stage,lastTick:frames.length-1,
+   elapsedMs:Math.round((run.cfg.elapsed||0)*1000)});
+ $('clock').title='累计播放时间 / 本段结束时的累计时间';
+ scene?.invalidateMirrors();
+}
+function currentFrame(cursor=playback.cursor){return DrivePlayback.displayFrame(frames,cursor)}
+function pause(){if(playback?.playing)scene?.invalidateMirrors();playback?.pause();cancelAnimationFrame(raf)}
+function build(replayCosts=null,continuing=false){
  pause();document.dispatchEvent(new Event('tripbuild'));savedStage=false;const c=cfg();activeCosts={};run=Tp.create(c,activeCosts);frames=[snapshot(run)];
  while(!run.done&&run.t<1500){Tp.step(run);frames.push(snapshot(run))}
- idx=0;$('parkJump').disabled=!run.dock;events=run.events;$('result').replaceChildren();$('scrub').max=frames.length-1;$('events').replaceChildren();$('chapters').replaceChildren();
+ resetClock(continuing);$('parkJump').disabled=!run.dock;events=run.events;$('result').replaceChildren();$('scrub').max=frames.length-1;$('events').replaceChildren();$('chapters').replaceChildren();
  refreshJournal();
  $('memory').textContent=Object.keys(learned[group(c)]||{}).length+' 条同类路段有历史样本';
  draw();
 }
 function refreshJournal(){
  $('events').replaceChildren();$('chapters').replaceChildren();
- eventRows=events.map(e=>{const button=document.createElement('button');button.innerHTML='<time>'+time(e.t)+'</time><b>'+e.who+'</b><span></span>';button.lastChild.textContent=e.msg;button.onclick=()=>jump(Math.round(e.t/Tp.dt));$('events').append(button);
- if(e.who!=='控制'||/让行|超车|检查|现场灯态|动物|涉水/.test(e.msg))$('chapters').add(new Option(time(e.t)+'　'+e.msg.slice(0,30),Math.round(e.t/Tp.dt)));return button});
+ eventRows=events.map(e=>{const button=document.createElement('button');button.innerHTML='<time>'+time(playback.simSeconds(e.t))+'</time><b>'+e.who+'</b><span></span>';button.lastChild.textContent=e.msg;button.onclick=()=>jump(Math.round(e.t/Tp.dt));$('events').append(button);
+ if(e.who!=='控制'||/让行|超车|检查|现场灯态|动物|涉水/.test(e.msg))$('chapters').add(new Option(time(playback.simSeconds(e.t))+'　'+e.msg.slice(0,30),Math.round(e.t/Tp.dt)));return button});
 }
-function jump(i){pause();idx=Math.min(frames.length-1,Math.max(0,i));draw()}
+function jump(i,phaseUs=0){pause();playback.seek(i,phaseUs);scene?.invalidateMirrors();draw()}
 let mapFactor=1,mapCenter=null,mapScale=1;
 function map(s){
  const cv=$('map'),w=cv.clientWidth,h=cv.clientHeight,pr=Math.min(devicePixelRatio||1,2);
@@ -54,7 +62,7 @@ function map(s){
  function line(pts,c,width){g.beginPath();pts.forEach(([x,z],i)=>i?g.lineTo(...pt(x,z)):g.moveTo(...pt(x,z)));g.strokeStyle=c;g.lineWidth=width;g.lineJoin='round';g.stroke()}
  // River, blocks, tracks and symbols stay in the same east/south projection.
  if(N.route.source.includes('联网'))NavigationTiles.paint(g,w,h,mx,mz,scale);else if(Math.abs(mx)<2500&&Math.abs(mz)<2500)District.paint(g,scale,mx,mz,w,h);
- s.path.forEach(id=>line(N.byId[id].pts,'#307bd5',5));const trail=[];for(let i=0;i<=idx;i+=4)trail.push([frames[i].p.x,frames[i].p.z]);line(trail,'#53a88c',2.5);
+ s.path.forEach(id=>line(N.byId[id].pts,'#307bd5',5));const trail=[];for(let i=0;i<=playback.tick;i+=4)trail.push([frames[i].p.x,frames[i].p.z]);line(trail,'#53a88c',2.5);
  g.font='10px sans-serif';g.textAlign='center';for(const [id,[x,z,name]] of Object.entries(N.nodes)){
   if(net||id.startsWith('osm')!==net||(!zoom&&!net&&!['garage','round','toll','exit','village','lot','south'].includes(id)))continue;
   const [a,b]=pt(x,z);g.fillStyle='#384d50';g.fillRect(a-1.5,b-1.5,3,3);g.fillText(name,a,b+(id==='south'?14:-6))}
@@ -72,7 +80,7 @@ function drawWorld(frame){
  if(view==='dual'||view==='display'){
    const actorTrails=frame.actors.filter(a=>a.type!=='cone').slice(0,24).map(a=>{
      const points=[a];
-     for(let i=idx-1;i>=0&&i>=idx-15;i--){
+     for(let i=playback.tick-1;i>=0&&i>=playback.tick-15;i--){
        const last=frames[i].actors.find(q=>q.id===a.id);if(!last)break;
        points.push(last);
      }
@@ -107,8 +115,9 @@ function drawCabPreview(s){
  g.fillStyle='#e5f2ee';g.fillRect(93,78,14,19);
 }
 $('openDisplay').onclick=()=>document.querySelector('[data-view="display"]').click();
+let lastRules,choiceKey;
 function draw(render=true){
- const s=frames[idx];if(!s)return;if(render)drawWorld(s);if(!$('navigation').hidden)map(s);$('scrub').value=idx;
+ const cursor=playback.cursor,s=currentFrame(cursor);if(render)drawWorld(s);if(!$('navigation').hidden)map(s);$('scrub').value=playback.tick;
  ObservationView.update(s);
  window.updateCockpit?.(s);
  TrackingView.update(s);
@@ -123,70 +132,76 @@ function draw(render=true){
  $('mapSource').textContent=N.route.source;$('edge').textContent=N.byId[s.id].name+'　'+s.km.toFixed(2)+' km';
  $('decision').textContent=s.mode;$('reason').textContent=s.reason||'驶出起点';$('speed').textContent=(s.v*3.6).toFixed(1)+' km/h · '+s.gear;
  $('energyText').textContent=(s.cfg.power==='ev'?'电量 ':'油量 ')+s.energy.toFixed(2)+'%';$('cloud').textContent=s.cloud;$('actual').textContent=s.actual;
- $('equip').textContent=[...s.equip,s.lamp].filter(Boolean).join(' · ');$('clock').textContent=time(s.t)+' / '+time(frames.at(-1).t);$('play').textContent=playing?'Ⅱ 暂停':s.done?'↻ 重播':idx?'▶ 继续':'▶ 发车';
+ $('equip').textContent=[...s.equip,s.lamp].filter(Boolean).join(' · ');$('clock').textContent=time(cursor.simMs/1000)+' / '+time(playback.simSeconds(frames.at(-1).t));$('play').textContent=playback.playing?'Ⅱ 暂停':s.done?'↻ 重播':cursor.localMs?'▶ 继续':'▶ 发车';
  $('frameLabel').textContent=(view==='inside'?'剖视 · 前排中控 / 后舱计算单元 / '+(s.cfg.power==='ev'?'底部电池':'前舱发动机')+'　':view==='detail'?'整车 · 拖动旋转　':'')+Tp.climates[s.cfg.weather][0]+' · '+(reconstruct?(s.cfg.sensor==='fusion'?'右屏　立体像素＋稀疏深度':'右屏　双目像素重建'):'路面　'+(s.surface||'车库'));
  $('roadInfo').textContent=(s.marking||'泊位线')+' · '+(s.surface||'混凝土')+' · '+(s.feedback||'按现场条件通行');
- $('rules').replaceChildren(...s.rules.slice(0,5).map(r=>{const d=document.createElement('div');d.textContent=(r.v*3.6).toFixed(1)+' km/h　'+r.action+'　'+r.cause;return d}));
+ if(lastRules!==s.rules)$('rules').replaceChildren(...s.rules.slice(0,5).map(r=>{const d=document.createElement('div');d.textContent=(r.v*3.6).toFixed(1)+' km/h　'+r.action+'　'+r.cause;return d}));
+ lastRules=s.rules;
  $('targets').textContent='当前观测　'+(s.tracks.map(t=>t.id+'（'+t.source+'）').join('、')||'暂无动态目标');
  $('osmCredit').hidden=s.cfg.start!=='osm0';
- $('parking').hidden=!s.dock;$('choices').replaceChildren();
+ $('parking').hidden=!s.dock;
+ const choices=s.dock&&!s.dock.chosen?s.available.join(','):'';
+ if(choices!==choiceKey){choiceKey=choices;$('choices').replaceChildren(...(choices?s.available:[]).map(bay=>{
+   const b=document.createElement('button');b.textContent='选 '+bay;b.onclick=()=>chooseBay(bay);return b;
+ }))}
  if(s.dock){$('bayText').textContent=s.dock.chosen?'已选择 '+s.dock.chosen+' 位':'剩余 '+Math.max(0,Math.ceil(8-s.t+s.dock.since))+' 仿真秒';
-  if(!s.dock.chosen)for(const bay of s.available){const b=document.createElement('button');b.textContent='选 '+bay;b.onclick=()=>chooseBay(bay);$('choices').append(b)}}
+ }
  const ei=events.findLastIndex(e=>e.t<=s.t);if(eventRows[ei]&&!eventRows[ei].classList.contains('here')){$('events').querySelector('.here')?.classList.remove('here');eventRows[ei].classList.add('here')}
 }
 function chooseBay(bay){
  // Fork exactly at the current decision instant so a choice never rewrites earlier frames.
- const frame=frames[idx];if(!frame.dock||frame.dock.chosen||!frame.available.includes(bay))return;
- const resume=playing;pause();const c=cfg(),s=Tp.create(c,activeCosts);while(s.t<frame.t&&!s.done)Tp.step(s);
- s.cfg={...s.cfg,bay};frames.length=idx+1;while(!s.done){Tp.step(s);frames.push(snapshot(s))}run=s;events=s.events;$('scrub').max=frames.length-1;
- refreshJournal();
- if(resume)start();else{idx=Math.min(frames.length-1,idx+1);draw()}
+ const frame=frames[playback.tick];if(!frame.dock||frame.dock.chosen||!frame.available.includes(bay))return;
+ const resume=playback.playing;pause();const c=cfg(),s=Tp.create(c,activeCosts);while(s.t<frame.t&&!s.done)Tp.step(s);
+ s.cfg={...s.cfg,bay};frames.length=playback.tick+1;while(!s.done){Tp.step(s);frames.push(snapshot(s))}run=s;events=s.events;$('scrub').max=frames.length-1;
+ const fork=playback.tick;
+ resetClock();playback.seek(fork);refreshJournal();
+ if(resume)start();else jump(fork+1)
 }
-let ratio=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1:1.35),slowFrames=0,renderAt=0;
-function angle(a,b,u){return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*u}
-function renderBetween(a,b,u){
-
- const mix=(x,y)=>x+(y-x)*u,p={};
- for(const k of ['x','h','z'])p[k]=mix(a.p[k],b.p[k]);
- p.ang=angle(a.p.ang,b.p.ang,u);
- const actors=a.actors.map(actor=>{
-   const n=b.actors.find(o=>o.id===actor.id);
-   return n?{...actor,x:mix(actor.x,n.x),y:mix(actor.y,n.y),pz:mix(actor.pz,n.pz),ang:angle(actor.ang,n.ang,u)}:actor;
- });
- drawWorld({...a,p,actors,t:mix(a.t,b.t),km:mix(a.km,b.km)});
-}
+let ratio=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1:1.35),slowFrames=0;
 let statsAt=0,renderCount=0;
 function tick(now){
- if(!playing)return;
- const elapsed=Math.max(0,now-last);carry+=Math.min(.35,elapsed/1000)*Number($('rate').value);last=now;
+ if(!playback.playing)return;
+ const {elapsedMs:elapsed,overflowUs}=playback.advance(now,Number($('rate').value));
  if($('quality').value==='auto'){
    slowFrames=elapsed>44?slowFrames+1:Math.max(0,slowFrames-1);
    if(slowFrames>=4&&ratio>.65){ratio=Math.max(.65,ratio-.15);scene?.quality(ratio);slowFrames=0}
  }
  renderCount++;
  if(!statsAt)statsAt=now;if(now-statsAt>1600){$('fpsReadout').textContent=Math.round(renderCount*1000/(now-statsAt))+' FPS';renderCount=0;statsAt=now}
- const n=Math.floor(carry/Tp.dt);
- if(n){carry-=n*Tp.dt;idx=Math.min(frames.length-1,idx+n);if(idx===frames.length-1){playing=false;if(run.done){const before=N.stage;finishStage();if(N.stage!==before)return}}draw(false)}
- if(now>renderAt||!playing){renderBetween(frames[idx],frames[Math.min(idx+1,frames.length-1)],carry/Tp.dt);renderAt=now}
- if(playing)raf=requestAnimationFrame(tick);
+ present(overflowUs);
 }
-function start(){if(playing)return;if(idx===frames.length-1)idx=0;statsAt=0;renderCount=0;playing=true;last=performance.now();raf=requestAnimationFrame(tick);draw()}
-$('play').onclick=()=>{if(playing){pause();draw()}else start()};$('home').onclick=()=>jump(0);$('scrub').oninput=()=>jump(+$('scrub').value);
+function present(overflowUs){
+ if(!playback.playing && run.done && playback.tick===frames.length-1){
+   const before=N.stage;
+   finishStage(overflowUs);
+   if(N.stage!==before)return;
+ }
+ draw();
+ if(playback.playing)raf=requestAnimationFrame(tick);
+}
+function start(overflowUs=0){
+ if(playback.playing)return;
+ if(playback.tick===frames.length-1)scene?.invalidateMirrors();
+ statsAt=0;renderCount=0;
+ playback.start(performance.now());
+ present(playback.consume(overflowUs));
+}
+$('play').onclick=()=>{if(playback.playing){pause();draw()}else start()};$('home').onclick=()=>jump(0);$('scrub').oninput=()=>jump(+$('scrub').value);
 const mapCanvas=$('map'),mapPanel=mapCanvas.parentElement;
-function mapView(kind){mapCanvas.dataset.zoom=kind;mapCenter=null;mapFactor=1;map(frames[idx])}
+function mapView(kind){mapCanvas.dataset.zoom=kind;mapCenter=null;mapFactor=1;map(currentFrame())}
 $('mapFollow').onclick=()=>mapView('near');$('mapAll').onclick=()=>mapView('all');
-function mapZoom(f){mapFactor=Math.max(.4,Math.min(6,mapFactor*f));map(frames[idx])}
+function mapZoom(f){mapFactor=Math.max(.4,Math.min(6,mapFactor*f));map(currentFrame())}
 $('mapMinus').onclick=()=>mapZoom(1/1.45);$('mapPlus').onclick=()=>mapZoom(1.45);
 function expandMap(){const open=mapPanel.classList.toggle('expandedMap');$('expandMap').textContent=open?'收起地图':'展开地图';mapView(open?'all':'near')}
 $('expandMap').onclick=expandMap;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mapPanel.classList.contains('expandedMap'))expandMap()});
 let mapDrag=null;
 mapCanvas.onpointerdown=e=>{mapDrag={x:e.clientX,y:e.clientY,cx:Number(mapCanvas.dataset.centerX),cz:Number(mapCanvas.dataset.centerZ)};mapCanvas.setPointerCapture(e.pointerId)};
-mapCanvas.onpointermove=e=>{if(mapDrag&&Math.hypot(e.clientX-mapDrag.x,e.clientY-mapDrag.y)>4){mapDrag.moved=true;mapCenter={x:mapDrag.cx-(e.clientX-mapDrag.x)/mapScale,z:mapDrag.cz-(e.clientY-mapDrag.y)/mapScale};map(frames[idx])}};
+mapCanvas.onpointermove=e=>{if(mapDrag&&Math.hypot(e.clientX-mapDrag.x,e.clientY-mapDrag.y)>4){mapDrag.moved=true;mapCenter={x:mapDrag.cx-(e.clientX-mapDrag.x)/mapScale,z:mapDrag.cz-(e.clientY-mapDrag.y)/mapScale};map(currentFrame())}};
 mapCanvas.onpointercancel=()=>{mapDrag=null};
 mapCanvas.onpointerup=e=>{
  const drag=mapDrag;mapDrag=null;if(!drag||drag.moved)return;
- const rect=mapCanvas.getBoundingClientRect(),s=frames[idx];
+ const rect=mapCanvas.getBoundingClientRect(),s=currentFrame();
  const x=Number(mapCanvas.dataset.centerX)+(e.clientX-rect.left-rect.width/2)/mapScale;
  const z=Number(mapCanvas.dataset.centerZ)+(e.clientY-rect.top-rect.height/2)/mapScale;
  const marks=[...s.tracks.map(a=>({id:a.trackKey||a.id,x:a.x,z:a.pz})),...s.motorTracks.filter(t=>t.phase==='predict').map(t=>({id:t.key,x:t.px,z:t.pz})),...(s.sight?.rays||[]).filter(r=>r.id)];
@@ -195,9 +210,9 @@ mapCanvas.onpointerup=e=>{
  if(closest)ObservationView.choose(closest.id);
 };
 $('vision').onclick=()=>{if(view==='dual')document.querySelector('[data-view="driver"]').click();reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
-document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
+document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;scene?.invalidateMirrors();if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
 $('world').addEventListener('orbit',()=>{if(['chase','detail','inside'].includes(view))draw()});for(const key of Object.keys(fields))$(key).onchange=()=>{
- const resume=playing;$('preset').value='custom';
+ const resume=playback.playing;$('preset').value='custom';
  mapCenter=null;build();if(resume)start()
 };
 $('go').onclick=()=>{jump(+$('chapters').value);$('lab').scrollIntoView()};$('parkJump').onclick=()=>{const i=frames.findIndex(f=>f.dock&&!f.dock.chosen&&f.available.length);if(i<0)return;jump(i);$('parking').scrollIntoView({block:'center'})};
@@ -207,10 +222,10 @@ $('compare').onclick=()=>{const rows=['camera','fusion'].map(sensor=>{const c={.
 $('preset').onchange=()=>{
  const presets={rush:['rush','soft','fusion','auto'],night:['late','storm','fusion','auto'],glare:['day','glare','camera','auto'],siren:['rush','fog','fusion','rescue']};
  const values=presets[$('preset').value];if(!values)return;
- const resume=playing;['period','weather','sensor','trip'].forEach((k,i)=>$(k).value=values[i]);build();if(resume)start();
+ const resume=playback.playing;['period','weather','sensor','trip'].forEach((k,i)=>$(k).value=values[i]);build();if(resume)start();
 };
 let savedStage=false;
-function finishStage(){
+function finishStage(overflowUs=0){
  if(!savedStage){
    savedStage=true;const key=group(run.cfg),costs=learned[key]||{};
    for(const [road,t] of Object.entries(run.waits)){
@@ -223,21 +238,21 @@ function finishStage(){
  }
  if(N.stage+1<N.stages.length){
    arrival={initialKm:run.km,initialEnergy:run.energy,elapsed:(run.cfg.elapsed||0)+run.t};
-   activateRoute(N.route,N.stage+1,true);
+   activateRoute(N.route,N.stage+1,true,null,overflowUs);
  }
 }
-function activateRoute(route,stage=0,continuing=false,seed=null){
+function activateRoute(route,stage=0,continuing=false,seed=null,overflowUs=0){
  pause();
  if(!continuing){arrival={};if(seed==null)shuffleSeed();else $('seed').value=seed}
  N.install(route,stage);StreetLife.reset();mapCenter=null;mapFactor=1;
  const renderer=scene?.renderer;scene?.dispose();
  try{scene=makeAtlasWorld($('world'),renderer,refreshTerrain);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}
  try{sessionStorage.setItem('drive.route',JSON.stringify(route));sessionStorage.setItem('drive.stage',String(stage));sessionStorage.setItem('drive.config',JSON.stringify(cfg()))}catch{}
- document.dispatchEvent(new Event('itinerarychange'));build();start();
+ document.dispatchEvent(new Event('itinerarychange'));build(null,continuing);start(overflowUs);
 }
 $('clearLearn').onclick=()=>{learned={};try{localStorage.removeItem('atlasTravelCosts')}catch{}build()};
 $('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({config:run.cfg,routes:run.history,blocked:run.ban,events:run.events,violations:run.violations,parking:run.dock,trajectory:frames.map(f=>({t:f.t,x:f.p.x,z:f.p.z,heading:f.p.ang,gear:f.gear,v:f.v,energy:f.energy,road:f.id,mode:f.mode,cloud:f.cloud,signal:f.actual,rules:f.rules}))})],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='路网行程复盘.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){pause();draw()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playback.playing){pause();draw()}});
 $('quality').onchange=()=>{ratio=$('quality').value==='auto'?Math.min(devicePixelRatio,1.25):Number($('quality').value);scene?.quality(ratio);draw()};
 $('seed').onchange=()=>{$('seed').value=cfg().seed;build()};
 $('randomize').onclick=()=>{shuffleSeed();build();start()};

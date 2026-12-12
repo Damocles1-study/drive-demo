@@ -13,14 +13,14 @@ const ObservationView=(()=>{
     const b=SceneSensing.catalog.get(id);return b?b.name+' · '+id:id;
   }
   function choose(id){
-    const observed=frames[idx]?.tracks.find(t=>t.id===id);
+    const observed=frames[playback.tick]?.tracks.find(t=>t.id===id);
     selected=observed?.trackKey||id;lastOptions='';pause();draw();
   }
   select.onchange=()=>choose(select.value);
   document.addEventListener('tripbuild',()=>{selected='';lastOptions=''});
   document.getElementById('inspectMoment').onclick=()=>{
     const match=f=>f.rules.some(r=>r.action==='建筑盲区预减速')&&f.sight?.corner;
-    let i=frames.findIndex((f,i)=>i>idx&&match(f));if(i<0)i=frames.findIndex(match);
+    let i=frames.findIndex((f,i)=>i>playback.tick&&match(f));if(i<0)i=frames.findIndex(match);
     if(i>=0){selected=frames[i].sight.corner.id;jump(i)}
     else{pause();draw();document.getElementById('inspectDetail').textContent='本段没有触发建筑盲区预减速。'}
   };

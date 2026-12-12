@@ -56,21 +56,21 @@ const AlgorithmView = (() => {
   }
 
   function speedTrace(s) {
-    const {g, w, h} = surface('algoSpeed'), first = Math.max(0, idx - 40);
+    const {g, w, h} = surface('algoSpeed'), first = Math.max(0, playback.tick - 40);
     const target = f => f.rules[0]?.v;
     const baseline = comparison?.frames === frames ? comparison.speeds : null;
     $('baselineLegend').hidden = !baseline;
     let max = 5;
-    for (let i = first; i <= idx; i++)
+    for (let i = first; i <= playback.tick; i++)
       max = Math.max(max, frames[i].v, target(frames[i]) || 0, baseline?.[i] || 0);
     max = Math.ceil(max * 3.6 / 10) * 10;
     g.fillStyle = '#5e7066'; g.fillText(String(max), 3, 12); g.fillText('0', 3, h - 6);
-    const x = i => w - 5 - (idx-i) / 40 * (w - 32);
+    const x = i => w - 5 - (playback.tick-i) / 40 * (w - 32);
     const y = v => h - 7 - v * 3.6 / max * (h - 18);
     function plot(value, color, dashed) {
       g.beginPath(); g.setLineDash(dashed ? [4, 3] : []); g.strokeStyle = color; g.lineWidth = 2;
       let started = false;
-      for (let i = first; i <= idx; i++) {
+      for (let i = first; i <= playback.tick; i++) {
         const v = value(i);
         if (!Number.isFinite(v)) { started = false; continue; }
         if (started) g.lineTo(x(i), y(v)); else g.moveTo(x(i), y(v));
@@ -80,13 +80,13 @@ const AlgorithmView = (() => {
     }
     if (baseline) plot(i => baseline[i], '#737e75', true);
     plot(i => target(frames[i]), orange, false);
-    plot(i => frames[i].v, blue, false);
-    g.fillStyle = blue; g.beginPath(); g.arc(x(idx), y(s.v), 3, 0, Math.PI * 2); g.fill();
+    plot(i => i === playback.tick ? s.v : frames[i].v, blue, false);
+    g.fillStyle = blue; g.beginPath(); g.arc(x(playback.tick), y(s.v), 3, 0, Math.PI * 2); g.fill();
   }
 
   function draw(s) {
     road(s); speedTrace(s);
-    $('algoTime').textContent = s.t.toFixed(1) + ' s';
+    $('algoTime').textContent = playback.simSeconds(s.t).toFixed(1) + ' s';
     const v = s.preview, bend = v?.profile.samples[v.bend];
     const sensed = '视距 ' + s.viewRange.toFixed(0) + ' m，跟踪 ' + s.tracks.length + ' 个目标。';
     $('algoEvidence').textContent = sensed + (bend && bend.curvature > .002
@@ -107,7 +107,7 @@ const AlgorithmView = (() => {
   }
 
   function seekMatch(test, emptyMessage) {
-    let found = frames.findIndex((f, i) => i > idx && test(f, i));
+    let found = frames.findIndex((f, i) => i > playback.tick && test(f, i));
     if (found < 0) found = frames.findIndex(test);
     if (found >= 0) jump(found);
     $('algoNotice').textContent = found < 0 ? emptyMessage : '';
@@ -116,10 +116,10 @@ const AlgorithmView = (() => {
   $('findBend').onclick = () => seekMatch((f,i) => f.mode === '弯道预减速' && frames[i-1]?.mode !== f.mode, '本路段没有由弯道限速主导的时刻。');
   $('comfort').oninput = e => $('comfortValue').textContent = Number(e.target.value).toFixed(2) + ' m/s²';
   $('comfort').onchange = () => {
-    const before = frames.map(f => f.v), at = idx, resume = playing;
+    const before = frames.map(f => f.v), at = playback.tick, resume = playback.playing;
     build(); comparison = {frames, speeds:before}; jump(at);
-    $('algoNotice').textContent = idx < at ? '新行程提前抵达，已定位到终点。' : '已按相同交通种子重算。灰虚线显示调参前的车速。';
-    if (resume && idx < frames.length-1) start();
+    $('algoNotice').textContent = playback.tick < at ? '新行程提前抵达，已定位到终点。' : '已按相同交通种子重算。灰虚线显示调参前的车速。';
+    if (resume && playback.tick < frames.length-1) start();
   };
   return {draw};
 })();

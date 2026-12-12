@@ -17,10 +17,10 @@
     if(i>=0){jump(Math.max(0,i-8));start()}else $('acoustic').textContent='本趟没有声学观测';
   };
   $('cutaway').onclick=()=>document.querySelector('[data-view="inside"]').click();
-  $('latency').oninput=()=>update(frames[idx]);
+  $('latency').oninput=()=>update(currentFrame());
   $('sound').onclick=async()=>{
     if(!audio){audio=new AudioContext();osc=audio.createOscillator();gain=audio.createGain();gain.gain.value=0;osc.connect(gain);gain.connect(audio.destination);osc.start()}
-    await audio.resume();audible=!audible;$('sound').textContent=audible?'关闭试听':'开启警笛试听';update(frames[idx]);
+    await audio.resume();audible=!audible;$('sound').textContent=audible?'关闭试听':'开启警笛试听';update(currentFrame());
   };
   function rows(el,items){
     const frag=document.createDocumentFragment();for(const [label,value] of items){const row=document.createElement('div');row.className='readout';const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=value;row.append(a,b);frag.append(row)}el.replaceChildren(frag);
@@ -76,7 +76,7 @@
     $('hudGuide').textContent=text;$('hudSpeed').textContent=Math.round(s.v*3.6)+' km/h';
     $('hudAlert').textContent=s.siren?.identified?'紧急车辆接近':sig?'现场 '+sig:s.mode;
     document.querySelector('.steer').style.transform='rotate('+(-(s.steer||0)*8)+'rad)';
-    if(audio){const live=audible&&playing&&!document.hidden&&s.siren;gain.gain.setTargetAtTime(live?.level*.065||0,audio.currentTime,.035);if(live)osc.frequency.setTargetAtTime(s.siren.hz,audio.currentTime,.02)}
+    if(audio){const live=audible&&playback.playing&&!document.hidden&&s.siren;gain.gain.setTargetAtTime(live?.level*.065||0,audio.currentTime,.035);if(live)osc.frequency.setTargetAtTime(s.siren.hz,audio.currentTime,.02)}
     if(panel==='bookLab')BookLab.draw(s);
     if(panel==='algorithm')AlgorithmView.draw(s);
     if(panel!=='perception'&&panel!=='systems')return;
@@ -85,16 +85,28 @@
       scope(s,targets);$('senseCount').textContent=(s.sight?.faces.length||0)+' 栋建筑 · '+targets.length+' 个交通目标';
       $('acoustic').textContent=s.siren?(s.siren.identified?'识别到交替双音':'采集声场')+' · '+s.siren.hz+' Hz · 双音频带能量占比 '+Math.round(s.siren.confidence*100)+'%':'车外声学 · 未检测到警笛';
       const items=[...(s.sight?.faces||[]).slice(0,3).map(f=>({id:f.id,source:'立面回波',range:f.distance})),...targets.slice(0,8)];
-      $('trackList').replaceChildren(...items.map(a=>{
-        const b=document.createElement('button');b.className='targetEntry';b.textContent=ObservationView.name(a.id)+' · '+a.source+'　'+a.range.toFixed(1)+' m';
-        b.setAttribute('aria-pressed',(a.trackKey||a.id)===ObservationView.focus(s));b.onclick=()=>ObservationView.choose(a.trackKey||a.id);return b;
-      }));
+      // A continuous repaint must not remove a button between pointerdown and click.
+      const list=$('trackList'),focus=ObservationView.focus(s);
+      const existing=new Map(Array.from(list.children,b=>[b.dataset.key,b]));
+      items.forEach((a,i)=>{
+        const key=String(a.trackKey||a.id);
+        let b=existing.get(key);
+        if(!b){
+          b=document.createElement('button');b.className='targetEntry';b.dataset.key=key;
+          b.onclick=()=>ObservationView.choose(key);
+        }
+        existing.delete(key);
+        if(list.children[i]!==b)list.insertBefore(b,list.children[i]||null);
+        b.textContent=ObservationView.name(a.id)+' · '+a.source+'　'+a.range.toFixed(1)+' m';
+        b.setAttribute('aria-pressed',key===focus);
+      });
+      for(const b of existing.values())b.remove();
     }else{
       const steer=Math.round((s.steer||0)*180/Math.PI),delay=Number($('latency').value),a=4.6*Tp.climates[s.cfg.weather][2]*(s.cfg.body==='suv'?.92:1);
       rows($('hardware'),[['视觉有效视距',s.viewRange.toFixed(1)+' m'],['激光测距上限',s.cfg.sensor==='fusion'?((s.cfg.weather==='storm'?42:s.cfg.weather==='fog'?46:76))+' m':'未装配'],['估算电池功率',s.cfg.power==='ev'?s.kw.toFixed(2)+' kW':'燃油动力'],['感知计算单元',targets.length+' 个目标'],['前轮转角',(steer>0?'右 ':steer<0?'左 ':'')+Math.abs(steer)+'°'],['纵向加速度',(s.accel||0).toFixed(2)+' m/s²'],['制动与挡位',(s.brake?'减速制动':s.v<.1?'保持静止':'驱动')+' · '+s.gear],['灯光与雨刷',s.equip.slice(0,2).join(' / ')],['动力系统',(s.cfg.power==='ev'?'电池':'燃油')+' '+s.energy.toFixed(1)+'%']]);
       $('energyTrace').hidden=s.cfg.power!=='ev';
       const chart=$('powerChart'),g=chart.getContext('2d'),w=chart.width=310,h=chart.height=48;
-      const last=frames.slice(Math.max(0,idx-100),idx+1),max=Math.max(12,...last.map(f=>Math.abs(f.kw)));
+      const last=frames.slice(Math.max(0,playback.tick-100),playback.tick+1),max=Math.max(12,...last.map(f=>Math.abs(f.kw)));
       g.fillStyle='#e0e9e1';g.fillRect(0,0,w,h);g.fillStyle='#a7b9ad';g.fillRect(0,h/2,w,1);
       last.forEach((f,i)=>{g.fillStyle=f.kw<0?'#6ca998':'#396e64';g.fillRect((100-last.length+i+1)*w/101,h/2,3,-f.kw/max*22)});
       $('brakingDistance').textContent='当前速度 '+(s.v*3.6).toFixed(1)+' km/h，延迟 '+delay.toFixed(1)+' s，按 '+a.toFixed(1)+' m/s² 减速，预计需 '+(s.v*delay+s.v*s.v/(2*a)).toFixed(1)+' m。';
