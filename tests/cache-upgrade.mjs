@@ -5,7 +5,7 @@ import {read,route} from './fixture.mjs'
 import assert from 'node:assert/strict'
 
 // Optional local test. Keep the old page open through a service worker update.
-const revision=process.argv[2]??'cf6890b4be21f9b7999cf1b68dde2ae27febbe96'
+const revision=process.argv[2]??'f6c0e4ec26da8c04e68048414a587074ff9a3a52'
 const previous=file=>execFileSync('git',['show',revision+':'+file],{maxBuffer:10e6})
 const oldWorker=previous('offline-worker.js').toString()
 const oldFiles=JSON.parse(oldWorker.match(/const files=(\[.*?\]);/)[1])
@@ -57,7 +57,8 @@ try{
  await probe()
  console.log('old page/new worker offline probe passed')
  assert.ok((await page.reload()).fromServiceWorker())
- assert.ok(await page.evaluate(()=>typeof DrivePlayback?.PlaybackClock==='function'&&run.done&&!$('projectLog').open))
+ await page.evaluate(()=>tripReady)
+ assert.ok(await page.evaluate(()=>$('runTag').dataset.engine==='worker'&&typeof DrivePlayback?.PlaybackClock==='function'&&run.done&&!$('projectLog').open))
  await probe()
  assert.deepEqual(errors,[])
  console.log('new page/new worker offline probe passed')

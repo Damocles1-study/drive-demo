@@ -26,29 +26,116 @@ const cfg=()=>{const o=Object.fromEntries(Object.keys(fields).map(k=>[k,$(k).val
 const group=c=>'cn-v1-'+c.weather+'-'+c.period;
 const time=t=>Math.floor(t/60)+':'+Math.floor(t%60).toString().padStart(2,'0');
 function snapshot(s){return serializeSnapshot(N,Tp,s)}
-function resetClock(continuing=false){
- const runId=continuing?playback.cursor.runId:'page-'+(++runSequence);
+let pendingTrip=null,tripReady;
+function resetClock(runId){
  playback=new DrivePlayback.PlaybackClock({runId,stage:N.stage,lastTick:frames.length-1,
-   elapsedMs:Math.round((run.cfg.elapsed||0)*1000)});
+   elapsedMs:Math.round((frames[0].cfg.elapsed||0)*1000)});
  $('clock').title='累计播放时间 / 本段结束时的累计时间';
  scene?.invalidateMirrors();
 }
 function currentFrame(cursor=playback.cursor){return DrivePlayback.displayFrame(frames,cursor)}
-function pause(){if(playback?.playing)scene?.invalidateMirrors();playback?.pause();cancelAnimationFrame(raf)}
-function build(replayCosts=null,continuing=false){
- pause();document.dispatchEvent(new Event('tripbuild'));savedStage=false;const c=cfg();activeCosts={};run=Tp.create(c,activeCosts);frames=[snapshot(run)];
- while(!run.done&&run.t<1500){Tp.step(run);frames.push(snapshot(run))}
- resetClock(continuing);$('parkJump').disabled=!run.dock;events=run.events;$('result').replaceChildren();$('scrub').max=frames.length-1;$('events').replaceChildren();$('chapters').replaceChildren();
- refreshJournal();
- $('memory').textContent=Object.keys(learned[group(c)]||{}).length+' 条同类路段有历史样本';
+function willPlay(){return pendingTrip?.play??playback?.playing??false}
+function pause(){
+ if(pendingTrip)pendingTrip.play=false;
+ if(playback?.playing)scene?.invalidateMirrors();
+ playback?.pause();cancelAnimationFrame(raf);
+}
+// Keep the original fixed-step implementation as an independent fallback.
+// Neither implementation exposes a partially computed segment to the views.
+function simulateHere({config,fork}){
+ const state=Tp.create(config,activeCosts),samples=[];
+ for(;;){
+   samples.push(snapshot(state));
+   if(fork&&samples.length-1===fork.tick){
+     if(!state.dock||state.dock.chosen||!state.available?.includes(fork.bay))throw Error('Invalid parking decision');
+     state.cfg={...state.cfg,bay:fork.bay};
+   }
+   if(state.done||state.t>=1500)break;
+   Tp.step(state);
+ }
+ if(fork&&fork.tick>=samples.length)throw Error('Missing parking decision tick');
+ return {frames:samples,state};
+}
+function loading(busy){
+ for(const id of ['export','go','chapters','bookNext','bookPrev','bookFind','nextDecision','findBend','inspectMoment']){
+   $(id).disabled=busy;
+ }
+ $('parkJump').disabled=busy||!run?.dock;
+ $('clock').hidden=busy;
+ $('buildStatus').hidden=!busy;
+ $('scrub').max=busy?1000:frames.length-1;
+ $('scrub').value=0;
+ $('scrub').title=busy?'预演完成后按所选比例定位':'拖动以暂停并定位';
+}
+function build({continuing=false,play=false,overflowUs=0,fork,position,prepare,config=cfg()}={}){
+ pendingTrip?.controller.abort();
+ pause();
+ document.dispatchEvent(new Event('tripbuild'));
+ const runId=continuing?playback.cursor.runId:'page-'+(++runSequence);
+ const input={runId,stage:N.stage,route:N.route,config,fork};
+ const job=pendingTrip={controller:new AbortController(),play,overflowUs,position,prepare};
+ savedStage=false;activeCosts={};
+ // One local still for the installed network. No integration or old route data.
+ SceneSensing.prepare();
+ frames=[snapshot(Tp.create(config,activeCosts))];run=null;events=[];
+ resetClock(runId);refreshJournal();loading(true);
+ $('result').replaceChildren();
+ $('memory').textContent=Object.keys(learned[group(config)]||{}).length+' 条同类路段有历史样本';
+ $('buildStatus').textContent='正在预演…';
+ $('runTag').dataset.engine='pending';$('runTag').title='预演完成后可导出本段行程';
  draw();
+ tripReady=computeTrip(input,job);
+ return tripReady;
+}
+async function computeTrip(input,job){
+ let result,engine='worker';
+ try{
+   result=await DriveChunks.loadReplay(input,job.controller.signal,count=>{
+     if(pendingTrip===job)$('buildStatus').textContent='预演 '+count+' 帧';
+   });
+ }catch(error){
+   if(pendingTrip!==job||job.controller.signal.aborted)return false;
+   engine='local';
+   console.warn('后台预演不可用，改用本地同步预演',error);
+   try{result=simulateHere(input)}
+   catch(localError){
+     console.error('同步预演失败',localError);
+     job.play=false;
+     $('buildStatus').textContent='预演失败，请调整设置或换路';
+     $('runTag').dataset.engine='failed';
+     draw(false);
+     return false;
+   }
+ }
+ if(pendingTrip!==job||job.controller.signal.aborted)return false;
+ pendingTrip=null;
+ frames=result.frames;run=result.state;events=run.events;
+ resetClock(input.runId);loading(false);refreshJournal();
+ $('runTag').dataset.engine=engine;
+ $('runTag').title=engine==='worker'?'后台分块预演':'后台不可用，已使用同步预演';
+ if(!job.sought)job.prepare?.(job);
+ const at=job.position;
+ if(at)playback.seek(at.tick??Math.round(at.ratio*(frames.length-1)),at.phaseUs);
+ if(job.play)start(job.overflowUs);
+ else{
+   if(job.overflowUs)playback.seek(Math.floor(job.overflowUs/200000),job.overflowUs%200000);
+   draw();
+ }
+ return true;
 }
 function refreshJournal(){
  $('events').replaceChildren();$('chapters').replaceChildren();
  eventRows=events.map(e=>{const button=document.createElement('button');button.innerHTML='<time>'+time(playback.simSeconds(e.t))+'</time><b>'+e.who+'</b><span></span>';button.lastChild.textContent=e.msg;button.onclick=()=>jump(Math.round(e.t/Tp.dt));$('events').append(button);
  if(e.who!=='控制'||/让行|超车|检查|现场灯态|动物|涉水/.test(e.msg))$('chapters').add(new Option(time(playback.simSeconds(e.t))+'　'+e.msg.slice(0,30),Math.round(e.t/Tp.dt)));return button});
 }
-function jump(i,phaseUs=0){pause();playback.seek(i,phaseUs);scene?.invalidateMirrors();draw()}
+function jump(i,phaseUs=0){
+ pause();
+ if(pendingTrip){
+   pendingTrip.position={tick:i,phaseUs};pendingTrip.sought=true;pendingTrip.overflowUs=0;
+   $('scrub').value=0;
+ }else playback.seek(i,phaseUs);
+ scene?.invalidateMirrors();draw();
+}
 let mapFactor=1,mapCenter=null,mapScale=1;
 function map(s){
  const cv=$('map'),w=cv.clientWidth,h=cv.clientHeight,pr=Math.min(devicePixelRatio||1,2);
@@ -117,11 +204,11 @@ function drawCabPreview(s){
 $('openDisplay').onclick=()=>document.querySelector('[data-view="display"]').click();
 let lastRules,choiceKey;
 function draw(render=true){
- const cursor=playback.cursor,s=currentFrame(cursor);if(render)drawWorld(s);if(!$('navigation').hidden)map(s);$('scrub').value=playback.tick;
+ const cursor=playback.cursor,s=currentFrame(cursor);if(render)drawWorld(s);if(!$('navigation').hidden)map(s);if(!pendingTrip)$('scrub').value=playback.tick;
  ObservationView.update(s);
  window.updateCockpit?.(s);
  TrackingView.update(s);
- $('runTag').textContent='种子 '+s.cfg.seed;
+ $('runTag').textContent='种子 '+s.cfg.seed+($('runTag').dataset.engine==='local'?' · 同步预演':'');
  $('cab').hidden=!['driver','dual'].includes(view);$('cab').style.right=view==='dual'?'42%':reconstruct?'37%':'0';
  if(!$('cab').hidden)drawCabPreview(s);
  $('displayTag').hidden=view!=='display'&&view!=='dual';
@@ -132,7 +219,7 @@ function draw(render=true){
  $('mapSource').textContent=N.route.source;$('edge').textContent=N.byId[s.id].name+'　'+s.km.toFixed(2)+' km';
  $('decision').textContent=s.mode;$('reason').textContent=s.reason||'驶出起点';$('speed').textContent=(s.v*3.6).toFixed(1)+' km/h · '+s.gear;
  $('energyText').textContent=(s.cfg.power==='ev'?'电量 ':'油量 ')+s.energy.toFixed(2)+'%';$('cloud').textContent=s.cloud;$('actual').textContent=s.actual;
- $('equip').textContent=[...s.equip,s.lamp].filter(Boolean).join(' · ');$('clock').textContent=time(cursor.simMs/1000)+' / '+time(playback.simSeconds(frames.at(-1).t));$('play').textContent=playback.playing?'Ⅱ 暂停':s.done?'↻ 重播':cursor.localMs?'▶ 继续':'▶ 发车';
+ $('equip').textContent=[...s.equip,s.lamp].filter(Boolean).join(' · ');$('clock').textContent=time(cursor.simMs/1000)+' / '+time(playback.simSeconds(frames.at(-1).t));$('play').textContent=willPlay()?'Ⅱ 暂停':s.done?'↻ 重播':cursor.localMs?'▶ 继续':'▶ 发车';
  $('frameLabel').textContent=(view==='inside'?'剖视 · 前排中控 / 后舱计算单元 / '+(s.cfg.power==='ev'?'底部电池':'前舱发动机')+'　':view==='detail'?'整车 · 拖动旋转　':'')+Tp.climates[s.cfg.weather][0]+' · '+(reconstruct?(s.cfg.sensor==='fusion'?'右屏　立体像素＋稀疏深度':'右屏　双目像素重建'):'路面　'+(s.surface||'车库'));
  $('roadInfo').textContent=(s.marking||'泊位线')+' · '+(s.surface||'混凝土')+' · '+(s.feedback||'按现场条件通行');
  if(lastRules!==s.rules)$('rules').replaceChildren(...s.rules.slice(0,5).map(r=>{const d=document.createElement('div');d.textContent=(r.v*3.6).toFixed(1)+' km/h　'+r.action+'　'+r.cause;return d}));
@@ -151,11 +238,8 @@ function draw(render=true){
 function chooseBay(bay){
  // Fork exactly at the current decision instant so a choice never rewrites earlier frames.
  const frame=frames[playback.tick];if(!frame.dock||frame.dock.chosen||!frame.available.includes(bay))return;
- const resume=playback.playing;pause();const c=cfg(),s=Tp.create(c,activeCosts);while(s.t<frame.t&&!s.done)Tp.step(s);
- s.cfg={...s.cfg,bay};frames.length=playback.tick+1;while(!s.done){Tp.step(s);frames.push(snapshot(s))}run=s;events=s.events;$('scrub').max=frames.length-1;
- const fork=playback.tick;
- resetClock();playback.seek(fork);refreshJournal();
- if(resume)start();else jump(fork+1)
+ const tick=playback.tick,play=playback.playing;
+ return build({config:frame.cfg,fork:{tick,bay},play,position:{tick:play?tick:tick+1}});
 }
 let ratio=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1:1.35),slowFrames=0;
 let statsAt=0,renderCount=0;
@@ -180,13 +264,25 @@ function present(overflowUs){
  if(playback.playing)raf=requestAnimationFrame(tick);
 }
 function start(overflowUs=0){
+ if(pendingTrip){
+   if($('runTag').dataset.engine==='failed')return build({play:true});
+   pendingTrip.play=true;draw();return;
+ }
  if(playback.playing)return;
  if(playback.tick===frames.length-1)scene?.invalidateMirrors();
  statsAt=0;renderCount=0;
  playback.start(performance.now());
  present(playback.consume(overflowUs));
 }
-$('play').onclick=()=>{if(playback.playing){pause();draw()}else start()};$('home').onclick=()=>jump(0);$('scrub').oninput=()=>jump(+$('scrub').value);
+$('play').onclick=()=>{if(willPlay()){pause();draw()}else start()};
+$('home').onclick=()=>jump(0);
+$('scrub').oninput=()=>{
+ if(!pendingTrip)return jump(+$('scrub').value);
+ pause();
+ const ratio=+$('scrub').value/+$('scrub').max;
+ Object.assign(pendingTrip,{position:{ratio},sought:true,overflowUs:0});
+ draw(false);
+};
 const mapCanvas=$('map'),mapPanel=mapCanvas.parentElement;
 function mapView(kind){mapCanvas.dataset.zoom=kind;mapCenter=null;mapFactor=1;map(currentFrame())}
 $('mapFollow').onclick=()=>mapView('near');$('mapAll').onclick=()=>mapView('all');
@@ -212,8 +308,8 @@ mapCanvas.onpointerup=e=>{
 $('vision').onclick=()=>{if(view==='dual')document.querySelector('[data-view="driver"]').click();reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
 document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;scene?.invalidateMirrors();if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
 $('world').addEventListener('orbit',()=>{if(['chase','detail','inside'].includes(view))draw()});for(const key of Object.keys(fields))$(key).onchange=()=>{
- const resume=playback.playing;$('preset').value='custom';
- mapCenter=null;build();if(resume)start()
+ const resume=willPlay();$('preset').value='custom';
+ mapCenter=null;build({play:resume})
 };
 $('go').onclick=()=>{jump(+$('chapters').value);$('lab').scrollIntoView()};$('parkJump').onclick=()=>{const i=frames.findIndex(f=>f.dock&&!f.dock.chosen&&f.available.length);if(i<0)return;jump(i);$('parking').scrollIntoView({block:'center'})};
 $('compare').onclick=()=>{const rows=['camera','fusion'].map(sensor=>{const c={...cfg(),sensor},s=Tp.create(c,activeCosts);let detected=0,geometry=0,stopped=0;
@@ -222,10 +318,11 @@ $('compare').onclick=()=>{const rows=['camera','fusion'].map(sensor=>{const c={.
 $('preset').onchange=()=>{
  const presets={rush:['rush','soft','fusion','auto'],night:['late','storm','fusion','auto'],glare:['day','glare','camera','auto'],siren:['rush','fog','fusion','rescue']};
  const values=presets[$('preset').value];if(!values)return;
- const resume=playback.playing;['period','weather','sensor','trip'].forEach((k,i)=>$(k).value=values[i]);build();if(resume)start();
+ const resume=willPlay();['period','weather','sensor','trip'].forEach((k,i)=>$(k).value=values[i]);build({play:resume});
 };
 let savedStage=false;
 function finishStage(overflowUs=0){
+ if(pendingTrip)return tripReady;
  if(!savedStage){
    savedStage=true;const key=group(run.cfg),costs=learned[key]||{};
    for(const [road,t] of Object.entries(run.waits)){
@@ -238,23 +335,23 @@ function finishStage(overflowUs=0){
  }
  if(N.stage+1<N.stages.length){
    arrival={initialKm:run.km,initialEnergy:run.energy,elapsed:(run.cfg.elapsed||0)+run.t};
-   activateRoute(N.route,N.stage+1,true,null,overflowUs);
+   return activateRoute(N.route,N.stage+1,true,null,overflowUs);
  }
 }
-function activateRoute(route,stage=0,continuing=false,seed=null,overflowUs=0){
+function activateRoute(route,stage=0,continuing=false,seed=null,overflowUs=0,options={}){
  pause();
- if(!continuing){arrival={};if(seed==null)shuffleSeed();else $('seed').value=seed}
+ if(!continuing){arrival=options.arrival||{};if(seed==null)shuffleSeed();else $('seed').value=seed}
  N.install(route,stage);StreetLife.reset();mapCenter=null;mapFactor=1;
  const renderer=scene?.renderer;scene?.dispose();
  try{scene=makeAtlasWorld($('world'),renderer,refreshTerrain);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}
  try{sessionStorage.setItem('drive.route',JSON.stringify(route));sessionStorage.setItem('drive.stage',String(stage));sessionStorage.setItem('drive.config',JSON.stringify(cfg()))}catch{}
- document.dispatchEvent(new Event('itinerarychange'));build(null,continuing);start(overflowUs);
+ document.dispatchEvent(new Event('itinerarychange'));return build({play:true,continuing,overflowUs,...options});
 }
 $('clearLearn').onclick=()=>{learned={};try{localStorage.removeItem('atlasTravelCosts')}catch{}build()};
-$('export').onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({config:run.cfg,routes:run.history,blocked:run.ban,events:run.events,violations:run.violations,parking:run.dock,trajectory:frames.map(f=>({t:f.t,x:f.p.x,z:f.p.z,heading:f.p.ang,gear:f.gear,v:f.v,energy:f.energy,road:f.id,mode:f.mode,cloud:f.cloud,signal:f.actual,rules:f.rules}))})],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='路网行程复盘.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playback.playing){pause();draw()}});
+$('export').onclick=()=>{if(!run)return;const url=URL.createObjectURL(new Blob([JSON.stringify({config:run.cfg,routes:run.history,blocked:run.ban,events:run.events,violations:run.violations,parking:run.dock,trajectory:frames.map(f=>({t:f.t,x:f.p.x,z:f.p.z,heading:f.p.ang,gear:f.gear,v:f.v,energy:f.energy,road:f.id,mode:f.mode,cloud:f.cloud,signal:f.actual,rules:f.rules}))})],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='路网行程复盘.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&willPlay()){pause();draw()}});
 $('quality').onchange=()=>{ratio=$('quality').value==='auto'?Math.min(devicePixelRatio,1.25):Number($('quality').value);scene?.quality(ratio);draw()};
 $('seed').onchange=()=>{$('seed').value=cfg().seed;build()};
-$('randomize').onclick=()=>{shuffleSeed();build();start()};
-try{const c=JSON.parse(sessionStorage.getItem('drive.config'));if(c){$('comfort').value=c.comfort||2;arrival={initialKm:c.initialKm,initialEnergy:c.initialEnergy,elapsed:c.elapsed};for(const k of Object.keys(fields))$(k).value=c[k];$('seed').value=c.seed}}catch{}
-build();start();new ResizeObserver(()=>draw()).observe($('world'));
+$('randomize').onclick=()=>{shuffleSeed();build({play:true})};
+try{const c=JSON.parse(sessionStorage.getItem('drive.config'));if(c){$('comfort').value=c.comfort||2;arrival={initialKm:c.initialKm,initialEnergy:c.initialEnergy,elapsed:c.elapsed};for(const k of Object.keys(fields))if(Object.hasOwn(fields[k][1],c[k]))$(k).value=c[k];if(c.seed!=null)$('seed').value=c.seed}}catch{}
+build({play:true});new ResizeObserver(()=>draw()).observe($('world'));

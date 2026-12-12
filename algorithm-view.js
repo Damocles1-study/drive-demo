@@ -116,10 +116,12 @@ const AlgorithmView = (() => {
   $('findBend').onclick = () => seekMatch((f,i) => f.mode === '弯道预减速' && frames[i-1]?.mode !== f.mode, '本路段没有由弯道限速主导的时刻。');
   $('comfort').oninput = e => $('comfortValue').textContent = Number(e.target.value).toFixed(2) + ' m/s²';
   $('comfort').onchange = () => {
-    const before = frames.map(f => f.v), at = playback.tick, resume = playback.playing;
-    build(); comparison = {frames, speeds:before}; jump(at);
-    $('algoNotice').textContent = playback.tick < at ? '新行程提前抵达，已定位到终点。' : '已按相同交通种子重算。灰虚线显示调参前的车速。';
-    if (resume && playback.tick < frames.length-1) start();
+    const before = frames.map(f => f.v), at = playback.tick;
+    build({play:willPlay(),position:{tick:at},prepare(job){
+      comparison = {frames, speeds:before};
+      $('algoNotice').textContent = frames.length-1 < at ? '新行程提前抵达，已定位到终点。' : '已按相同交通种子重算。灰虚线显示调参前的车速。';
+      if(at >= frames.length-1) job.play=false;
+    }});
   };
   return {draw};
 })();

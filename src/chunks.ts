@@ -76,7 +76,7 @@ export function loadReplay(input: Request, signal: AbortSignal, progress?: (coun
       try { worker.postMessage(message) } catch (error) { fail(error) }
     }
     signal.addEventListener('abort', abort, {once:true})
-    worker.onerror = e => fail(Error(e.message))
+    worker.onerror = e => { e.preventDefault?.(); fail(Error(e.message)) }
     worker.onmessageerror = () => fail(Error('Unreadable replay message'))
     worker.onmessage = ({data}: MessageEvent<Batch>) => {
       if (closed || data?.runId !== runId || data.stage !== stage) return

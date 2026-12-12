@@ -75,6 +75,16 @@ async function checkChunks(loadReplay, longRoute) {
   compareFrames()(expected,parked.frames,'parking frames')
   compareFrames()(state,parked.state,'parking state')
 
+  await build({config})
+  jump(fork.tick)
+  const decision=frames[playback.tick]
+  await chooseBay('B')
+  check(playback.tick===fork.tick+1&&!playback.playing&&run.dock.chosen==='B','page parking')
+  compareFrames()(decision,frames[fork.tick],'retained decision')
+  compareFrames()(expected,frames,'page parking frames')
+  compareFrames()(state,run,'page parking state')
+  await build()
+
   // Trial binding only. A rebuild and a route switch invalidate staged work,
   // while pause and seek affect only the displayed trip.
   async function trial(runId,act){
@@ -93,6 +103,7 @@ async function checkChunks(loadReplay, longRoute) {
     }
   }
   await rejects(trial('rebuild',()=>build()),/AbortError/)
+  await tripReady
   start()
   const current=frames
   const complete=await trial('scrub',()=>{
@@ -104,9 +115,10 @@ async function checkChunks(loadReplay, longRoute) {
   check(frames===current&&playback.tick===123&&!playback.playing,'worker moved cursor')
   compareFrames()(current,complete.frames,'seek')
   await rejects(trial('route',()=>activateRoute(longRoute,0,false,input.config.seed)),/AbortError/)
+  await tripReady
   pause()
   check(N.route===longRoute&&frames.length===1273,'stale route')
-  activateRoute(input.route,0,false,input.config.seed)
+  await activateRoute(input.route,0,false,input.config.seed)
   pause()
   return {cancelledAt:256,forkTick:fork.tick,parkingFrames:expected.length}
 }

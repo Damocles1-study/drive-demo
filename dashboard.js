@@ -13,8 +13,16 @@
   $('boxes').onclick=()=>{const on=$('world').dataset.detect!=='on';$('world').dataset.detect=on?'on':'off';$('boxes').setAttribute('aria-pressed',on);$('boxes').textContent=on?'隐藏识别标注':'显示识别标注';draw()};
   $('hearEvent').onclick=()=>{
     let i=frames.findIndex(f=>f.siren?.identified);
-    if(i<0){$('trip').value='rescue';build();i=frames.findIndex(f=>f.siren?.identified)}
-    if(i>=0){jump(Math.max(0,i-8));start()}else $('acoustic').textContent='本趟没有声学观测';
+    if(i<0){
+      $('trip').value='rescue';
+      build({play:true,prepare(job){
+        const found=frames.findIndex(f=>f.siren?.identified);
+        if(found>=0)job.position={tick:Math.max(0,found-8)};
+        else{job.play=false;$('acoustic').textContent='本趟没有声学观测'}
+      }});
+      return;
+    }
+    jump(Math.max(0,i-8));start();
   };
   $('cutaway').onclick=()=>document.querySelector('[data-view="inside"]').click();
   $('latency').oninput=()=>update(currentFrame());
@@ -71,7 +79,7 @@
     const text=navigation(s),sig=s.actual!=='—'?s.actual:'',level=s.id==='bay'&&s.p.h<-.4?'B1 地库':s.id==='express'&&s.surface.includes('隧道')?'隧道':s.p.h>4?'高架':'地面';
     $('metro').hidden=true;$('maneuver').textContent=text;$('levelBadge').textContent=level+'　'+s.p.h.toFixed(1)+' m';
     const left=s.path.reduce((n,id)=>n+N.byId[id].len,0)-s.d;
-    $('tripETA').textContent='本段剩余 '+Math.max(0,left/1000).toFixed(2)+' km　·　预计 '+Math.ceil(Math.max(0,frames.at(-1).t-s.t)/60)+' 分钟　·　路段 '+(N.stage+1)+' / '+N.stages.length;
+    $('tripETA').textContent='本段剩余 '+Math.max(0,left/1000).toFixed(2)+' km　·　'+(pendingTrip?'预演中':'预计 '+Math.ceil(Math.max(0,frames.at(-1).t-s.t)/60)+' 分钟')+'　·　路段 '+(N.stage+1)+' / '+N.stages.length;
     $('cabRoad').textContent=N.byId[s.id].name;$('cabNav').textContent=text;
     $('hudGuide').textContent=text;$('hudSpeed').textContent=Math.round(s.v*3.6)+' km/h';
     $('hudAlert').textContent=s.siren?.identified?'紧急车辆接近':sig?'现场 '+sig:s.mode;
@@ -122,10 +130,12 @@
     function start(extra,receive,fail){
       stop();
       const runId='job-'+(++sequence);
-      const job=current=new Worker('test-worker.js?v=runtime-1');
-      job.onmessage=({data})=>{if(current===job&&data.runId===runId)receive(data)};
-      job.onerror=()=>{if(current===job)fail()};
-      job.postMessage({runId,route:N.route,stage:N.stage,config:cfg(),...extra});
+      try{
+        const job=current=new Worker('test-worker.js?v=runtime-1');
+        job.onmessage=({data})=>{if(current===job&&data.runId===runId)receive(data)};
+        job.onerror=()=>{if(current===job)fail()};
+        job.postMessage({runId,route:N.route,stage:N.stage,config:cfg(),...extra});
+      }catch{fail()}
     }
     return {start,stop,get busy(){return current!==null}};
   }
@@ -156,7 +166,7 @@
       if(r.finished){stopTests();$('testStatus').textContent='完成 '+completed+' 趟 · '+(completed-failures)+' 趟通过 · '+failures+' 趟待复核';return}
       completed++;const ok=r.done&&!r.contacts.length&&!r.red&&!r.laneFrames;if(!ok)failures++;
       const b=document.createElement('button');b.className='testRow';b.textContent=(ok?'通过':'复核')+' · '+N.roads[0].name+' · '+Tp.climates[r.c.weather][0]+' · '+time(r.t)+(r.contacts.length?' · 接触 '+r.contacts.join('、'):'')+(r.red?' · 红灯越线 '+r.red:'')+(r.minMargin===null?'':' · 直道最小余量 '+r.minMargin.toFixed(2)+' m')+(r.laneFrames?' · 触线 '+r.laneFrames+' 帧':'')+(r.heard?' · 警笛已识别':'');
-      b.onclick=()=>{$('comfort').value=r.c.comfort||2;for(const k of Object.keys(fields))$(k).value=r.c[k];$('seed').value=r.c.seed;mapCenter=null;build({});jump(Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt)));start();open('perception')};
+      b.onclick=()=>{$('comfort').value=r.c.comfort||2;for(const k of Object.keys(fields))$(k).value=r.c[k];$('seed').value=r.c.seed;mapCenter=null;build({play:true,position:{tick:Math.max(0,Math.round(((r.first??(r.done?0:r.t))-2)/Tp.dt))}});open('perception')};
       $('testRuns').append(b);$('testStatus').textContent='已完成 '+completed+' / 12 趟';
     },()=>{stopTests();$('testStatus').textContent='测试进程中断，可重新运行'});
   };

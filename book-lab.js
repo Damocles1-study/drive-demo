@@ -232,7 +232,7 @@ const BookLab=(()=>{
     if(!w||!h)return;
     if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
     const g=canvas.getContext('2d');g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);g.font='11px system-ui';
-    $('bookPlay').textContent=playback.playing?'暂停':'播放';
+    $('bookPlay').textContent=willPlay()?'暂停':'播放';
     $('bookTime').textContent=playback.simSeconds(s.t).toFixed(1)+' s';$('bookValue').textContent=value+' '+m[7];
     // Quantitative comparisons use the original sample time and sensor geometry.
     const sample=['scan','prediction','fusion','classifier','projection'].includes(mode)?frames[playback.tick]:s;

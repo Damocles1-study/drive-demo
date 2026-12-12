@@ -3,7 +3,7 @@
 export async function checkPlayback({route,longRoute,seed}){
   const check=(ok,label)=>{if(!ok)throw Error(label+' '+JSON.stringify(playback.cursor))}
   const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve))
-  activateRoute(route,0,false,seed)
+  await activateRoute(route,0,false,seed)
   jump(10)
   document.querySelector('[data-view="dual"]').click()
   const original={render:scene.draw,map,cab:drawCabPreview,update:window.updateCockpit,
@@ -62,7 +62,7 @@ export async function checkPlayback({route,longRoute,seed}){
     $('scrub').dispatchEvent(new Event('input'))
     check(!playback.playing&&playback.tick===22&&playback.cursor.alpha===0,'scrub')
     const before=playback.cursor.runId
-    build()
+    await build()
     check(playback.tick===0&&!playback.playing&&before!==playback.cursor.runId,'rebuild')
     // Deliver deterministic timestamps through the same animation callback.
     for(const rate of [1,4,12,24]){
@@ -102,12 +102,13 @@ export async function checkPlayback({route,longRoute,seed}){
     ObservationView.update=original.observe;TrackingView.update=original.track
   }
 
-  activateRoute(longRoute,0,false,seed)
+  await activateRoute(longRoute,0,false,seed)
   jump(frames.length-2)
   const lastMs=Math.round(frames.at(-1).t*1000),id=playback.cursor.runId
   playback.start(1000)
   tick(1250)
   pause()
+  await tripReady
   const c=playback.cursor
   check(c.stage===1&&c.runId===id&&c.tick===0&&c.alpha===.25&&c.simMs===lastMs+50,'stage carry')
   check($('clock').textContent.startsWith(time(c.simMs/1000)+' / '),'cumulative time')
@@ -115,8 +116,8 @@ export async function checkPlayback({route,longRoute,seed}){
     if($(panel).hidden)document.querySelector('[data-panel="'+panel+'"]').click()
     check($(label).textContent===(c.simMs/1000).toFixed(1)+' s',panel+' elapsed time')
   }
-  $('trackingLesson').click()
-  $('returnTrip').click()
+  $('trackingLesson').click();await tripReady
+  $('returnTrip').click();await tripReady
   check(playback.cursor.simMs===c.simMs&&!playback.playing,'return from lesson')
   return {live,partial,boundaryMs:lastMs,resumedMs:c.simMs}
 }

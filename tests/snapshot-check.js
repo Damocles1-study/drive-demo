@@ -35,7 +35,13 @@ async function checkSnapshots(runId,{readFrame,loadReplay}) {
     repeated++
     return frame
   }
-  try{build()}finally{snapshot=pageSnapshot}
+  if(pendingTrip||$('runTag').dataset.engine!=='worker')throw Error(at(0)+' missing primary worker')
+  let reference
+  try{reference=simulateHere({config})}finally{snapshot=pageSnapshot}
+  compare(run,reference.state,at(count-1)+' local final state')
+  await build()
+  if($('runTag').dataset.engine!=='worker')throw Error(at(0)+' rebuilt with fallback')
+  compare(original,frames,at(0)+' repeated worker')
   if(!run.done||count!==original.length||count!==frames.length)throw Error(at(count)+' incomplete rebuild')
 
   let matched=0,forward=0,lastMs,firstMs,batches=0
@@ -55,6 +61,6 @@ async function checkSnapshots(runId,{readFrame,loadReplay}) {
     lastMs=view.simMs
   }
   equal(run,result.state,at(count-1)+' final state')
-  return {result,row:{runId,stage,seed:config.seed,count,batches,firstMs,lastMs,
+  return {result:reference,row:{runId,stage,seed:config.seed,count,batches,firstMs,lastMs,
     mismatches:count-matched,clockRegressions:count-1-forward,replayDrift:count-repeated}}
 }

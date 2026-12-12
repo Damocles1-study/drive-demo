@@ -80,7 +80,7 @@ const TrackingView = (() => {
   };
   function launch(kind){
     if(!N.route.trackingLesson){
-      saved={route:N.route,stage:N.stage,idx:playback.tick,phaseUs:playback.phaseUs,config:cfg(),playing:playback.playing,rate:el('rate').value,arrival:{...arrival}};
+      saved={route:N.route,stage:N.stage,position:pendingTrip?.position??{tick:playback.tick,phaseUs:playback.phaseUs},overflowUs:pendingTrip?.overflowUs??0,config:cfg(),playing:willPlay(),rate:el('rate').value,arrival:{...arrival}};
     }
     const corner=kind==='corner';
     const coords=(corner?[[772.8338533030452,-687.7028486883064],[801.74,-701.43],[785.77,-731.28]]:[[-896.64,135.09],[-781.04,132.47]]).map(Routes.geo);
@@ -89,10 +89,17 @@ const TrackingView = (() => {
     if(el('world').dataset.look==='right')el('lookRight').click();
     if(el('world').dataset.detect!=='on')el('boxes').click();
     document.querySelector('[data-view="driver"]').click();
-    activateRoute({source:'上海离线街图',start:coords[0],end:coords.at(-1),steps:routeSteps,trackingLesson:kind},0,false,1);
+    activateRoute({source:'上海离线街图',start:coords[0],end:coords.at(-1),steps:routeSteps,trackingLesson:kind},0,false,1,0,{
+      prepare(job){
+        const c=episode(frames[0]);
+        if(c){
+          job.position={tick:Math.max(1,c.seen-10)};
+          ObservationView.choose(c.key);
+        }
+      }
+    });
+    el('rate').value='1';
     document.querySelector('[data-app="perception"]').click();
-    const c=episode(frames[playback.tick]);
-    if(c)show(c,Math.max(1,c.seen-10),true);
   }
   el('trackingLesson').onclick=()=>launch('van');
   el('cornerLesson').onclick=()=>launch('corner');
@@ -100,9 +107,10 @@ const TrackingView = (() => {
     if(!saved)return;
     const prev=saved;saved=null;
     for(const k of Object.keys(fields))el(k).value=prev.config[k];
-    activateRoute(prev.route,prev.stage,false,prev.config.seed);
-    if(Object.keys(prev.arrival).length){arrival=prev.arrival;build()}
-    el('rate').value=prev.rate;jump(prev.idx,prev.phaseUs);if(prev.playing)start();
+    el('rate').value=prev.rate;
+    activateRoute(prev.route,prev.stage,false,prev.config.seed,prev.overflowUs,{
+      arrival:prev.arrival,play:prev.playing,position:prev.position
+    });
   };
   function update(s){
     const c=episode(s),id=ObservationView.focus(s);

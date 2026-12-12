@@ -22,7 +22,8 @@ try{
     },{route,config})
     await page.goto(url,{waitUntil:'load'})
     const report=await page.evaluate(async()=>{
-      if(!scene||!run.done||$('projectLog').open||!$('err').hidden)throw Error('initialization')
+      await tripReady
+      if($('runTag').dataset.engine!=='worker'||!scene||!run.done||$('projectLog').open||!$('err').hidden)throw Error('initialization')
       const loadMs=Math.round(performance.getEntriesByType('navigation')[0].loadEventEnd)
       const sample=()=>new Promise(resolve=>{
         const frames=[]
@@ -38,13 +39,17 @@ try{
       const timing=await sample()
       pause()
       const elapsed=frames.at(-1).t
-      const builds=[]
+      const assertWorker=()=>{if($('runTag').dataset.engine!=='worker')throw Error('unexpected fallback')}
+      const builds=[],dispatchMs=[]
       for(let i=0;i<3;i++){
         const start=performance.now()
-        build()
+        const result=build()
+        dispatchMs.push(Math.round(performance.now()-start))
+        await result
+        assertWorker()
         builds.push(Math.round(performance.now()-start))
       }
-      return {view,loadMs,elapsed,frames:frames.length,builds,ratio:scene.renderer.getPixelRatio(),...timing,
+      return {view,loadMs,elapsed,frames:frames.length,builds,dispatchMs,ratio:scene.renderer.getPixelRatio(),...timing,
         overflow:document.documentElement.scrollWidth-innerWidth,gl:scene.renderer.getContext().getParameter(7937)}
     })
     console.error(viewport.width,report)
@@ -82,7 +87,7 @@ try{
       click('#closePlanner')
       const lessons={}
       for(const id of ['trackingLesson','cornerLesson']){
-        click('#'+id)
+        click('#'+id);await tripReady
         if($('trackSteps').hidden)throw Error(id)
         const phases=[]
         for(const phase of ['seen','predict','match']){
@@ -92,7 +97,7 @@ try{
           phases.push([f.t,t.key,t.obstruction,t.match?.error??null])
         }
         lessons[id]=phases
-        click('#returnTrip');pause()
+        click('#returnTrip');await tripReady;pause()
         if(N.route.trackingLesson)throw Error('return')
       }
       click('#projectLog summary')
@@ -113,18 +118,19 @@ try{
       const cdp=await ctx.newCDPSession(page)
       report.memory=[]
       for(let i=0;i<=5;i++){
-        if(i)await page.evaluate(()=>{activateRoute(N.route,0,false,20261212);pause()})
+        if(i)await page.evaluate(async()=>{await activateRoute(N.route,0,false,20261212);pause()})
         await cdp.send('HeapProfiler.collectGarbage')
         const {usedSize}=await cdp.send('Runtime.getHeapUsage')
         report.memory.push({heapMiB:+(usedSize/1048576).toFixed(2),...await page.evaluate(()=>scene.renderer.info.memory)})
       }
-      await page.evaluate(r=>{activateRoute(r,0,false,20261212);pause();finishStage();pause()},longRoute)
+      await page.evaluate(async r=>{await activateRoute(r,0,false,20261212);pause();await finishStage();pause()},longRoute)
       const next=await page.evaluate(()=>[N.stage,frames[0].km,frames[0].energy,frames[0].t,frames[0].v])
       assert.ok(next[0]===1&&next[1]>0&&next[2]<74)
       report.next=next
     }
     await ctx.setOffline(true)
     assert.ok((await page.reload()).fromServiceWorker())
+    await page.evaluate(()=>tripReady)
     assert.ok(await page.evaluate(()=>!$('projectLog').open&&!!scene&&frames.length>1&&run.done))
     await ctx.setOffline(false)
     if(!mobile)for(const [legacy,panel] of Object.entries({braking:'systems',junction:'perception',journey:'audit'})){

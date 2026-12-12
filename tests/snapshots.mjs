@@ -19,11 +19,13 @@ export async function snapshots(consumers=false){
     await page.waitForLoadState('networkidle')
     await ctx.setOffline(true)
     assert.ok((await page.reload()).fromServiceWorker())
-    await page.evaluate(seed=>{pause();$('seed').value=seed;build()},config.seed)
+    await page.evaluate(seed=>{pause();$('seed').value=seed;return build()},config.seed)
     await page.evaluate(checkLateReplies)
     await page.addScriptTag({path:'tests/legacy-snapshot.js'})
     await page.addScriptTag({path:'tests/snapshot-check.js'})
     await page.addScriptTag({path:'tests/chunks.js'})
+    await page.addScriptTag({path:'tests/async-trip.js'})
+    console.log('Async trip',await page.evaluate(r=>checkAsyncTrip(r),longRoute))
     await assert.rejects(page.evaluate(()=>{
       const changed=structuredClone(frames[0])
       changed.p.x+=0.001
@@ -44,10 +46,10 @@ export async function snapshots(consumers=false){
             run=result.state
             events=run.events
             refreshJournal()
-            const worker=await checkConsumers(row)
-            compareFrames()(original.file,worker.file,id+' export')
-            compareFrames()(original.visits,worker.visits,id+' visits')
-            row.visits=worker.visits
+            const local=await checkConsumers(row)
+            compareFrames()(original.file,local.file,id+' export')
+            compareFrames()(original.visits,local.visits,id+' visits')
+            row.visits=local.visits
           }finally{
             ;({frames,run,events}=previous)
             refreshJournal()
@@ -56,15 +58,15 @@ export async function snapshots(consumers=false){
         results.push(row)
       }
       for(const [label,button] of [['shanghai'],['van','trackingLesson'],['corner','cornerLesson']]){
-        if(button)$(button).click()
+        if(button){$(button).click();await tripReady}
         if(button&&N.route.trackingLesson!==label)throw Error(label+' not loaded')
         await collect(label)
-        if(button)$('returnTrip').click()
+        if(button){$('returnTrip').click();await tripReady}
       }
-      activateRoute(longRoute,0,false,20261212)
+      await activateRoute(longRoute,0,false,20261212)
       for(let stage=0;stage<N.stages.length;stage++){
         const prev=frames.at(-1)
-        if(stage)finishStage()
+        if(stage)await finishStage()
         const first=frames[0]
         if(N.stage!==stage||stage&&(first.km!==prev.km||first.energy!==prev.energy))
           throw Error('stage '+stage+' discontinuity')
