@@ -51,6 +51,8 @@ async function checkSnapshots(runId,{readFrame,loadReplay}) {
   const equal=compareFrames()
   for(const [tick,frame] of result.frames.entries()){
     const key=at(tick),ctx={runId,stage,tick}
+    if(![frames,frames[tick],frames[tick].p,frames[tick].tracks,frames[tick].rules].every(Object.isFrozen))
+      throw Error(key+' mutable frame')
     equal(frames[tick],frame,key+' worker')
     const view=readFrame(frames[tick],ctx)
     equal(view,readFrame(frame,ctx),key+' telemetry')
@@ -60,6 +62,9 @@ async function checkSnapshots(runId,{readFrame,loadReplay}) {
     firstMs??=view.simMs
     lastMs=view.simMs
   }
+  const stats=replayWindow.stats
+  if(stats.checkpoints!==batches||stats.cached>256||batches>2&&!stats.restores)
+    throw Error('window limits '+JSON.stringify(stats))
   equal(run,result.state,at(count-1)+' final state')
   return {result:reference,row:{runId,stage,seed:config.seed,count,batches,firstMs,lastMs,
     mismatches:count-matched,clockRegressions:count-1-forward,replayDrift:count-repeated}}

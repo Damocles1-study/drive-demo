@@ -12,11 +12,11 @@
   document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>open(b.dataset.app));
   $('boxes').onclick=()=>{const on=$('world').dataset.detect!=='on';$('world').dataset.detect=on?'on':'off';$('boxes').setAttribute('aria-pressed',on);$('boxes').textContent=on?'隐藏识别标注':'显示识别标注';draw()};
   $('hearEvent').onclick=()=>{
-    let i=frames.findIndex(f=>f.siren?.identified);
+    let i=frameIndex().findIndex(f=>f.siren?.identified);
     if(i<0){
       $('trip').value='rescue';
       build({play:true,prepare(job){
-        const found=frames.findIndex(f=>f.siren?.identified);
+        const found=frameIndex().findIndex(f=>f.siren?.identified);
         if(found>=0)job.position={tick:Math.max(0,found-8)};
         else{job.play=false;$('acoustic').textContent='本趟没有声学观测'}
       }});
@@ -79,7 +79,7 @@
     const text=navigation(s),sig=s.actual!=='—'?s.actual:'',level=s.id==='bay'&&s.p.h<-.4?'B1 地库':s.id==='express'&&s.surface.includes('隧道')?'隧道':s.p.h>4?'高架':'地面';
     $('metro').hidden=true;$('maneuver').textContent=text;$('levelBadge').textContent=level+'　'+s.p.h.toFixed(1)+' m';
     const left=s.path.reduce((n,id)=>n+N.byId[id].len,0)-s.d;
-    $('tripETA').textContent='本段剩余 '+Math.max(0,left/1000).toFixed(2)+' km　·　'+(pendingTrip?'预演中':'预计 '+Math.ceil(Math.max(0,frames.at(-1).t-s.t)/60)+' 分钟')+'　·　路段 '+(N.stage+1)+' / '+N.stages.length;
+    $('tripETA').textContent='本段剩余 '+Math.max(0,left/1000).toFixed(2)+' km　·　'+(pendingTrip?'预演中':'预计 '+Math.ceil(Math.max(0,frameIndex().at(-1).t-s.t)/60)+' 分钟')+'　·　路段 '+(N.stage+1)+' / '+N.stages.length;
     $('cabRoad').textContent=N.byId[s.id].name;$('cabNav').textContent=text;
     $('hudGuide').textContent=text;$('hudSpeed').textContent=Math.round(s.v*3.6)+' km/h';
     $('hudAlert').textContent=s.siren?.identified?'紧急车辆接近':sig?'现场 '+sig:s.mode;
@@ -114,7 +114,7 @@
       rows($('hardware'),[['视觉有效视距',s.viewRange.toFixed(1)+' m'],['激光测距上限',s.cfg.sensor==='fusion'?((s.cfg.weather==='storm'?42:s.cfg.weather==='fog'?46:76))+' m':'未装配'],['估算电池功率',s.cfg.power==='ev'?s.kw.toFixed(2)+' kW':'燃油动力'],['感知计算单元',targets.length+' 个目标'],['前轮转角',(steer>0?'右 ':steer<0?'左 ':'')+Math.abs(steer)+'°'],['纵向加速度',(s.accel||0).toFixed(2)+' m/s²'],['制动与挡位',(s.brake?'减速制动':s.v<.1?'保持静止':'驱动')+' · '+s.gear],['灯光与雨刷',s.equip.slice(0,2).join(' / ')],['动力系统',(s.cfg.power==='ev'?'电池':'燃油')+' '+s.energy.toFixed(1)+'%']]);
       $('energyTrace').hidden=s.cfg.power!=='ev';
       const chart=$('powerChart'),g=chart.getContext('2d'),w=chart.width=310,h=chart.height=48;
-      const last=frames.slice(Math.max(0,playback.tick-100),playback.tick+1),max=Math.max(12,...last.map(f=>Math.abs(f.kw)));
+      const last=frameIndex().slice(Math.max(0,playback.tick-100),playback.tick+1),max=Math.max(12,...last.map(f=>Math.abs(f.kw)));
       g.fillStyle='#e0e9e1';g.fillRect(0,0,w,h);g.fillStyle='#a7b9ad';g.fillRect(0,h/2,w,1);
       last.forEach((f,i)=>{g.fillStyle=f.kw<0?'#6ca998':'#396e64';g.fillRect((100-last.length+i+1)*w/101,h/2,3,-f.kw/max*22)});
       $('brakingDistance').textContent='当前速度 '+(s.v*3.6).toFixed(1)+' km/h，延迟 '+delay.toFixed(1)+' s，按 '+a.toFixed(1)+' m/s² 减速，预计需 '+(s.v*delay+s.v*s.v/(2*a)).toFixed(1)+' m。';

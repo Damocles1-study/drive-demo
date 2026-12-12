@@ -46,19 +46,20 @@ const TrackingView = (() => {
     g.fillStyle=g.strokeStyle;g.fillText(t.key,x+5,y-5);g.restore();
   }
   function indexClips(){
-    if(cachedFrames===frames)return;
-    cachedFrames=frames;clips=[];
-    for(let i=1;i<frames.length;i++)for(const t of frames[i].motorTracks){
-      if(t.phase!=='match'||t.match.at!==frames[i].t)continue;
+    const index=frameIndex();
+    if(cachedFrames===index)return;
+    cachedFrames=index;clips=[];
+    for(let i=1;i<index.length;i++)for(const t of index[i].motorTracks){
+      if(t.phase!=='match'||t.match.at!==index[i].t)continue;
       const prior=Math.round((t.seen-t.match.gap)/Tp.dt), lost=prior+1;
-      const at=j=>frames[j]?.motorTracks.find(v=>v.key===t.key);
+      const at=j=>index[j]?.motorTracks.find(v=>v.key===t.key);
       if(!at(prior)||!at(lost)||i-lost<2)continue;
       let predict=lost;
       for(let j=lost;j<i;j++){
         const v=at(j);
         if(!v?.obstruction)continue;
         if(!at(predict)?.obstruction||Math.abs(j-(lost+i)/2)<Math.abs(predict-(lost+i)/2))predict=j;
-        if(v.age>=1.4&&frames[j].mode==='遮挡跟车控速'&&frames[j].reason.includes(t.key)){predict=j;break}
+        if(v.age>=1.4&&index[j].mode==='遮挡跟车控速'&&index[j].reason.includes(t.key)){predict=j;break}
       }
       if(at(predict).obstruction)clips.push({key:t.key,seen:prior,predict,match:i});
     }

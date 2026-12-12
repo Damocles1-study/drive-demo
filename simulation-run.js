@@ -65,6 +65,24 @@ function createRun() {
     state.cfg = {...state.cfg, bay};
   }
 
+  // In-memory only. Clone the state as one graph to retain Map entries and
+  // shared path/profile references. Never accept a user-supplied save file.
+  function checkpoint() {
+    const {runId, stage, tick, state} = current();
+    return {version:1, runId, stage, tick, state:structuredClone(state)};
+  }
+
+  function restore(point) {
+    const r = current();
+    if (point?.version !== 1 || point.runId !== r.runId || point.stage !== r.stage ||
+        !Number.isSafeInteger(point.tick) || point.tick < 0 || point.tick > 7500 ||
+        point.state?.t !== point.tick / 5 || point.state.cfg?.seed !== r.state.cfg.seed ||
+        !r.Network.byId[point.state.id] || !(point.state.life?.positions instanceof Map))
+      throw Error('Invalid replay checkpoint');
+    const state = structuredClone(point.state);
+    Object.assign(r, {tick:point.tick, state, source:null, profile:null});
+  }
+
   function finalState() {
     const {state} = current();
     if (!state.done && state.t < 1500) throw Error('Run not finished');
@@ -76,5 +94,5 @@ function createRun() {
     usedIds.clear();
     disposed = true;
   }
-  return {reset, step, snapshot, chooseBay, finalState, dispose};
+  return {reset, step, snapshot, chooseBay, checkpoint, restore, finalState, dispose};
 }

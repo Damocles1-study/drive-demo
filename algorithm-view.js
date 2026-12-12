@@ -1,6 +1,7 @@
 // The diagrams read the same immutable simulation frames as the map and cockpit.
 const AlgorithmView = (() => {
   let comparison = null;
+  document.addEventListener('tripbuild',()=>{comparison=null});
   const kmh = speed => (speed * 3.6).toFixed(1);
   const blue = '#235f83', orange = '#b15324', green = '#227860';
 
@@ -107,16 +108,16 @@ const AlgorithmView = (() => {
   }
 
   function seekMatch(test, emptyMessage) {
-    let found = frames.findIndex((f, i) => i > playback.tick && test(f, i));
-    if (found < 0) found = frames.findIndex(test);
+    let found = frameIndex().findIndex((f, i) => i > playback.tick && test(f, i));
+    if (found < 0) found = frameIndex().findIndex(test);
     if (found >= 0) jump(found);
     $('algoNotice').textContent = found < 0 ? emptyMessage : '';
   }
-  $('nextDecision').onclick = () => seekMatch((f,i) => i > 0 && f.mode !== frames[i-1].mode, '本路段没有决策切换。');
-  $('findBend').onclick = () => seekMatch((f,i) => f.mode === '弯道预减速' && frames[i-1]?.mode !== f.mode, '本路段没有由弯道限速主导的时刻。');
+  $('nextDecision').onclick = () => seekMatch((f,i) => i > 0 && f.mode !== frameIndex()[i-1].mode, '本路段没有决策切换。');
+  $('findBend').onclick = () => seekMatch((f,i) => f.mode === '弯道预减速' && frameIndex()[i-1]?.mode !== f.mode, '本路段没有由弯道限速主导的时刻。');
   $('comfort').oninput = e => $('comfortValue').textContent = Number(e.target.value).toFixed(2) + ' m/s²';
   $('comfort').onchange = () => {
-    const before = frames.map(f => f.v), at = playback.tick;
+    const before = frameIndex().map(f => f.v), at = playback.tick;
     build({play:willPlay(),position:{tick:at},prepare(job){
       comparison = {frames, speeds:before};
       $('algoNotice').textContent = frames.length-1 < at ? '新行程提前抵达，已定位到终点。' : '已按相同交通种子重算。灰虚线显示调参前的车速。';

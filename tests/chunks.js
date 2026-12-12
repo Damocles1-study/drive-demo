@@ -83,6 +83,13 @@ async function checkChunks(loadReplay, longRoute) {
   compareFrames()(decision,frames[fork.tick],'retained decision')
   compareFrames()(expected,frames,'page parking frames')
   compareFrames()(state,run,'page parking state')
+  for(const mode of ['full','window']){
+    $('replayCache').value=mode
+    $('replayCache').dispatchEvent(new Event('change'))
+    await tripReady
+    check(playback.tick===fork.tick+1&&!!replayWindow===(mode==='window'),'mode switch')
+    compareFrames()(expected,frames,'retained parking fork '+mode)
+  }
   await build()
 
   // Trial binding only. A rebuild and a route switch invalidate staged work,

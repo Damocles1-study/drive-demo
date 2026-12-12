@@ -54,6 +54,7 @@ async function checkConsumers(report) {
     scene.draw=render;map=paintMap;drawCabPreview=cab;AlgorithmView.draw=algorithm;BookLab.draw=book
   }
   // Collect the same Blob that would be downloaded, without writing to Downloads.
+  const before=replayWindow?.stats.steps
   const click=HTMLAnchorElement.prototype.click
   let download
   try{
@@ -61,6 +62,7 @@ async function checkConsumers(report) {
     $('export').click()
   }finally{HTMLAnchorElement.prototype.click=click}
   const file=await download
+  if(replayWindow?.stats.steps!==before)throw Error('export rebuilt the trip')
   const {trajectory}=file
   if(trajectory.length!==count)throw Error(at(0)+' export length')
   for(const [i,f] of frames.entries()){

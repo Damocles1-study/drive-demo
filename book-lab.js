@@ -79,18 +79,19 @@ const BookLab=(()=>{
     return '视锥内 '+visible+' 个仿真目标，相机观测 '+hit+' 个。'+(hit?'偏转投影与真值框的平均 IoU 为 '+(iou/hit).toFixed(2)+'。':'可定位到有相机观测的时刻。');
   }
   function locations(sigma){
-    if(locationCache?.frames===frames&&locationCache.sigma===sigma)return locationCache.data;
+    const index=frameIndex();
+    if(locationCache?.frames===index&&locationCache.sigma===sigma)return locationCache.data;
     const data=[];let x=frames[0].p.x,z=frames[0].p.z,ox=x,oz=z,varM=.25,seed=frames[0].cfg.seed;
     const noise=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed/4294967296-.5)*Math.sqrt(12)};
-    frames.forEach((f,i)=>{
-      const prev=frames[Math.max(0,i-1)],dt=f.t-prev.t,dist=(f.v+prev.v)*.5*dt*1.012;
+    index.forEach((f,i)=>{
+      const prev=index[Math.max(0,i-1)],dt=f.t-prev.t,dist=(f.v+prev.v)*.5*dt*1.012;
       const dx=dist*Math.cos(prev.p.ang+.013),dz=dist*Math.sin(prev.p.ang+.013);
       x+=dx;z+=dz;ox+=dx;oz+=dz;varM+=dt*.18;
       let obs=null,gain=null;
       if(i%5===0){obs=[f.p.x+sigma*noise(),f.p.z+sigma*noise()];gain=varM/(varM+sigma*sigma);x+=gain*(obs[0]-x);z+=gain*(obs[1]-z);varM*=1-gain}
       data.push({truth:[f.p.x,f.p.z],odo:[ox,oz],estimate:[x,z],obs,gain});
     });
-    locationCache={frames,sigma,data};return data;
+    locationCache={frames:index,sigma,data};return data;
   }
   function fusion(s,g,w,h,sigma){
     const rows=locations(sigma).slice(Math.max(0,playback.tick-60),playback.tick+1),r=rows.at(-1);
@@ -245,11 +246,11 @@ const BookLab=(()=>{
   $('bookNext').onclick=()=>jump(playback.tick+1);$('bookPrev').onclick=()=>jump(playback.tick-1);
   $('bookFind').onclick=()=>{
     const tests={lane:s=>s.v>1,projection:s=>s.tracks.some(t=>t.source.includes('相机')),fusion:s=>s.t>10&&s.v>2,
-      prediction:s=>!!movingTrack(s),brake:s=>s.brake&&s.tracks.length,hardware:s=>Math.abs(s.steer)>.06};
+      prediction:s=>s.tracks.some(t=>Math.hypot(t.vx||0,t.vz||0)>.3),brake:s=>s.brake&&s.tracks.length,hardware:s=>Math.abs(s.steer)>.06};
     tests.classifier=tests.projection;
-    const staticHits=f=>f?.sight?.rays.filter(r=>SceneSensing.catalog.has(r.id)).length||0;
-    tests.scan=(s,i)=>i>=3&&staticHits(s)>=3&&staticHits(frames[i-3])>=3;
-    const test=tests[selected];let i=frames.findIndex((s,k)=>k>playback.tick+5&&test(s,k));if(i<0)i=frames.findIndex(test);
+    const staticHits=f=>f?.sight?.staticHits??(f?.sight?.rays.filter(r=>SceneSensing.catalog.has(r.id)).length||0);
+    tests.scan=(s,i)=>i>=3&&staticHits(s)>=3&&staticHits(frameIndex()[i-3])>=3;
+    const test=tests[selected];let i=frameIndex().findIndex((s,k)=>k>playback.tick+5&&test(s,k));if(i<0)i=frameIndex().findIndex(test);
     if(i>=0)jump(i);$('bookNotice').textContent=i>=0?'已暂停在 '+playback.simSeconds(frames[i].t).toFixed(1)+' s，可逐帧观察。':'本趟没有满足条件的帧，可切换路况。';
   };
   return {draw};

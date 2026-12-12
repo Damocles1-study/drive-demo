@@ -1,6 +1,7 @@
+import { freezeSample } from './window'
 import type { LegacyFrame } from './replay'
 
-interface Request {
+export interface ReplayRequest {
   runId: string
   stage: number
   route: object
@@ -8,7 +9,7 @@ interface Request {
   fork?: {tick: number, bay: string}
 }
 
-type Sample = LegacyFrame & {done: boolean}
+export type Sample = LegacyFrame & {done: boolean}
 interface EndState {
   done: boolean
   t: number
@@ -20,7 +21,16 @@ interface EndState {
   waits: Record<string, number>
 }
 
+export interface Checkpoint {
+  version: number
+  runId: string
+  stage: number
+  tick: number
+  state: {t: number, cfg: Sample['cfg'], id: string, life: {positions: Map<unknown,unknown>}}
+}
+
 interface Batch {
+  checkpoint?: Checkpoint
   runId: string
   stage: number
   tick: number
@@ -52,12 +62,13 @@ function validate(batch: Batch, next: number, seed: number) {
 
 // Each request has its own worker and staging buffer. Only a complete, validated
 // segment is returned. A superseding build can abort even during a physics step.
-export function loadReplay(input: Request, signal: AbortSignal, progress?: (count: number) => void) {
+export function loadReplay(input: ReplayRequest, signal: AbortSignal, progress?: (count: number) => void,
+  storage?: {frames: Sample[], append: (frames: Sample[], checkpoint?: Checkpoint) => void}) {
   const {runId, stage, config:{seed}} = input
   return new Promise<{frames: Sample[], state: EndState}>((resolve, reject) => {
     signal.throwIfAborted()
     const worker = new Worker('test-worker.js')
-    const frames: Sample[] = []
+    const frames = storage?.frames ?? []
     let closed = false, timer: number
     function close() {
       closed = true
@@ -83,15 +94,19 @@ export function loadReplay(input: Request, signal: AbortSignal, progress?: (coun
       clearTimeout(timer)
       try {
         validate(data, frames.length, seed)
-        frames.push(...data.frames)
+        if (storage) storage.append(data.frames, data.checkpoint)
+        else frames.push(...freezeSample(data.frames))
         progress?.(frames.length)
         if (closed) return
         if (data.state) {
           close()
+          Object.freeze(frames)
           resolve({frames, state:data.state})
         } else send({action:'next', runId, stage, tick:frames.length})
       } catch (error) { fail(error) }
     }
-    send({replay:runId, stage, route:input.route, config:input.config, fork:input.fork, pull:true})
+    send({replay:runId, stage, route:input.route, config:input.config, fork:input.fork, pull:true, checkpoints:!!storage})
   })
 }
+
+export {ReplayWindow, freezeSample} from './window'

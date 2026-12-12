@@ -20,7 +20,7 @@ const ObservationView=(()=>{
   document.addEventListener('tripbuild',()=>{selected='';lastOptions=''});
   document.getElementById('inspectMoment').onclick=()=>{
     const match=f=>f.rules.some(r=>r.action==='建筑盲区预减速')&&f.sight?.corner;
-    let i=frames.findIndex((f,i)=>i>playback.tick&&match(f));if(i<0)i=frames.findIndex(match);
+    let i=frameIndex().findIndex((f,i)=>i>playback.tick&&match(f));if(i<0)i=frameIndex().findIndex(match);
     if(i>=0){selected=frames[i].sight.corner.id;jump(i)}
     else{pause();draw();document.getElementById('inspectDetail').textContent='本段没有触发建筑盲区预减速。'}
   };
