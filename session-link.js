@@ -20,11 +20,59 @@
   navigator.serviceWorker?.ready.then(()=>{
     get('installNote').textContent='离线资源已就绪。可从浏览器菜单安装或添加到主屏幕。离线使用本地路网，在线影像需联网。'
   })
-  const version='drive-mainland-20261213-31'
+  const version='drive-mainland-20261213-32'
   let peer,wire,host=false,session='',digest='',log=[],accepted=0,ack=0
   let attempt='',retryTimer,lossTimer,connectTimer,retries=0
   let connections=[],resends=0
   const randomId=()=>crypto.randomUUID().replaceAll('-','')
+  // Only the fixed demonstration's command history can survive a reload.
+  const key='drive.sync.v1',keep=get('peerKeep'),note=get('peerKeepNote')
+  let resumed=false
+  function readSaved(){
+    let row
+    try{row=JSON.parse(sessionStorage.getItem(key))}catch{return}
+    if(!row||row.version!==version||typeof row.host!=='boolean'||
+      typeof row.session!=='string'||!/^[0-9a-f]{32}$/.test(row.session)||
+      typeof row.digest!=='string'||!/^[0-9a-f]{64}$/.test(row.digest)||
+      !Array.isArray(row.log)||row.log.length>2048||row.log.some(t=>!Number.isInteger(t)||t<0)||
+      !Number.isInteger(row.count)||row.count<0||row.count>row.log.length||
+      (!row.host&&row.count!==row.log.length))return
+    return row
+  }
+  function showSaved(){
+    const row=readSaved()
+    if(!row){
+      try{sessionStorage.removeItem(key)}catch{}
+    }
+    get('peerSaved').hidden=!row
+    get('peerDemo').hidden=!!row
+    if(row)get('peerSavedInfo').textContent=row.host?
+      '发送端暂存 '+row.log.length+' 条定位，待确认 '+(row.log.length-row.count)+' 条。':
+      '接收端暂存 '+row.count+' 条定位。恢复后请交换新码。'
+  }
+  function forget(){
+    try{sessionStorage.removeItem(key)}catch{say('无法删除暂存，请检查浏览器存储设置')}
+    keep.checked=false
+    note.textContent=''
+    showSaved()
+  }
+  function checkpoint(){
+    if(!keep.checked)return
+    if(!session){
+      note.textContent='配对时开始暂存。只保存会话编号、示例摘要和定位进度，不保存连接码。'
+      return
+    }
+    try{
+      sessionStorage.setItem(key,JSON.stringify({version,host,session,digest,log,count:host?ack:accepted}))
+      note.textContent='已暂存 '+log.length+' 条定位。刷新后需重新配对。取消勾选或切换行程会清除暂存。'
+    }catch{
+      forget()
+      note.textContent='暂存失败，当前队列只在本页有效。请检查存储空间和权限。'
+    }
+  }
+  keep.onchange=()=>keep.checked?checkpoint():forget()
+  get('peerForget').onclick=forget
+  showSaved()
   function controls(){
     get('peerStamp').disabled=get('peerRead').disabled=!!peer
     get('peerSend').disabled=!host||log.length>=2048
@@ -47,6 +95,9 @@
   }
   function clear(){
     disconnect()
+    resumed=false
+    keep.checked=false
+    note.textContent=''
     digest=session=''
     log=[]
     accepted=ack=0
@@ -60,8 +111,24 @@
     delete state.dataset.received
     controls()
   }
-  document.addEventListener('tripbuild',clear)
+  document.addEventListener('tripbuild',()=>{
+    if(digest)forget()
+    clear()
+  })
   addEventListener('pagehide',clear)
+  addEventListener('pageshow',()=>{if(!digest)showSaved()})
+  document.addEventListener('freeze',()=>{
+    if(peer)pause('页面已冻结，直连已断开')
+  })
+  addEventListener('offline',()=>{
+    if(session)say('浏览器报告离线，定位队列保留。直连状态以回执为准。')
+  })
+  addEventListener('online',()=>{
+    if(!session)return
+    if(!peer)say(host?'已联网，请重新生成邀请。':'已联网，请使用对方的新邀请。')
+    else if(host&&ack<log.length&&wire?.readyState==='open')flush()
+    else if(wire?.readyState==='open')say('已联网 · 已'+(host?'确认 '+ack:'接收 '+accepted)+' 条定位')
+  })
   async function fingerprint(samples){
     const round=n=>Math.round(n*1e6)
     const payload=samples.map(f=>[f.id,f.t,round(f.p.x),round(f.p.z),round(f.p.ang),
@@ -81,15 +148,16 @@
     standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
     viaWorker:performance.getEntriesByType('navigation')[0]?.workerStart>0
   }
-  function checkFiles(){
+  function checkFiles(fix){
     const worker=navigator.serviceWorker?.controller
+    if(fix&&!navigator.onLine)throw Error('当前离线，请联网后再修复')
     if(!worker)throw Error('请联网等待离线资源就绪后刷新')
     return new Promise((resolve,reject)=>{
       const {port1,port2}=new MessageChannel()
       const timer=setTimeout(()=>{
         port1.close()
         reject(Error('检查超时，请联网更新后刷新'))
-      },15000)
+      },fix?90000:15000)
       port1.onmessage=({data})=>{
         clearTimeout(timer)
         port1.close()
@@ -97,16 +165,16 @@
           reject(Error(data.error||'版本已变化，请刷新后重新检查'))
         else resolve(data)
       }
-      worker.postMessage('drive-audit',[port2])
+      worker.postMessage(fix?{action:'drive-repair',version}:'drive-audit',[port2])
     })
   }
-  async function inspect(save){
+  async function inspect(save,fix=false){
     const report=get('peerReport')
-    get('peerCheck').disabled=get('peerSave').disabled=true
-    report.textContent='正在逐项检查离线文件…'
+    get('peerRepair').disabled=get('peerCheck').disabled=get('peerSave').disabled=true
+    report.textContent=fix?'正在核对并补齐本版文件…':'正在逐项检查离线文件…'
     const record={version,launch}
     try{
-      try{record.cache=await checkFiles()}
+      try{record.cache=await checkFiles(fix)}
       catch(e){record.cache={error:e.message}}
       const job=tripReady
       if(!await job||job!==tripReady)throw Error('行程已切换，请在预演完成后重试')
@@ -115,13 +183,14 @@
       if(digest){
         record.example={digest,ticks:frames.length-1}
         if(session){
-          record.sync={role:host?'sender':'receiver',connections:structuredClone(connections),
+          record.sync={resumed,role:host?'sender':'receiver',connections:structuredClone(connections),
             commands:[...log],confirmed:host?ack:accepted,resends}
           record.sync.pair=await sha256(session)
         }
       }
       report.textContent=[
         record.cache.error||record.cache.files+' 项离线文件校验通过',
+        fix&&!record.cache.error?'已修复 '+record.cache.restored+' 项':'',
         launch.offline?'打开时离线':'打开时联网',
         launch.standalone?'独立窗口':'浏览器窗口',
         launch.viaWorker?'经服务线程启动':'未检测到服务线程启动',
@@ -135,8 +204,9 @@
         setTimeout(()=>URL.revokeObjectURL(link.href),1000)
       }
     }catch(e){report.textContent='检查未完成 · '+e.message}
-    finally{get('peerCheck').disabled=get('peerSave').disabled=false}
+    finally{get('peerRepair').disabled=get('peerCheck').disabled=get('peerSave').disabled=false}
   }
+  get('peerRepair').onclick=()=>inspect(false,true)
   get('peerCheck').onclick=()=>inspect(false)
   get('peerSave').onclick=()=>inspect(true)
   function bind(id,action){
@@ -146,7 +216,13 @@
       finally{controls()}
     }
   }
-  bind('peerDemo',async()=>{
+  bind('peerDemo',()=>startDemo())
+  bind('peerResume',async()=>{
+    const row=readSaved()
+    if(!row){forget();throw Error('暂存已过期或损坏，请重新开始')}
+    await startDemo(row)
+  })
+  async function startDemo(row){
     if(!crypto.subtle)throw Error('需要通过安全页面打开示例')
     const route=Routes.offline([121.46,31.23],[121.47,31.225])
     const config={seed:20261212,comfort:2,trip:'auto',period:'rush',weather:'soft',body:'sedan',
@@ -159,10 +235,29 @@
     if(!await job||job!==tripReady)return
     const samples=frames,hash=await fingerprint(samples)
     if(samples!==frames||job!==tripReady)return
+    if(row&&(row.digest!==hash||row.log.some(t=>t>=samples.length))){
+      forget()
+      throw Error('暂存与本次复算不符，已清除。请重新开始')
+    }
+    if(row&&!get('peerSaved').hidden){
+      session=row.session
+      host=row.host
+      log=row.log
+      if(host)ack=row.count
+      else accepted=row.count
+      jump(log.at(-1)??0)
+      resumed=keep.checked=true
+      get('peerSaved').hidden=true
+      get('peerDemo').hidden=false
+    }
     digest=hash
     get('peerControls').hidden=false
-    say('示例已就绪 · '+(samples.length-1)+' 步 · '+digest.slice(0,12))
-  })
+    if(resumed){
+      checkpoint()
+      say(host?'已恢复发送队列 · 待确认 '+(log.length-ack)+' 条，请重新生成邀请。':
+        '已恢复接收记录 · 请使用新邀请继续。')
+    }else say('示例已就绪 · '+(samples.length-1)+' 步 · '+digest.slice(0,12))
+  }
   function pause(reason){
     disconnect()
     say(reason+(host?' · 待确认 '+(log.length-ack)+' 条。请重新生成邀请。':' · 请粘贴发送端的新邀请。')+'也可使用离线定位码。')
@@ -220,6 +315,7 @@
           ack=m.ack
           if(ack===log.length)clearTimeout(retryTimer)
           confirm(ack)
+          checkpoint()
           controls()
           state.dataset.ack=ack
           say('已连接 · 已确认 '+ack+' / '+log.length+' 条定位 · 第 '+m.tick+' 步')
@@ -235,6 +331,7 @@
           // A duplicate means the receipt may have been lost. Don't rewind local playback.
           if(changed)jump(log.at(-1)??0)
           confirm(accepted)
+          checkpoint()
           state.dataset.received=accepted
           say('已同步 '+accepted+' 条定位 · 第 '+(log.at(-1)??0)+' 步')
           channel.send(JSON.stringify({version,digest,session,ack:accepted,tick:log.at(-1)??0}))
@@ -263,6 +360,7 @@
     if(!globalThis.RTCPeerConnection)throw Error('浏览器不支持直连，请使用离线定位码')
     disconnect()
     if(session!==id||host!==sender){
+      resumed=false
       session=id;log=[];ack=accepted=resends=0
       connections=[]
       delete state.dataset.ack
@@ -270,6 +368,7 @@
     }
     attempt=nonce
     host=sender
+    checkpoint()
     const pc=peer=new RTCPeerConnection({iceServers:[]})
     pc.onconnectionstatechange=()=>{
       if(pc!==peer)return
@@ -342,6 +441,7 @@
     if(!host||!digest||log.length>=2048)throw Error('请重新载入示例')
     jump(playback.tick)
     log.push(playback.tick)
+    checkpoint()
     flush()
   })
   bind('peerClose',()=>pause('已断开'))

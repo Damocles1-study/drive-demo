@@ -169,3 +169,9 @@ turn-examples.js 的每组是两条独立分支。trace 每帧依次为相对折
 
 - 每次邀请新增随机 32 位十六进制 attempt，应答必须原样带回。session 在重新生成邀请时保持不变。发送后每隔 2 秒仍未收齐确认就补发整段，最多 3 次。重试耗尽关闭本次连接，保留待确认位置。连接状态持续 disconnected 8 秒或发送端接入应答后 20 秒仍未开通道也提示重配。接收端在同一通道收到重复历史时按原序号和定位帧重发回执，保留本地游标。
 - 本机 JSON 的 launch 记录页面时间原点 opened、脚本启动时浏览器报告的 offline、standalone 和导航 workerStart 是否大于零 viaWorker。checked 为自检时间，engine 为预演方式。cache 含版本、文件数和摘要或错误。示例准备完毕后有 example.digest 和 ticks。sync 在有会话时附角色、会话编号的 SHA-256（pair）、完整帧号数组 commands、已确认或已接收数量 confirmed、发送端超时补发次数 resends。connections 逐通道记首次回执时间 at 及首末序号 first、last，接收端以处理定位消息为准。时间使用 UTC。连接码、原始会话编号、地址和行程轨迹不写入。
+
+### 缓存 32 的标签页恢复
+
+- `drive.sync.v1` 只存 version、host、session、digest、log、count。log 是本示例最多 2048 条帧号，count 是发送端已确认数或接收端已接收数。接收端 count 必须等于数组长度。恢复前检查字段类型、版本、编号格式、计数范围，独立复算后再核摘要及帧号上界。定位到队列末帧，无记录时到第 0 帧。不保存连接描述、邀请编号、地址、完整状态或历史测量。
+- 取消勾选、主动删除、示例中重算或切路时清除暂存。写入失败回退到页内队列。恢复后导出 sync.resumed 为 true，连接次数和超时补发次数从本页重计，队列及确认序号延续。导出文件不能作为恢复输入。
+- `drive-audit` 保持只读。显式修复通过 MessageChannel 发送含 action 为 drive-repair 和当前 version 的消息，完成时返回原缓存核对字段及 restored 修复项数。普通请求的自动补齐不计入该数。失败时返回 error。

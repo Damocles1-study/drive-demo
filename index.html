@@ -94,9 +94,13 @@
 <details id="peerLab"><summary>离线安装与双端同步</summary>
 <p id="installNote">可从浏览器菜单安装或添加到主屏幕。首次联网打开并等待离线资源就绪。</p>
 <button id="installDrive" hidden>安装止线</button>
-<p>两端先切换到相同的上海示例，当前行程会被替换。只在可信局域网内与熟悉的人交换连接码，码内可能包含网络地址。离开示例或刷新会结束会话。</p>
+<p>两端先切换到相同的上海示例，当前行程会被替换。只在可信局域网内与熟悉的人交换连接码，码内可能包含网络地址。刷新会断开连接。需要保留定位时，可在示例中开启刷新恢复。</p>
+<div id="peerSaved" hidden><p id="peerSavedInfo"></p>
+<div class="actionrow"><button id="peerResume">恢复上海示例与定位</button><button id="peerForget">删除暂存</button></div></div>
 <button id="peerDemo">切换到上海同步示例</button>
 <div id="peerControls" hidden>
+<label><input id="peerKeep" type="checkbox" autocomplete="off"> 刷新后保留本标签页的定位队列</label>
+<p id="peerKeepNote" role="status"></p>
 <p>发送端生成邀请，接收端粘贴邀请后生成应答。发送端粘贴应答后连接。未收到确认时自动重试 3 次。持续断线时，发送端再次生成邀请，双方交换新码补齐定位。若无法直连，可断开后生成离线定位码，让对方粘贴并载入。</p>
 <label>对方连接码<textarea id="peerInput" rows="2" maxlength="20000" autocapitalize="off" spellcheck="false"></textarea></label>
 <div class="actionrow"><button id="peerOffer">生成邀请</button><button id="peerAnswer">生成应答</button><button id="peerAccept">接入应答</button></div>
@@ -106,7 +110,7 @@
 </div><output role="status" id="peerState"></output>
 <details id="peerAudit"><summary>本机自检与测试记录</summary>
 <p>检查离线文件，记录本次打开时的联网状态、独立窗口模式和示例同步结果。每次离线启动后可分别保存记录，完成重连后再保存一份。记录不含连接码或网络地址，不能证明设备数量。</p>
-<div class="actionrow"><button id="peerCheck">检查离线文件</button><button id="peerSave">保存本机记录</button></div>
+<div class="actionrow"><button id="peerCheck">检查离线文件</button><button id="peerRepair">联网修复离线文件</button><button id="peerSave">保存本机记录</button></div>
 <output role="status" id="peerReport"></output></details></details><label class="seedLabel">交通种子 <input id="seed" type="number" min="1" max="4294967295" step="1">　相同种子与配置可复现同一趟行程</label><label>训练预设 <select id="preset"><option value="custom">自定义</option><option value="rush">城区早峰 · 混合交通</option><option value="night">雨夜 · 弱势交通参与者</option><option value="glare">逆光 · 纯视觉降级</option><option value="siren">雾天 · 紧急车辆</option></select></label><div class="settingsPanel" id="settings"></div><p>车身积分实验按实际转角和速度更新位置。急弯可能偏离车道，停车位置也可能偏离终点。可在「车身系统」复核本段偏差。遮挡教学沿用原控制。</p><details id="travelLab"><summary>跨段连续预演</summary><p id="joinInfo"></p><button id="joinRoute" disabled>连续预演整条路线</button><div id="seamList" class="actionrow"></div><p>周边交通可在上方单独切换。提前让行使用仿真真值。渐进让行另检查双方视角、建筑和机动车遮挡，限制对向车预约减速与恢复加速。独立驾驶还模拟周边机动车跟驰、守灯和行人等待，使用上一步仿真真值与弯道协商。近场保护仍可急停。</p></details><div class="actionrow"><label>跳到现场 <select id="chapters"></select></label><button id="go">定位</button><button hidden id="parkJump">到选位时刻</button><button id="compare">比较两种感知方案</button><button id="export">导出本次复盘</button></div><div id="result"></div>
 <details><summary>路线代价学习</summary><p>行程实际抵达后，自动将街段延误保存在本机。下一次在离线街图规划时，同类天气与时段的延误会计入寻路。</p><div class="actionrow"><button id="clearLearn">清除本机学习值</button><span id="memory"></span></div></details><details><summary>地图与仿真数据</summary><p>离线包包含 Natural Earth 大陆干线概图与上海市中心约 2.3 × 2 公里的 OSM 街图。干线采用小比例尺简化几何与双向连通假设。联网道路由 OSRM 和 OpenStreetMap 提供。勾选卫星影像后，选点地图与沿途三维地表使用 Esri World Imagery。上海街区按 OSM 树位和有信号标记的路口布景，灯杆位置按路幅推算。信号周期、交通参与者、车辆动力学和传感器读数均为仿真。训练预设采用公开工况设计。座舱参考 Tesla 的导航与驾驶可视化分区，融合配置参考蔚来 ET7 的相机加激光架构。模型参数为演示标定。重建使用双目合成图、稀疏深度和跟踪目标。<a href="https://www.tesla.com/support/fsd">Tesla 辅助驾驶</a> · <a href="https://www.nio.com/et7">蔚来 ET7</a> · <a href="https://lbs.amap.com/api/android-navi-sdk/guide/navigation-map/navi-info">高德导航信息</a></p></details></aside>
 <aside class="instrumentPanel" id="audit" hidden><article><h2>同时生效的约束</h2><p id="roadInfo"></p><div id="rules"></div><p id="targets"></p></article><article><details id="contactAudit"><summary>全体参与者接触复核</summary>

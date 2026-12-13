@@ -15,9 +15,9 @@ const temp=mkdtempSync(join(tmpdir(),'drive-test-')),contexts=[]
 const local=Object.fromEntries(files.map(f=>[f,createHash('sha256').update(read(f)).digest('hex')]))
 const errors=[],metrics={devices:1,offlineStarts:0,reconnects:0,ticks:0,hashMismatches:0,lostCommands:0,cacheMixes:0}
 async function report(page){
-  const download=page.waitForEvent('download')
+  const download=downloads.get(page)?.()??page.waitForEvent('download').then(d=>d.path())
   await click(page,'peerSave')
-  const raw=readFileSync(await (await download).path(),'utf8')
+  const raw=readFileSync(await download,'utf8')
   assert.doesNotMatch(raw,/"(?:sdp|session|attempt)"|candidate:|127\.0\.0\.1/)
   const data=JSON.parse(raw)
   assert.equal(data.version,version)
@@ -29,12 +29,18 @@ async function report(page){
   assert.equal(data.cache.release,read('offline-worker.js').match(/const release='(.+?)'/)[1])
   return data
 }
-const launches=new Map()
+const launches=new Map(),downloads=new Map()
 async function setup(width){
-  const ctx=await chromium.launchPersistentContext(join(temp,String(width)),{channel:process.env.CHANNEL||'chrome',viewport:{width,height:844},hasTouch:width===390})
-  contexts.push(ctx)
+  const native=width===390&&process.argv.includes('--resume')&&!process.argv.includes('--focus-control')
+  const receiver=native?await (await import('./session-resume.mjs')).nativeReceiver(temp,contexts):{}
+  const ctx=receiver.ctx??
+    await chromium.launchPersistentContext(join(temp,String(width)),{channel:process.env.CHANNEL||'chrome',viewport:{width,height:844},hasTouch:width===390})
+  if(!native)contexts.push(ctx)
   const page=await ctx.newPage()
+  if(native){downloads.set(page,receiver.download);await page.setViewportSize({width,height:844})}
   launches.set(page,[])
+  page.on('requestfailed',r=>{if(r.url().startsWith(url))console.error('request failed',r.url(),r.failure())})
+  page.on('response',r=>{if(r.url().startsWith(url)&&r.status()>=400)console.error('unexpected response',r.url(),r.status())})
   page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(({route,config})=>{
     if(location.protocol==='about:')return
@@ -185,6 +191,11 @@ try{
     const copy=structuredClone(right)
     mutate(copy.at(-1))
     assert.throws(()=>compareReports(left,copy),assert.AssertionError)
+  }
+  if(process.argv.includes('--resume')){
+    assert.ok(!faults,'Run --resume and --faults separately')
+    const {resumeTest}=await import('./session-resume.mjs')
+    await resumeTest({a,b,click,wait,exchange,send,issued,report})
   }
   if(faults){
     // Drop receipts after applying the command, without closing the real WebRTC channel.

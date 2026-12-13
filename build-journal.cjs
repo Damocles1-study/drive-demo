@@ -10,6 +10,10 @@ const {createHash} = require('node:crypto');
 const worker = fs.readFileSync('offline-worker.js', 'utf8');
 const files = JSON.parse(worker.match(/const files=(\[.*?\]);/)[1]);
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const release = sha(JSON.stringify(files.map(path => [path, sha(fs.readFileSync(path))])));
-if (!/const release='[a-f0-9]*';/.test(worker)) throw Error('Missing offline release digest');
-fs.writeFileSync('offline-worker.js', worker.replace(/const release='[a-f0-9]*';/, "const release='" + release + "';"));
+const hashes = files.map(path => sha(fs.readFileSync(path)));
+const release = sha(JSON.stringify(files.map((path, i) => [path, hashes[i]])));
+if (!/const release='[a-f0-9]*';/.test(worker) || !/const hashes=\[.*?\];/.test(worker))
+  throw Error('Missing offline release digest');
+fs.writeFileSync('offline-worker.js', worker
+  .replace(/const release='[a-f0-9]*';/, "const release='" + release + "';")
+  .replace(/const hashes=\[.*?\];/, 'const hashes=' + JSON.stringify(hashes) + ';'));

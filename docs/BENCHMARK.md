@@ -638,3 +638,18 @@ node tests/perception-city.mjs --first
 #### 现场采集
 
 两台实物各安装同一版本，独立窗口各断网冷启动三次，每次等待预演完成，在「行程设置 → 离线安装与双端同步 → 本机自检与测试记录」保存一份。恢复局域网后进入上海示例，按上述正常路径的帧号顺序配对、断开、重连。看到 10 条确认后双方各再保存一份。分别把每端四份 JSON 放入独立目录，执行 `node tests/session-reports.mjs .private/甲 .private/乙`。对比工具检查本版记录，输出独立窗口次数，不判定硬件或正式通过。另须核实真机独立性、断网和实际启动过程，保留失败和逐步差异，并接入当轮正式采集。
+
+### Stage 6 冻结、刷新和缓存修复
+
+2026-12-13，缓存 32，恢复点 7262af0。Stage 6 多端估算 **86%（6/7 项）**。正式验收 BLOCKED，`pnpm run stage 6` 退出 2。缺第二台实物及当轮双机安装、离线启动、重连和复算证据。以下均为单机 Chrome 159。故障扩展不增加设备数。
+
+- `node tests/session.mjs --resume` 先执行原 6 次模拟离线启动、3 次重连、1203 步、10 条定位的检查，摘要差异、丢指令、混版均为零。接收端启用独立临时 Chrome 配置，禁用自动化工具的默认焦点模拟。默认使用 macOS Chrome，也可设置 CHROME_BIN 指定可执行文件。
+- 两端勾选刷新保留。接收页退至后台并收到 freeze，直连关闭。发送端在浏览器离线时发 1010、1011。确认接收端收到 resume，恢复联网、重新配对后对齐至第 12 条。接着断开，发送 1020，生成应答后暂不接入。两端离线刷新，主动恢复到各自末帧 1020 和 1011，原会话摘要一致，两端确认数都是 12，本页连接记录为空。再发 1021，拒绝刷新前的应答，新配对后确认 14 条。
+- 注入标签页存储写入异常，提示暂存失败，直连仍确认第 15 条。原通道打开时模拟离线，发第 16 条并丢弃首次回执。恢复联网立即补发，定时重试次数 0，双方队列一致。切路清除暂存，错误摘要、越界帧、非法计数、旧版本四个负例均拒绝。
+- `node tests/cache-repair.mjs --stress` 删除脚本并返回异版内容，缺失和损坏均拒绝取用，恢复同版后再次请求成功。手动修复损坏和缺失的两个图标只下载这两项。删除整份缓存，把测试来源配额限制到 1024 字节，界面提示存储不足，线上有效字节仍可读。恢复配额并从空缓存修复 51 项。两轮各 12 次断网刷新均完成 Worker 预演，日志关闭。最终日志定稿后另跑 12 次通过。
+- `pnpm test`、contract、stage 1、stage 2、stage 4、stage 5、vehicle、motion、turns、envelope、amber、turn-yield（含 turn-traffic）、pair-check、`node tests/session.mjs --faults` 和 `node tests/cache-upgrade.mjs 7262af0 --faults` 通过。未修改驾驶控制、历史阈值和原始基线。
+
+#### 保留的失败对照
+
+- `node tests/session.mjs --resume --focus-control` 保留自动焦点模拟。最初两次等待对端断开均在 12 秒超时，标签页仍为 visible，未收到 freeze。改用独立 Chrome 进程和 noDefaults 后，默认下载事件等待又超时 30 秒。现按浏览器的下载完成事件读取该临时目录下的文件。仍逐项核对八份导出。
+- 早期用克隆响应流核对文件后返回原流。两次在重新配对途中刷新失败，分别缺 createRoadside、createDriveChecks，后一次记录到 drive-checks.js 和 district.js 请求被中止。保留 `node tests/cache-repair.mjs --stress --stream-control` 对照，本机第 11 次刷新捕获 street-kit.js 的 net::ERR_ABORTED，退出 1。故障间歇出现，不能据此确定浏览器内部根因。当前直接返回已校验字节，压力测试同时检查脚本请求中止、页面异常和完整预演。

@@ -10,7 +10,7 @@
 
 ## 当前交付
 
-Stage 6 多端估算完成 **86%（6/7 项）**。正式验收缺第二台真实设备和完整双机采集。行程设置中可打开「离线安装与双端同步」。`pnpm run session` 可复现[同机独立浏览器测试](docs/BENCHMARK.md#stage-6-多端)。面板可检查离线文件和保存本机记录，见[断线重试、混版升级与现场采集](docs/BENCHMARK.md#stage-6-恢复与双机采集)。
+Stage 6 多端估算完成 **86%（6/7 项）**。正式验收缺第二台真实设备和完整双机采集。行程设置中可打开「离线安装与双端同步」。`pnpm run session` 可复现[同机独立浏览器测试](docs/BENCHMARK.md#stage-6-多端)。面板支持[刷新后恢复定位与修复离线文件](docs/BENCHMARK.md#stage-6-冻结刷新和缓存修复)，可保存本机记录，见[断线重试、混版升级与现场采集](docs/BENCHMARK.md#stage-6-恢复与双机采集)。
 
 Stage 5 数据评测估算完成 **100%（9/9 项）**。正式套件及历史回归通过，原门槛证据齐全。首次运行 `pnpm run dataset-fetch`，再执行 `pnpm run stage 5`。见[实采评测与退化片段](docs/BENCHMARK.md#stage-5-数据评测)。网页入口为「自动测试 → 实采评测」。
 
