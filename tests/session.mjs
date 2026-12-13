@@ -1,21 +1,40 @@
-import {mkdtempSync,rmSync} from 'node:fs'
+import {mkdtempSync,rmSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
+import {compareReports} from './session-reports.mjs'
 import {chromium} from 'playwright'
 import {serve,checkCache,files,version} from './site.mjs'
 import {route,config,read} from './fixture.mjs'
 
+const faults=process.argv.includes('--faults')
 const reload=process.argv.includes('--reload')
 const {server,url}=await serve()
 const temp=mkdtempSync(join(tmpdir(),'drive-test-')),contexts=[]
 const local=Object.fromEntries(files.map(f=>[f,createHash('sha256').update(read(f)).digest('hex')]))
 const errors=[],metrics={devices:1,offlineStarts:0,reconnects:0,ticks:0,hashMismatches:0,lostCommands:0,cacheMixes:0}
+async function report(page){
+  const download=page.waitForEvent('download')
+  await click(page,'peerSave')
+  const raw=readFileSync(await (await download).path(),'utf8')
+  assert.doesNotMatch(raw,/"(?:sdp|session|attempt)"|candidate:|127\.0\.0\.1/)
+  const data=JSON.parse(raw)
+  assert.equal(data.version,version)
+  assert.equal(data.launch.offline,true)
+  assert.equal(data.launch.viaWorker,true)
+  assert.equal(data.launch.standalone,false)
+  assert.equal(data.engine,'worker')
+  assert.equal(data.cache.files,files.length)
+  assert.equal(data.cache.release,read('offline-worker.js').match(/const release='(.+?)'/)[1])
+  return data
+}
+const launches=new Map()
 async function setup(width){
   const ctx=await chromium.launchPersistentContext(join(temp,String(width)),{channel:process.env.CHANNEL||'chrome',viewport:{width,height:844},hasTouch:width===390})
   contexts.push(ctx)
   const page=await ctx.newPage()
+  launches.set(page,[])
   page.on('pageerror',e=>errors.push(e.message))
   await page.addInitScript(({route,config})=>{
     if(location.protocol==='about:')return
@@ -49,6 +68,9 @@ async function setup(width){
     const mixed=files.filter(f=>actual[f]!==local[f])
     metrics.cacheMixes+=mixed.length
     assert.deepEqual(mixed,[])
+    const record=await report(page)
+    assert.equal(record.sync,undefined)
+    launches.get(page).push(record)
     metrics.offlineStarts++
   }
   await ctx.setOffline(false)
@@ -98,6 +120,7 @@ try{
     }
   })
   console.log('Offline position verified')
+  let previousAnswer
   const issued=[]
   async function send(tick){
     issued.push(tick)
@@ -119,6 +142,14 @@ try{
       await input.fill(code)
     }
     await exchange(b,a,'peerAnswer')
+    const answer=await a.locator('#peerInput').inputValue()
+    if(cycle&&faults){
+      await a.locator('#peerInput').fill(previousAnswer)
+      await click(a,'peerAccept')
+      assert.match(await a.locator('#peerState').innerText(),/应答已过期/)
+      await a.locator('#peerInput').fill(answer)
+    }
+    previousAnswer=answer
     await click(a,'peerAccept')
     await wait(a,'ack',issued.length)
     if(cycle)metrics.reconnects++
@@ -134,9 +165,71 @@ try{
   metrics.lostCommands+=issued.filter((t,i)=>t!==applied[i]).length
   assert.deepEqual(applied,issued)
   assert.equal(metrics.lostCommands,0)
+  const sender=await report(a),receiver=await report(b)
+  assert.deepEqual(sender.example,receiver.example)
+  assert.equal(sender.example.ticks,metrics.ticks)
+  assert.equal(sender.sync.pair,receiver.sync.pair)
+  assert.match(sender.sync.pair,/^[a-f0-9]{64}$/)
+  for(const {sync} of [sender,receiver]){
+    assert.deepEqual(sync.commands,issued)
+    assert.equal(sync.confirmed,issued.length)
+    assert.deepEqual(sync.connections.map(c=>[c.first,c.last]),[[0,1],[3,4],[6,7],[9,10]])
+  }
+  const left=[...launches.get(a),sender],right=[...launches.get(b),receiver]
+  assert.deepEqual(compareReports(left,right),{version,offlineStarts:6,standaloneStarts:0,ticks:metrics.ticks,commands:10,reconnects:3})
+  assert.throws(()=>compareReports(left,[left[0],...right.slice(1)]),/重复启动记录/)
+  for(const mutate of [
+    r=>r.cache.release='stale', r=>r.sync.commands.pop(), r=>r.example.digest='wrong',
+    r=>r.sync.pair='wrong', r=>r.sync.connections.pop(), r=>r.sync.confirmed--
+  ]){
+    const copy=structuredClone(right)
+    mutate(copy.at(-1))
+    assert.throws(()=>compareReports(left,copy),assert.AssertionError)
+  }
+  if(faults){
+    // Drop receipts after applying the command, without closing the real WebRTC channel.
+    await b.evaluate(()=>{
+      const send=RTCDataChannel.prototype.send
+      window.drop=1
+      RTCDataChannel.prototype.send=function(data){
+        if(window.drop>0&&JSON.parse(data).ack!=null){window.drop--;return}
+        return send.call(this,data)
+      }
+    })
+    await send(1010)
+    await wait(b,'received',11)
+    await b.evaluate(()=>jump(1011))
+    await wait(a,'ack',11)
+    assert.equal(await b.evaluate(()=>playback.tick),1011)
+    assert.equal((await report(a)).sync.resends,sender.sync.resends+1)
+    await b.evaluate(()=>window.drop=4)
+    await send(1012)
+    await a.waitForFunction(()=>$('peerState').textContent.includes('确认超时'),null,{timeout:12000})
+    assert.equal((await report(a)).sync.resends,sender.sync.resends+4)
+    assert.equal(await a.locator('#peerAnswer').isDisabled(),true)
+    await send(1013)
+    await exchange(a,b,'peerOffer')
+    await exchange(b,a,'peerAnswer')
+    await click(a,'peerAccept')
+    await wait(a,'ack',13)
+    const recovered=(await report(b)).sync
+    assert.deepEqual(recovered.commands,issued)
+    assert.equal(recovered.confirmed,13)
+    assert.deepEqual(await b.evaluate(()=>appliedTicks.slice(-4)),[1010,1011,1012,1013])
+    console.log('Stale answers rejected, 5 receipts dropped, local cursor retained, timeout and re-pair verified')
+    await b.evaluate(async version=>{
+      const cache=await caches.open(version)
+      await cache.put('session-link.js',new Response('old version'))
+      $('peerAudit').open=true
+      $('peerCheck').click()
+    },version)
+    await b.waitForFunction(()=>!$('peerCheck').disabled)
+    assert.match(await b.locator('#peerReport').innerText(),/与发布版本不符/)
+    console.log('Modified cached bytes detected')
+  }
   assert.deepEqual(errors,[])
   assert.equal(await b.evaluate(()=>$('config').scrollWidth-$('config').clientWidth),0)
-  console.log(JSON.stringify({version,reload,metrics,issued,chrome:await a.evaluate(()=>navigator.userAgent)}))
+  console.log(JSON.stringify({version,reload,metrics,issued:sender.sync.commands,chrome:await a.evaluate(()=>navigator.userAgent)}))
 }catch(error){
   for(const p of [a,b])if(p)console.log(await p.locator('#peerState').innerText())
   console.log(errors)

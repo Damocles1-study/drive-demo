@@ -197,5 +197,5 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #peerLab textarea{display:block;box-sizing:border-box;width:100%;font:12px monospace;resize:vertical;border:1px solid var(--rule);border-radius:4px;background:#fffdf6;color:#354554}
 #peerLab .actionrow{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
 #peerLab button{font-size:12px}
-#peerState{display:block;margin:8px 0;color:var(--book-blue);overflow-wrap:anywhere}
+#peerState,#peerReport{display:block;margin:8px 0;color:var(--book-blue);overflow-wrap:anywhere}
 @media(max-width:620px){.board #config:has(#peerLab[open]){height:auto}}

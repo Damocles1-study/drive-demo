@@ -10,8 +10,12 @@ const previous=file=>execFileSync('git',['show',revision+':'+file],{maxBuffer:10
 const oldWorker=previous('offline-worker.js').toString()
 const oldFiles=JSON.parse(oldWorker.match(/const files=(\[.*?\]);/)[1])
 const assets=new Map([...oldFiles,'offline-worker.js'].map(f=>[f,previous(f)]))
-let upgrading=false
-const {server,url}=await serve(path=>upgrading?read(path):assets.get(path))
+let upgrading=false,broken=false
+const {server,url}=await serve(path=>{
+ if(!upgrading)return assets.get(path)
+ if(broken&&path==='session-link.js')return read(path)+'\n// stale bytes'
+ return read(path)
+})
 const browser=await chromium.launch({channel:process.env.CHANNEL||'chrome'})
 try{
  const ctx=await browser.newContext()
@@ -23,6 +27,28 @@ try{
  assert.equal(await page.evaluate(()=>typeof DrivePlayback !== 'undefined'),oldFiles.includes('playback.js'))
  upgrading=true
  const old=await page.evaluateHandle(()=>navigator.serviceWorker.controller)
+ if(process.argv.includes('--faults')){
+   broken=true
+   const result=await page.evaluate(async()=>{
+     const registration=await navigator.serviceWorker.ready
+     const state=new Promise(resolve=>{
+       registration.addEventListener('updatefound',()=>{
+         const next=registration.installing
+         next.onstatechange=()=>{
+           if(['redundant','activated'].includes(next.state))resolve(next.state)
+         }
+       },{once:true})
+       setTimeout(()=>resolve('timeout'),15000)
+     })
+     await registration.update()
+     return state
+   })
+   assert.equal(result,'redundant')
+   await checkCache(page,oldWorker.match(/const version='(.+?)'/)[1],oldFiles)
+   assert.ok(await page.evaluate(previous=>navigator.serviceWorker.controller===previous,old))
+   console.log('Mixed release rejected, previous cache and controller retained')
+   broken=false
+ }
  await page.evaluate(async()=>{await (await navigator.serviceWorker.ready).update()})
  await page.waitForFunction(previous=>navigator.serviceWorker.controller!==previous,old)
  await checkCache(page)
