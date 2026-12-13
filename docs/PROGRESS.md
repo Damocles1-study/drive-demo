@@ -1,22 +1,28 @@
 # 接续进度 · 2026-12-13
 
-**Stage 3 车辆与显示 · 估算完成 88%（7/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-27。原始锚点 b476d6f。本轮恢复标签 codex/pre-guarded-turn-1f3fb0e。
+**Stage 4 感知闭环 · 估算完成 100%（9/9 项）。正式验收通过，范围为独立直道仿真套件及历史回归。** 依用户指令，排期先假定双设备通过。Stage 3 车辆与显示证据仍为 88%（7/8 项），正式状态 BLOCKED。 Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-28。原始锚点 b476d6f。本轮恢复标签 codex/pre-perception-5417dd6。
 
 ## 每次总结的百分比
 
 按 [tests/stage.mjs](../tests/stage.mjs) 当前阶段的验收指标等权统计，有可复现实测或指定仿真且达到原阈值才计一项，未测和失败计零。百分比按已达标项数除以总项数四舍五入取整，表示阶段内证据覆盖，不估算工时。正式套件及历史回归全通过才记 100%。每次总结说明阶段名称、分子、分母、百分比、正式状态和缺项。Stage 0 用完整基线套件判定。
 
+- Stage 4 已计入 48 个场景、48 对真值扰动、0 次越权读取、至少 2 种预测模式、6 个候选、两秒首选与匀速末点误差比 0.892991、接触 0、闯红 0、保护代停 0。九项门槛无缺项。见[直道闭环与上海旁路](BENCHMARK.md#stage-4-感知闭环)。未验证上海主行程接管、实际传感器标定及实车安全。
 - Stage 3 已计入六种操纵、30 次镜面、10 次音频、横向 RMS、执行约束、主画面帧间隔 P95 和持续切路中未检出上下文泄漏。7/8 = 87.5%，按约定显示 88%。见[单机显示](BENCHMARK.md#stage-3-操纵与原行程复算)、[原积分实验](BENCHMARK.md#stage-3-终点急弯与全程路幅)与[持续循环](BENCHMARK.md#stage-3-急弯候选与持续资源测试)。未对长期显存或其他设备作结论。
 - 尚缺第二台设备（当前已测 1 台）。两个视口、两次独立浏览器运行仍只计一台设备。正式套件不能手填或代入预存数据。
 
 ## 下次收到“继续”
 
 1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run turn-traffic、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
-2. 优先核实第二台真实设备。用 `pnpm run pair` 或根目录「Stage3 双设备测试.command」在本机生成限时链接。第二台设备须在同一可信局域网，使用浏览器扫码并按提示完成 10 次试听。用 `pnpm run pair-check` 仅能在单机核查流程。实测时须核实设备独立性，并在同一次正式采集中取得车辆、镜面、音频、主画面 P95、持续循环和设备数。只有具备完整实测条件才接入 tests/stage-3.mjs。不能读旧结果填门槛。
-3. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。下一步验证自车停稳后对向车清空、近距遮挡和末弯原位置可达性。继续核查真实端到端音画时差、长时间资源压力、不预读未来的黄灯控制与坡道能耗。
-4. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
+2. 重跑 `pnpm run stage 4` 和 `pnpm run turn-yield`。Stage 4 达到原仿真门槛，后续可扩展弯道、遮挡恢复、横向控制与路口接管。保留[原行人失败](perception-first.json)、[上海预测退化](perception-city-first.json)及[当前最差窗口](perception-city.json)。先核对行人误差和上海种子 2435346581 步 56，再在新样本上对照。按路线图下一阶段为 Stage 5 数据评测，先建授权清单和片段级隔离检查，缺 100 个授权实采片段、30 对标定及 30 个评测片段，禁止仿真冒充实采。
+3. 双设备按假设不阻塞后续开发，正式补证时核实第二台真实设备。用 `pnpm run pair` 或根目录「Stage3 双设备测试.command」在本机生成限时链接。第二台设备须在同一可信局域网，使用浏览器扫码并按提示完成 10 次试听。用 `pnpm run pair-check` 仅能在单机核查流程。实测时须核实设备独立性，并在同一次正式采集中取得车辆、镜面、音频、主画面 P95、持续循环和设备数。只有具备完整实测条件才接入 tests/stage-3.mjs。不能读旧结果填门槛。
+4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。下一步验证自车停稳后对向车清空、近距遮挡和末弯原位置可达性。继续核查真实端到端音画时差、长时间资源压力、不预读未来的黄灯控制与坡道能耗。
+5. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
-## 本轮证据与边界
+## 本轮感知闭环
+
+- 驾驶台「感知识别 → 感知闭环 · 直道仿真」可选择 48 组场景并拖动复算结果。第一版 8 组行人接触含 7 次步间接触。预留空间后同组未检出。直道 3062 个两秒窗口首选 FDE 1.66323 m，匀速 1.86254 m。上海旁路 8562 窗对应为 0.51968 和 0.58210 m。行人场景组和上海 2 趟仍有退化。未接管旧控制。
+
+## 上轮行人对照与设备配对
 
 - [行人对照与设备配对](BENCHMARK.md#stage-3-末弯行人让行与设备配对)保留 20 次接触和 6 次超时。协同副本的 144 次行人复算未检出接触、跳变或超时。驾驶台新增三组独立反例回放。主驾驶未接管。局域网测量入口已做同机自测，实际只计一台设备。
 

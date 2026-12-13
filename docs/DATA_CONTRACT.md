@@ -145,3 +145,10 @@
 turn-examples.js 的每组是两条独立分支。trace 每帧依次为相对折点东、南坐标（米）、航向（弧度）、动作及可选行人东、南坐标。位置保留毫米，角度保留四位小数。start 为起算步号，hit 为独立接触判据的相对首报步号，显示精度不影响原判定。短分支结束后保留末态，仅供阅读。
 
 [设备测量](../tests/device-probe.mjs)的 trials 含步数、横偏平方和及考虑坡道重力后的执行量上下界。gaps 是 rAF 相邻帧毫秒间隔，mirrors 是三镜合成的横坐标与宽度（像素）。audio 包含冻结步号、频谱峰值、期望频率（Hz）、播放与暂停电平（dB）及 onsetMs。后者从绘制调用返回到首次在 Web Audio 分析器中读到超过 0.001 的绝对采样值，220 ms 内未见则为 null。
+
+## Stage 4 直道反馈包
+
+- `Packet` 仅有 tick、ego、line、scan。tick 从 0 连续递增，每步 0.2 s。ego.x 是沿直道的中心位置（米），ego.v 是速度（m/s），均按无噪自车里程计处理。line 是已知地图停止线位置，缺失为 null。
+- scan 未到达时为 null。capture、available 为采样步和可用步，必须满足前次采样步 < capture ≤ available ≤ tick。light 为 red、yellow、green 或 null。points 只含局部平面 x/z（米）、位置标准差 sigma（米）及行人分类分数 pedestrian。禁传世界编号、真实目标速度及未来样本。
+- estimates 给出本次控制器内的 key、当包量测下标 index（失测为 −1）、近期命中数、失测步龄 age、外推中心、平面估速和启发式方差。modes 各含权重 p 和未来 10 步的 path，top 为最高权重下标。choices 保存目标速度、未来纵向位置、风险、速度变化、进度、约束来源与总代价。target 经积分执行，before、after、world 仅由场景侧记录。
+- 报告逐场 score 中 ADE、FDE 字段为误差之和，除以 windows 得窗口平均值。空窗口不充零分。digest 为量测包、选中目标速度和执行状态序列的 SHA-256。上海旁路报告用原行程摘要，另列完整窗口和最差相对退化点。

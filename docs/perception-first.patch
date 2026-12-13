@@ -1,0 +1,38 @@
+--- a/src/perception.ts
++++ b/src/perception.ts
+@@ -31,27 +31,4 @@
+   const p=atRest?.92:braking?.71:.13
+-  const modes=[{p:1-p,path:cv},{p,path:slow}]
+-  // A turn can shorten the chord without implying a stop. Compare headings
+-  // of the two halves and propagate a bounded yaw rate for one second.
+-  if(!t.walk&&prior&&speed>3&&h.length===7){
+-    const first=h[0]!
+-    const oldYaw=Math.atan2(prior.z-first.z,prior.x-first.x)
+-    const yaw=Math.atan2(last.z-prior.z,last.x-prior.x)
+-    const delta=Math.atan2(Math.sin(yaw-oldYaw),Math.cos(yaw-oldYaw))
+-    const elapsed=(last.tick-first.tick)*dt
+-    const noise=Math.sqrt(t.variance)*6/(speed*elapsed/2)
+-    if(Math.abs(delta)>Math.max(.15,noise)){
+-      const rate=Math.max(-.8,Math.min(.8,2*delta/elapsed))
+-      let x=last.x,z=last.z
+-      const path=Array.from({length:age+10},(_,i)=>{
+-        const angle=yaw+rate*Math.min(1,dt*(i+.5+(last.tick-prior.tick)/2))
+-        x+=dt*recentSpeed*Math.cos(angle)
+-        z+=dt*recentSpeed*Math.sin(angle)
+-        return {x,z}
+-      }).slice(age)
+-      modes.forEach(m=>m.p*=.35)
+-      modes.push({p:.65,path})
+-    }
+-  }
+   return {key:t.key,index,walk:t.walk,age,mean,variance:t.variance+.04*age**2,
+-    hits:h.length,vx:t.vx,vz:t.vz,modes,top:modes.length===3?2:p>.5?1:0}
++    hits:h.length,vx:t.vx,vz:t.vz,modes:[{p:1-p,path:cv},{p,path:slow}],top:p>.5?1:0}
+ }
+@@ -80,5 +57,3 @@
+           const q=m.path[i]!
+-          // Reserve the lane while a pedestrian on the verge can still enter.
+-          const entering=t.walk&&t.hits>=2&&Math.abs(t.mean.z)<5.7&&t.mean.z*t.vz<=.4
+-          if(!entering&&Math.abs(q.z)>(t.walk?2.2:2.45)+Math.min(.7,Math.sqrt(t.variance)))continue
++          if(Math.abs(q.z)>(t.walk?2.2:2.45)+Math.min(.7,Math.sqrt(t.variance)))continue
+           const buffer=(t.walk?4:6)+.55*v+v*v/8

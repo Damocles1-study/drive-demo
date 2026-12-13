@@ -157,3 +157,15 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #yieldCursor{display:block;width:100%;margin:0 0 10px;accent-color:#206359}
 #yieldTime{margin-left:auto;font-variant-numeric:tabular-nums}
 @media(max-width:620px){.board #systems:has(#yieldLab[open]){height:auto}}
+
+#loopLab{margin:10px 0;padding:10px 0;border-block:1px solid var(--rule);font-size:13px}
+#loopLab summary{cursor:pointer;color:var(--book-blue);font-weight:650}
+#loopLab label,#loopLab>div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#loopLab select{min-width:0;max-width:84%}
+#loopLab p,#loopLab small{line-height:1.6;font-size:12px;color:#685845}
+#loopLab canvas,#loopTick{display:block;width:100%;height:auto;margin:10px 0;border-radius:6px;accent-color:var(--book-blue)}
+#loopLab output,#loopChoices{font-variant-numeric:tabular-nums}
+#loopChoices span{flex:1;text-align:center;padding:5px 0;border:1px solid var(--rule);border-radius:4px;font-size:11px}
+#loopChoices strong{display:block;font-size:13px}
+#loopChoices [aria-current]{color:white;background:var(--book-blue)}
+@media(max-width:620px){.board #perception.instrumentPanel:has(#loopLab[open]){height:auto}}

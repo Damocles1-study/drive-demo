@@ -1,0 +1,508 @@
+{
+  "noiseM": 0.06,
+  "delayMs": 200,
+  "total": {
+    "eligible": 8739,
+    "windows": 8562,
+    "truncated": 54,
+    "switches": 60,
+    "turn": 0,
+    "slow": 1,
+    "topADE": 2828.9690298739188,
+    "cvADE": 2828.609608477692,
+    "minADE": 2786.125887828055,
+    "topFDE": 4985.411501733229,
+    "cvFDE": 4983.920241043764,
+    "minFDE": 4906.170113287254
+  },
+  "average": {
+    "topADE": 0.3304098376400279,
+    "cvADE": 0.33036785896726134,
+    "minADE": 0.32540596681009754,
+    "topFDE": 0.58227184089386,
+    "cvFDE": 0.5820976688908858,
+    "minFDE": 0.5730168317317512
+  },
+  "rows": [
+    {
+      "input": {
+        "seed": 2674696973,
+        "comfort": 2,
+        "weather": "soft",
+        "trip": "rescue",
+        "body": "suv",
+        "period": "late"
+      },
+      "digest": "755cb0587128eaba652185a03f3548ed5893afe50c12fca0a42c5fa9ded32021",
+      "stats": {
+        "eligible": 1007,
+        "windows": 994,
+        "truncated": 0,
+        "switches": 7,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 375.97549982317685,
+        "cvADE": 375.97549982317685,
+        "minADE": 371.7709356512613,
+        "topFDE": 684.2186052710377,
+        "cvFDE": 684.2186052710377,
+        "minFDE": 677.5285202695712
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车19",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.49512036071751986,
+            "FDE": 0.800958872573254
+          },
+          {
+            "ADE": 2.6142123348059427,
+            "FDE": 6.643946560203251
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 1034165438,
+        "comfort": 2,
+        "weather": "glare",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "c4c5b882810d6abd5d81d100e58dd155750d4fcb76e54acfd1cf43a00b9ba095",
+      "stats": {
+        "eligible": 407,
+        "windows": 404,
+        "truncated": 0,
+        "switches": 1,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 166.72588952356568,
+        "cvADE": 166.72588952356568,
+        "minADE": 160.57235150070477,
+        "topFDE": 302.7860541652511,
+        "cvFDE": 302.7860541652511,
+        "minFDE": 290.8021926413903
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车19",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 1.0963530156202053,
+            "FDE": 1.7787170585291165
+          },
+          {
+            "ADE": 2.0749647036856773,
+            "FDE": 5.576143625826375
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 3688601199,
+        "comfort": 2,
+        "weather": "drizzle",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "20bbaa759a996eabba397bd637d110bbf3657bf6c345352b9ced07b8c0b0b862",
+      "stats": {
+        "eligible": 272,
+        "windows": 271,
+        "truncated": 0,
+        "switches": 0,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 115.93894627063239,
+        "cvADE": 115.93894627063239,
+        "minADE": 113.7285532619002,
+        "topFDE": 211.8465796674271,
+        "cvFDE": 211.8465796674271,
+        "minFDE": 206.37020582500747
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车17",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.6944226296186551,
+            "FDE": 1.1285789289955321
+          },
+          {
+            "ADE": 2.7090490632374857,
+            "FDE": 6.73241351907378
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 2048069664,
+        "comfort": 2,
+        "weather": "storm",
+        "trip": "rescue",
+        "body": "suv",
+        "period": "late"
+      },
+      "digest": "d74f8c6b2adf7973f84e977f201517d0272b2961ecaae8995686c30c0c5ad555",
+      "stats": {
+        "eligible": 646,
+        "windows": 632,
+        "truncated": 0,
+        "switches": 7,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 132.22734240521388,
+        "cvADE": 132.22734240521388,
+        "minADE": 132.22734240521388,
+        "topFDE": 206.09031105462253,
+        "cvFDE": 206.09031105462253,
+        "minFDE": 206.09031105462253
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车22",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 1.2072511710198577,
+            "FDE": 1.97611862027633
+          },
+          {
+            "ADE": 2.1815478473119714,
+            "FDE": 5.675922760119488
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 407538129,
+        "comfort": 2,
+        "weather": "fog",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "f9e2eb7e274644dfa8f842bd582a670c22c70e23158b1e0ab872da2d71e9d2a9",
+      "stats": {
+        "eligible": 770,
+        "windows": 744,
+        "truncated": 10,
+        "switches": 7,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 203.4111871145841,
+        "cvADE": 203.4111871145841,
+        "minADE": 198.23075912651183,
+        "topFDE": 340.03483992432064,
+        "cvFDE": 340.03483992432064,
+        "minFDE": 331.22337675387337
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车20",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.8997692935508337,
+            "FDE": 1.4633239364752444
+          },
+          {
+            "ADE": 2.8076281960768386,
+            "FDE": 6.821488197231738
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 3061973890,
+        "comfort": 2,
+        "weather": "night",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "6570b902a7ba081d217d5df14e5e8484680edb3f397c8cfdb072e76a8bd7240e",
+      "stats": {
+        "eligible": 1085,
+        "windows": 1060,
+        "truncated": 11,
+        "switches": 8,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 375.9948614168641,
+        "cvADE": 375.9948614168641,
+        "minADE": 368.3860894311244,
+        "topFDE": 669.0532533738326,
+        "cvFDE": 669.0532533738326,
+        "minFDE": 654.6055679640361
+      },
+      "worst": {
+        "tick": 3,
+        "id": "对向车1",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.618177977036176,
+            "FDE": 1.0021244857055125
+          },
+          {
+            "ADE": 2.3755950529965078,
+            "FDE": 5.534152664314593
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 1421442355,
+        "comfort": 2,
+        "weather": "soft",
+        "trip": "rescue",
+        "body": "suv",
+        "period": "late"
+      },
+      "digest": "8b4d4d9efe1e6808fdd214a4b8cc633f860a7179835fab1de252eb1e4b6f0f39",
+      "stats": {
+        "eligible": 1051,
+        "windows": 1028,
+        "truncated": 11,
+        "switches": 6,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 404.88324423380175,
+        "cvADE": 404.88324423380175,
+        "minADE": 401.5733032885138,
+        "topFDE": 739.0443338237037,
+        "cvFDE": 739.0443338237037,
+        "minFDE": 734.2170312931703
+      },
+      "worst": {
+        "tick": 3,
+        "id": "对向车1",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.7768582436718805,
+            "FDE": 1.289698783173505
+          },
+          {
+            "ADE": 1.8440589843437991,
+            "FDE": 4.843445981087982
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 4075878116,
+        "comfort": 2,
+        "weather": "glare",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "93ad794ab8b153d242707df79f8113d3be79bdd76b590e297c85d8b404c2cf97",
+      "stats": {
+        "eligible": 708,
+        "windows": 689,
+        "truncated": 11,
+        "switches": 4,
+        "turn": 0,
+        "slow": 1,
+        "topADE": 289.5131711375554,
+        "cvADE": 289.15374974132766,
+        "minADE": 285.13694135305406,
+        "topFDE": 537.4518566346169,
+        "cvFDE": 535.9605959451519,
+        "minFDE": 530.3028995277693
+      },
+      "worst": {
+        "tick": 615,
+        "id": "同向轿车21",
+        "loss": 1.4912606894649265,
+        "errors": [
+          {
+            "ADE": 4.054099473597755,
+            "FDE": 7.3898818371206065
+          },
+          {
+            "ADE": 4.413520869825481,
+            "FDE": 8.881142526585533
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 2435346581,
+        "comfort": 2,
+        "weather": "drizzle",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "c6ddcaa389108d5b36239530b8a8c18af62f353be4b16ab4be11ed61e199fdec",
+      "stats": {
+        "eligible": 1072,
+        "windows": 1050,
+        "truncated": 11,
+        "switches": 4,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 247.63263190862867,
+        "cvADE": 247.63263190862867,
+        "minADE": 245.4659999525788,
+        "topFDE": 400.71179579713606,
+        "cvFDE": 400.71179579713606,
+        "minFDE": 395.338190269859
+      },
+      "worst": {
+        "tick": 3,
+        "id": "对向车1",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.4538378607073958,
+            "FDE": 0.7527201753331572
+          },
+          {
+            "ADE": 2.0255337829504154,
+            "FDE": 5.153566897662182
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 794815046,
+        "comfort": 2,
+        "weather": "storm",
+        "trip": "rescue",
+        "body": "suv",
+        "period": "late"
+      },
+      "digest": "760c2377829bf81e58a89517b4625b88b7c4dc4fe85474ddcb078635f4d1d325",
+      "stats": {
+        "eligible": 683,
+        "windows": 669,
+        "truncated": 0,
+        "switches": 7,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 213.33468807161498,
+        "cvADE": 213.33468807161498,
+        "minADE": 208.29807713107155,
+        "topFDE": 374.0395221444257,
+        "cvFDE": 374.0395221444257,
+        "minFDE": 365.407491380758
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车19",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.5040464010240461,
+            "FDE": 0.8049944323529087
+          },
+          {
+            "ADE": 3.0405747492593305,
+            "FDE": 7.327881338442714
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 3449250807,
+        "comfort": 2,
+        "weather": "fog",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "1c7ead6092901e53fe82fdcbfae9275f8428ffa77a80d5634bb46292d5d8e886",
+      "stats": {
+        "eligible": 440,
+        "windows": 431,
+        "truncated": 0,
+        "switches": 4,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 74.5824090066028,
+        "cvADE": 74.5824090066028,
+        "minADE": 74.5824090066028,
+        "topFDE": 106.37747376640215,
+        "cvFDE": 106.37747376640215,
+        "minFDE": 106.37747376640215
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车19",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.29126509966910613,
+            "FDE": 0.46574122469854906
+          },
+          {
+            "ADE": 2.3351210408559964,
+            "FDE": 6.28802716703637
+          }
+        ]
+      }
+    },
+    {
+      "input": {
+        "seed": 1808719272,
+        "comfort": 2,
+        "weather": "night",
+        "trip": "auto",
+        "body": "sedan",
+        "period": "rush"
+      },
+      "digest": "3db2dd8a4483159e04b479c048e9598e8c7f7bf0f39919c745003a2da70daec5",
+      "stats": {
+        "eligible": 598,
+        "windows": 590,
+        "truncated": 0,
+        "switches": 5,
+        "turn": 0,
+        "slow": 0,
+        "topADE": 228.74915896167863,
+        "cvADE": 228.74915896167863,
+        "minADE": 226.15312571951722,
+        "topFDE": 413.75687611045197,
+        "cvFDE": 413.75687611045197,
+        "minFDE": 407.9068525407938
+      },
+      "worst": {
+        "tick": 3,
+        "id": "同向轿车20",
+        "loss": 0,
+        "errors": [
+          {
+            "ADE": 0.5053176063240881,
+            "FDE": 0.7971793314172498
+          },
+          {
+            "ADE": 3.0991146411099804,
+            "FDE": 7.408695830787454
+          }
+        ]
+      }
+    }
+  ]
+}
