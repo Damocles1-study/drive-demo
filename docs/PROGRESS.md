@@ -1,22 +1,26 @@
 # 接续进度 · 2026-12-13
 
-**Stage 3 车辆与显示 · 估算完成 75%（6/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-24。原始锚点 b476d6f。本轮恢复标签 codex/pre-turn-b7eb41f。
+**Stage 3 车辆与显示 · 估算完成 88%（7/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-25。原始锚点 b476d6f。本轮恢复标签 codex/pre-envelope-fb3ab59。
 
 ## 每次总结的百分比
 
 按 [tests/stage.mjs](../tests/stage.mjs) 当前阶段的验收指标等权统计，有可复现实测或指定仿真且达到原阈值才计一项，未测和失败计零。百分比按已达标项数除以总项数四舍五入取整，表示阶段内证据覆盖，不估算工时。正式套件及历史回归全通过才记 100%。每次总结说明阶段名称、分子、分母、百分比、正式状态和缺项。Stage 0 用完整基线套件判定。
 
-- Stage 3 已计入六种操纵、30 次镜面、10 次音频、横向 RMS、执行约束、主画面帧间隔 P95。见[操纵与单机显示](BENCHMARK.md#stage-3-操纵与原行程复算)和[本轮仿真](BENCHMARK.md#stage-3-终点急弯与全程路幅)。后三项限已测样本和单机环境，原控制超限保留。
-- 尚缺第二台设备（当前已测 1 台）和长期上下文零泄漏证据。两个视口只计一台设备。三次注入丢失并恢复仅算短测。禁止在正式套件填入预存数字。
+- Stage 3 已计入六种操纵、30 次镜面、10 次音频、横向 RMS、执行约束、主画面帧间隔 P95 和持续切路中未检出上下文泄漏。7/8 = 87.5%，按约定显示 88%。见[单机显示](BENCHMARK.md#stage-3-操纵与原行程复算)、[原积分实验](BENCHMARK.md#stage-3-终点急弯与全程路幅)与[持续循环](BENCHMARK.md#stage-3-急弯候选与持续资源测试)。未对长期显存或其他设备作结论。
+- 尚缺第二台设备（当前已测 1 台）。两个视口、两次独立浏览器运行仍只计一台设备。正式套件不能手填或代入预存数据。
 
 ## 下次收到“继续”
 
-1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion 和 pnpm run turns。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
-2. 优先处理[终点急弯](BENCHMARK.md#stage-3-终点急弯与全程路幅)的路幅和航向。种子 20261212，舒适度 2，路线 0，连续预演、窄道让行、终点急弯对准。晴天步 3528 右前角越界，暴雨步 3552 附近最大横偏 5.13 m。尝试把入口横向空间、方向盘回正与全车扫掠作为候选约束，不能靠进度重映射或加宽道路抵消警示。无解时显式报告。保留原积分、[四驱暴雨例](turn-red.json)、[本轮结果](turns.json)。复核黄灯、坡道能耗和其他交通组合。
-3. 补第二台真机、端到端音画时差、长期反复切路与丢失恢复、内存和上下文测量。仅在能完整实测时接入 tests/stage-3.mjs。
+1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
+2. 下一步在独立副本中把[带一次倒车的候选](envelope.json)接入动态交通复核。先从路线 0 晴天前驱轿车第 3502 步分叉，核查每次停车、换挡、倒车和回正期间的车人接触、占用、让行与灯色，避免把倒车里程写成前进行程。单列对向车道与路权未知项，再扩到 36 组。不要把静态几何结果当作主行程成功。保留[原轨迹](turns.json)、[暴雨闯红](turn-red.json)和[黄灯对照](amber.json)。后续推进不预读未来的黄灯控制和坡道能耗。
+3. 继续补第二台真实设备、端到端音画时差与更长资源压力。仅在能完整实测时接入 tests/stage-3.mjs。
 4. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
 ## 本轮证据与边界
+
+- 「车身系统 → 急弯试算 → 切换行程到上海急弯示例」可比较全车在内及车心对准，试算不控制主行程。36 组允许一次倒车的独立试算都得到候选。纯前进候选均无解。全车在内目标提前 2.35 m 停车。车心对准组仍有 438 帧伸出末端。单机切路、音频关闭与图形恢复详见[本轮验证](BENCHMARK.md#stage-3-急弯候选与持续资源测试)。
+
+## 上轮急弯对准
 
 - 72 趟前驱轿车及 30 趟车型驱动扩测均停稳。前驱组 RMS 0.15323 m，路幅警示 3552 帧，停车误差最大 0.01725 m。路线 0 六天气末弯路幅警示从 61 帧增至 189 帧。新模式在设置中单独选择。车身系统的本段复算可跳转至首次路幅警示。默认驾驶、教学和原积分不变。单机 WebGL 恢复测试见 [context.mjs](../tests/context.mjs)。
 

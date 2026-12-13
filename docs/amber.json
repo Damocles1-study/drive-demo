@@ -1,0 +1,1668 @@
+{
+  "summary": {
+    "trips": 31,
+    "hits": 65,
+    "lines": 33,
+    "split": 1,
+    "onset": {
+      "already": 1,
+      "crossed": 33,
+      "outside": 0
+    },
+    "early": {
+      "already": 0,
+      "crossed": 1,
+      "outside": 0
+    },
+    "twoSeconds": {
+      "already": 0,
+      "crossed": 0,
+      "outside": 0
+    }
+  },
+  "rows": [
+    {
+      "index": 7,
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "front",
+      "id": 2,
+      "corners": [
+        {
+          "id": 2,
+          "tick": 601,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 2,
+          "tick": 601,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 599,
+        "gap": 1.7808076545867761,
+        "v": 8.651798991935989,
+        "steer": -0.002224856304575269,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 594,
+        "gap": 10.73685343260101,
+        "v": 8.552406942329846,
+        "steer": -0.003009649206003732,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 589,
+        "gap": 18.452964440613904,
+        "v": 6.878406942329844,
+        "steer": -0.005395700700528819,
+        "ticks": 8,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 8,
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "front",
+      "id": 17,
+      "corners": [
+        {
+          "id": 17,
+          "tick": 3144,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 17,
+          "tick": 3144,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3139,
+        "gap": 6.609123313855455,
+        "v": 9.806773584633545,
+        "steer": -0.000026656007787780115,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3134,
+        "gap": 15.972556733526519,
+        "v": 8.658298769490862,
+        "steer": -0.000027496734218871542,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3129,
+        "gap": 23.7938082636734,
+        "v": 6.984298769490862,
+        "steer": -0.000008351798914377635,
+        "ticks": 8,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 9,
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "front",
+      "id": 13,
+      "corners": [
+        {
+          "id": 13,
+          "tick": 2642,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        },
+        {
+          "id": 13,
+          "tick": 2643,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2639,
+        "gap": 1.636436087419175,
+        "v": 4.20000000000907,
+        "steer": 0.018372666242140075,
+        "ticks": 5,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2634,
+        "gap": 5.81483785767537,
+        "v": 4.200000000072424,
+        "steer": 0.0015941033230809612,
+        "ticks": 5,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2629,
+        "gap": 10.003375996355906,
+        "v": 4.200000000578315,
+        "steer": 0.000045033482239556245,
+        "ticks": 5,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 10,
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "front",
+      "id": 10,
+      "corners": [
+        {
+          "id": 10,
+          "tick": 2215,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 10,
+          "tick": 2215,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2214,
+        "gap": 0.08934516171198059,
+        "v": 6.139344121145935,
+        "steer": 0.007504744613178608,
+        "ticks": 7,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2209,
+        "gap": 6.247174501652811,
+        "v": 6.216729304164016,
+        "steer": 3.722671089107888e-11,
+        "ticks": 7,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2204,
+        "gap": 12.528764075818236,
+        "v": 6.352779585781394,
+        "steer": 7.5510226961923e-10,
+        "ticks": 7,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 4,
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "front",
+      "id": 0,
+      "corners": [
+        {
+          "id": 0,
+          "tick": 82,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 0,
+          "tick": 82,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 79,
+        "gap": 3.245685244036203,
+        "v": 8.502010009648107,
+        "steer": -0.027724529174597404,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 74,
+        "gap": 11.667479810366563,
+        "v": 8.501917254807871,
+        "steer": -0.02443641663846318,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 69,
+        "gap": 20.056766673816572,
+        "v": 8.501176598196258,
+        "steer": -0.0006378342027060661,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 7,
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "front",
+      "id": 2,
+      "corners": [
+        {
+          "id": 2,
+          "tick": 601,
+          "k": 3,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 2,
+          "tick": 601,
+          "k": 3,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 599,
+        "gap": 2.4555742269145786,
+        "v": 8.467674826237516,
+        "steer": -0.002269140673071367,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 594,
+        "gap": 10.840306218804967,
+        "v": 8.227747405132167,
+        "steer": -0.0031569371333190445,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 589,
+        "gap": 18.495521035468915,
+        "v": 6.878406942382452,
+        "steer": -0.0057197783248268165,
+        "ticks": 8,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 10,
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "front",
+      "id": 10,
+      "corners": [
+        {
+          "id": 10,
+          "tick": 2215,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2214,
+        "gap": -0.000011740744160744845,
+        "v": 6.1399337207638895,
+        "steer": 0.0075006421274991025,
+        "ticks": 7,
+        "corners": 1,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2209,
+        "gap": 6.157774502848287,
+        "v": 6.216213182240926,
+        "steer": 6.68355817335248e-11,
+        "ticks": 7,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2204,
+        "gap": 12.439384370852048,
+        "v": 6.352657409353555,
+        "steer": 7.630653109327445e-10,
+        "ticks": 8,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 1,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 6,
+      "corners": [
+        {
+          "id": 6,
+          "tick": 3292,
+          "k": 4,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 6,
+          "tick": 3292,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3289,
+        "gap": 3.883878050816668,
+        "v": 7.718999725292901,
+        "steer": -0.0006597139034538145,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3284,
+        "gap": 11.600926595285403,
+        "v": 7.718997806436537,
+        "steer": -0.0023373884435446235,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3279,
+        "gap": 19.307782530280612,
+        "v": 7.718982484177887,
+        "steer": -0.004478677361429195,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 4,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 0,
+      "corners": [
+        {
+          "id": 0,
+          "tick": 87,
+          "k": 4,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 0,
+          "tick": 87,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 79,
+        "gap": 7.330742073024426,
+        "v": 7.718994888104841,
+        "steer": -0.02730890867956616,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 74,
+        "gap": 14.963471959301343,
+        "v": 7.718959181009444,
+        "steer": -0.02507521639817849,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 69,
+        "gap": 22.580654663757173,
+        "v": 7.718674056306308,
+        "steer": -0.00014819578068814366,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 6,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 13,
+      "corners": [
+        {
+          "id": 13,
+          "tick": 2402,
+          "k": 3,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 13,
+          "tick": 2402,
+          "k": 3,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2399,
+        "gap": 2.703311027002391,
+        "v": 6.322607120723902,
+        "steer": 0.0000349279313486134,
+        "ticks": 9,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2394,
+        "gap": 9.767417954036489,
+        "v": 7.640427352212113,
+        "steer": -0.000038718348644108244,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2389,
+        "gap": 17.477817304609765,
+        "v": 7.717459888316117,
+        "steer": -0.00021048366710953121,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 7,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 2,
+      "corners": [
+        {
+          "id": 2,
+          "tick": 602,
+          "k": 4,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 2,
+          "tick": 602,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 599,
+        "gap": 3.689688430999086,
+        "v": 7.705816669067396,
+        "steer": -0.0021471447171425044,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 594,
+        "gap": 11.363663854004692,
+        "v": 7.61372979314559,
+        "steer": -0.003778395851237903,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 589,
+        "gap": 18.72335083144876,
+        "v": 6.878406942917295,
+        "steer": -0.007480496076638647,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 7,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 13,
+      "corners": [
+        {
+          "id": 13,
+          "tick": 2403,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 13,
+          "tick": 2403,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2399,
+        "gap": 3.353155233279084,
+        "v": 6.510846408494883,
+        "steer": 0.00014088352420765944,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2394,
+        "gap": 10.56478228448631,
+        "v": 7.714716115198271,
+        "steer": 0.0002232414544347591,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2389,
+        "gap": 18.28303633683542,
+        "v": 7.7186217395685,
+        "steer": 0.00024251005625641352,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 8,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 7,
+      "corners": [
+        {
+          "id": 7,
+          "tick": 2000,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 7,
+          "tick": 2000,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1999,
+        "gap": 0.1647879093054693,
+        "v": 5.570258105655957,
+        "steer": 0.03855569976520413,
+        "ticks": 8,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1994,
+        "gap": 5.831431154858248,
+        "v": 6.061017951640002,
+        "steer": 0.021691073103336178,
+        "ticks": 8,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1989,
+        "gap": 12.661164460145592,
+        "v": 7.104661015017806,
+        "steer": 0.0019480408624989462,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 11,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 6,
+      "corners": [
+        {
+          "id": 6,
+          "tick": 1810,
+          "k": 3,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 6,
+          "tick": 1810,
+          "k": 3,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1809,
+        "gap": 0.5504546850176635,
+        "v": 4.942083320812856,
+        "steer": 0.0394772966448948,
+        "ticks": 7,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1804,
+        "gap": 6.430897572858539,
+        "v": 7.564902509992681,
+        "steer": 0.014471528778196883,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1799,
+        "gap": 13.562972413425681,
+        "v": 6.572080716720808,
+        "steer": -0.00001969513176156793,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 11,
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "id": 11,
+      "corners": [
+        {
+          "id": 11,
+          "tick": 2595,
+          "k": 4,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 11,
+          "tick": 2595,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2594,
+        "gap": 1.1610509930039852,
+        "v": 7.718999999569021,
+        "steer": 0.00784129098806059,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2589,
+        "gap": 8.873653042412254,
+        "v": 7.718999996558595,
+        "steer": -0.000009981663609377483,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2584,
+        "gap": 16.590750569606726,
+        "v": 7.718999972520044,
+        "steer": -0.000018371879964218985,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 3,
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "id": 9,
+      "corners": [
+        {
+          "id": 9,
+          "tick": 2849,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 9,
+          "tick": 2849,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2839,
+        "gap": 6.260186577096,
+        "v": 5.858999235529717,
+        "steer": 7.611825140887924e-9,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2834,
+        "gap": 12.119183959829941,
+        "v": 5.858993895628866,
+        "steer": 1.831471466365342e-8,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2829,
+        "gap": 17.97816306549131,
+        "v": 5.858951255990217,
+        "steer": 3.524426482068223e-8,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 6,
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "id": 4,
+      "corners": [
+        {
+          "id": 4,
+          "tick": 1340,
+          "k": 2,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 4,
+          "tick": 1340,
+          "k": 2,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1334,
+        "gap": 4.709165429004348,
+        "v": 5.858744582378485,
+        "steer": 0.0002985269016638448,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1329,
+        "gap": 10.566290053214047,
+        "v": 5.856960464924333,
+        "steer": 0.001682224878049516,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1324,
+        "gap": 16.41316481861957,
+        "v": 5.842714109855848,
+        "steer": 0.006838113582430742,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 8,
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "id": 7,
+      "corners": [
+        {
+          "id": 7,
+          "tick": 2006,
+          "k": 2,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 7,
+          "tick": 2006,
+          "k": 2,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1999,
+        "gap": 4.776490803679547,
+        "v": 5.523520582423218,
+        "steer": 0.03539672185087112,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1994,
+        "gap": 10.299462028720393,
+        "v": 5.687814186694266,
+        "steer": 0.005394313135970391,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1989,
+        "gap": 15.926265474749743,
+        "v": 5.466725501618398,
+        "steer": -0.009962367399948756,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 9,
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "id": 5,
+      "corners": [
+        {
+          "id": 5,
+          "tick": 1745,
+          "k": 2,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 5,
+          "tick": 1745,
+          "k": 2,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1744,
+        "gap": 0.376915079045818,
+        "v": 5.2663232512,
+        "steer": -0.004111081289685505,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1739,
+        "gap": 5.133151988038458,
+        "v": 4.017600000000001,
+        "steer": 0.004527625339403805,
+        "ticks": 8,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1734,
+        "gap": 8.309976994357006,
+        "v": 2.3436000000000003,
+        "steer": 0.0017369047635363384,
+        "ticks": 5,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 11,
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "id": 6,
+      "corners": [
+        {
+          "id": 6,
+          "tick": 1818,
+          "k": 2,
+          "side": 0.96,
+          "color": "黄"
+        },
+        {
+          "id": 6,
+          "tick": 1819,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1809,
+        "gap": 4.711110353350364,
+        "v": 5.085690453787033,
+        "steer": 0.0361307344244349,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1804,
+        "gap": 10.321253161663288,
+        "v": 5.808774154777186,
+        "steer": 0.005366973704450876,
+        "ticks": 12,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1799,
+        "gap": 15.956511308167244,
+        "v": 5.457941637506255,
+        "steer": -0.010205952298894263,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 3,
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "id": 9,
+      "corners": [
+        {
+          "id": 9,
+          "tick": 2846,
+          "k": 4,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 9,
+          "tick": 2846,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 2839,
+        "gap": 4.850545432847399,
+        "v": 5.812262586758866,
+        "steer": 2.398429684797978e-9,
+        "ticks": 9,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 2834,
+        "gap": 10.66280725953072,
+        "v": 5.812260409984999,
+        "steer": 6.290578585992369e-9,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 2829,
+        "gap": 16.475061612781214,
+        "v": 5.81224302822948,
+        "steer": 3.886115363913281e-8,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 6,
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "id": 4,
+      "corners": [
+        {
+          "id": 4,
+          "tick": 1339,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 4,
+          "tick": 1339,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1334,
+        "gap": 3.671427380042808,
+        "v": 5.8121048520760885,
+        "steer": 0.0002594523153595137,
+        "ticks": 9,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1329,
+        "gap": 9.482527297012203,
+        "v": 5.811000882876943,
+        "steer": 0.0009446577452362064,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1324,
+        "gap": 15.286714648429829,
+        "v": 5.802185579176452,
+        "steer": 0.003194592447331866,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 8,
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "id": 7,
+      "corners": [
+        {
+          "id": 7,
+          "tick": 2003,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        },
+        {
+          "id": 7,
+          "tick": 2004,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1999,
+        "gap": 3.2802740645447046,
+        "v": 5.51476466308487,
+        "steer": 0.04244067790864837,
+        "ticks": 9,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1994,
+        "gap": 8.768665321996755,
+        "v": 5.617897301146865,
+        "steer": 0.006379694688962555,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1989,
+        "gap": 14.425401942915064,
+        "v": 5.667537625414314,
+        "steer": -0.002548407176354444,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 9,
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "id": 7,
+      "corners": [
+        {
+          "id": 7,
+          "tick": 2004,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 7,
+          "tick": 2004,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1999,
+        "gap": 3.3398732161394946,
+        "v": 5.514780693017263,
+        "steer": 0.04225387962647092,
+        "ticks": 9,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1994,
+        "gap": 8.828536877005801,
+        "v": 5.618025301749101,
+        "steer": 0.006367532493772656,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1989,
+        "gap": 14.485765100934994,
+        "v": 5.6685597229360845,
+        "steer": -0.0027021944084423006,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 11,
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "id": 6,
+      "corners": [
+        {
+          "id": 6,
+          "tick": 1815,
+          "k": 3,
+          "side": 0.96,
+          "color": "黄"
+        },
+        {
+          "id": 6,
+          "tick": 1816,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 1809,
+        "gap": 3.3573517755973947,
+        "v": 4.874973759428345,
+        "steer": 0.041710879438556114,
+        "ticks": 8,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 1804,
+        "gap": 8.769999313256822,
+        "v": 5.793924520460802,
+        "steer": 0.006411635166119843,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 1799,
+        "gap": 14.464530613914937,
+        "v": 5.6658291292733205,
+        "steer": -0.002669205089449507,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 4,
+      "weather": "night",
+      "body": "sedan",
+      "drive": "front",
+      "id": 0,
+      "corners": [
+        {
+          "id": 0,
+          "tick": 81,
+          "k": 2,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 0,
+          "tick": 81,
+          "k": 2,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 79,
+        "gap": 2.1865313964395146,
+        "v": 8.593232070070927,
+        "steer": -0.026411375761442996,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 74,
+        "gap": 10.809590072996551,
+        "v": 8.715087415547588,
+        "steer": -0.022208715459095304,
+        "ticks": 12,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 69,
+        "gap": 19.410810858084854,
+        "v": 8.714105055305476,
+        "steer": -0.0006433086773367538,
+        "ticks": 12,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 7,
+      "weather": "night",
+      "body": "sedan",
+      "drive": "front",
+      "id": 2,
+      "corners": [
+        {
+          "id": 2,
+          "tick": 601,
+          "k": 3,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 2,
+          "tick": 601,
+          "k": 3,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 599,
+        "gap": 2.4256479960604307,
+        "v": 8.640694236024634,
+        "steer": -0.0026133368110861635,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 594,
+        "gap": 10.983062505805458,
+        "v": 8.35262541670264,
+        "steer": -0.0036392124750634783,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 589,
+        "gap": 18.66833667969219,
+        "v": 6.878406942380594,
+        "steer": -0.007056335610552331,
+        "ticks": 9,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 0,
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "rear",
+      "id": 7,
+      "corners": [
+        {
+          "id": 7,
+          "tick": 3111,
+          "k": 4,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 7,
+          "tick": 3111,
+          "k": 4,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3109,
+        "gap": 1.2908563330210696,
+        "v": 4.214446140807949,
+        "steer": -6.207111195291502e-9,
+        "ticks": 5,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3104,
+        "gap": 5.540123038055801,
+        "v": 4.315353869130284,
+        "steer": 1.5372573135284638e-7,
+        "ticks": 5,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3099,
+        "gap": 10.133522322154565,
+        "v": 5.121112101856591,
+        "steer": -5.5771482555548e-7,
+        "ticks": 6,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 0,
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "rear",
+      "id": 8,
+      "corners": [
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 1,
+          "side": -0.96,
+          "color": "黄"
+        },
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 1,
+          "side": 0.96,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3369,
+        "gap": 0.21000598302484702,
+        "v": 5.417999996331134,
+        "steer": -0.000014064695756907387,
+        "ticks": 11,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3364,
+        "gap": 5.628008546354913,
+        "v": 5.417999970703737,
+        "steer": -2.568018020431257e-12,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3359,
+        "gap": 11.046008446432058,
+        "v": 5.417999766066429,
+        "steer": -1.4657819401779662e-11,
+        "ticks": 11,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 0,
+      "weather": "fog",
+      "body": "suv",
+      "drive": "front",
+      "id": 8,
+      "corners": [
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 3,
+          "side": -1.025,
+          "color": "黄"
+        },
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 3,
+          "side": 1.025,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3369,
+        "gap": 0.529257121339098,
+        "v": 5.574926716177737,
+        "steer": -2.5402050757294962e-8,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3364,
+        "gap": 6.10418381900638,
+        "v": 5.574926647736831,
+        "steer": -1.575864438920666e-12,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3359,
+        "gap": 11.679110278138818,
+        "v": 5.574926101229399,
+        "steer": -1.690180217942743e-11,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 0,
+      "weather": "soft",
+      "body": "suv",
+      "drive": "rear",
+      "id": 7,
+      "corners": [
+        {
+          "id": 7,
+          "tick": 3110,
+          "k": 4,
+          "side": -1.025,
+          "color": "黄"
+        },
+        {
+          "id": 7,
+          "tick": 3110,
+          "k": 4,
+          "side": 1.025,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3109,
+        "gap": 0.6620936584913942,
+        "v": 4.210863337617557,
+        "steer": -3.1859667823762145e-9,
+        "ticks": 5,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3104,
+        "gap": 4.899141684029826,
+        "v": 4.286744829813933,
+        "steer": 1.7910214818249046e-7,
+        "ticks": 6,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3099,
+        "gap": 9.39497337785944,
+        "v": 4.892666081489304,
+        "steer": -0.0000011500463320243678,
+        "ticks": 6,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 0,
+      "weather": "fog",
+      "body": "suv",
+      "drive": "rear",
+      "id": 8,
+      "corners": [
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 4,
+          "side": -1.025,
+          "color": "黄"
+        },
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 4,
+          "side": 1.025,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3369,
+        "gap": 1.0177685062850699,
+        "v": 5.574926711801585,
+        "steer": -4.735767333802841e-13,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3364,
+        "gap": 6.592695183917936,
+        "v": 5.574926612792821,
+        "steer": -2.1942503369417703e-12,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3359,
+        "gap": 12.167621523877479,
+        "v": 5.574925822198007,
+        "steer": -1.6771103949175352e-11,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      }
+    },
+    {
+      "index": 0,
+      "weather": "fog",
+      "body": "suv",
+      "drive": "all",
+      "id": 8,
+      "corners": [
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 1,
+          "side": -1.025,
+          "color": "黄"
+        },
+        {
+          "id": 8,
+          "tick": 3370,
+          "k": 1,
+          "side": 1.025,
+          "color": "黄"
+        }
+      ],
+      "onset": {
+        "tick": 3369,
+        "gap": 0.15820278848367045,
+        "v": 5.574926718785397,
+        "steer": -0.000017336291577674245,
+        "ticks": 10,
+        "corners": 2,
+        "outside": 0
+      },
+      "early": {
+        "tick": 3364,
+        "gap": 5.733132978106468,
+        "v": 5.574926668559249,
+        "steer": -1.5801665531556706e-12,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      },
+      "twoSeconds": {
+        "tick": 3359,
+        "gap": 11.30805950825274,
+        "v": 5.574926267498476,
+        "steer": -1.8851004090438522e-11,
+        "ticks": 10,
+        "corners": 0,
+        "outside": 0
+      }
+    }
+  ]
+}

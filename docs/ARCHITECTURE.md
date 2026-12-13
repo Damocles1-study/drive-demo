@@ -63,3 +63,5 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 恢复点 `codex/pre-turn-b7eb41f`。缓存 24。终点对准复用 laneFollower 与原执行器，跟踪的剩余转角路程随检查点保存。只读 [auditFootprint](../src/footprint.ts) 随 vehicle.js 发布，在本段复算时读轻量索引。跨段预制动限定在新选项。原积分与默认控制可并跑对照。
 
 WebGL 丢失和恢复监听只在持久画布注册一次。丢失时暂停、释放旧场景、停止三维绘制，导航和记录仍可用。切路若遇丢失，不提前建场。恢复后在 Three 重置缓存后复用 renderer，以当前路网建场并绘制当前游标。恢复本身不重算行程或自动发车。
+
+缓存 25，恢复标签 `codex/pre-envelope-fb3ab59`。在 vehicle.js 中一并发布 [急弯搜索](../src/envelope.ts)，借用原积分器。车身系统中的独立曲线与滑块只读 frameIndex()。切换示例才由 Routes.offline 创建固定上海路线并重设行程参数。定位按钮显式跳转到起算帧，切路或重算清空结果与旧滑块回调。搜索结果不进入主行程、检查点、导出或交通控制。

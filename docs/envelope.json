@@ -1,0 +1,2099 @@
+{
+  "input": {
+    "seed": 20261212,
+    "comfort": 2,
+    "meeting": "priority",
+    "motion": "terminal"
+  },
+  "route": 0,
+  "rows": [
+    {
+      "body": "sedan",
+      "drive": "front",
+      "weather": "soft",
+      "sha256": "f61fda8dd24e9441eef2800cbde2d809dcca2ac36fc0dad06f1c45307e74307f",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 212,
+          "road": 304,
+          "pose": 0,
+          "accepted": 14
+        },
+        "sha256": "15f40b00953f0b2b145f6590919329fe1acdbca296eb767e20bf802b0f241c18",
+        "steps": 156,
+        "reversed": 2.0486956617249987,
+        "entrySteer": 0.09,
+        "gap": 0.000004523582682535388,
+        "yaw": 6.439293542825908e-15,
+        "toEnd": 2.349998109020041,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 140,
+          "road": 376,
+          "pose": 0,
+          "accepted": 14
+        },
+        "sha256": "1dd6e5e044f424e3716c87d8e206d0e058a59d9220fc94fd83ad32794c14bb2b",
+        "steps": 166,
+        "reversed": 2.0486956617249987,
+        "entrySteer": 0.09,
+        "gap": 0.00000452358918200555,
+        "yaw": 6.439293542825908e-15,
+        "toEnd": 0.00000452358918200555,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "front",
+      "weather": "glare",
+      "sha256": "8110447f1ae5cc93cd4830e4ec86191ef4f71fd4c762c68943d4a3731121e0aa",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 210,
+          "road": 308,
+          "pose": 0,
+          "accepted": 12
+        },
+        "sha256": "36152854ae9e61ce30f633c8e4cfaa6f31ad4b7c0198000854b724f32412f1a6",
+        "steps": 156,
+        "reversed": 2.0471624990237003,
+        "entrySteer": 0.09,
+        "gap": 0.000004521844623942949,
+        "yaw": 1.1324274851176597e-14,
+        "toEnd": 2.349998106886813,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 139,
+          "road": 379,
+          "pose": 0,
+          "accepted": 12
+        },
+        "sha256": "92a384d7e874af56d9e627704588ba53b9806aaf502ead0a58d4f225d0cb9f2e",
+        "steps": 165,
+        "reversed": 2.0471624990237003,
+        "entrySteer": 0.09,
+        "gap": 0.000004521839918347451,
+        "yaw": 1.1324274851176597e-14,
+        "toEnd": 0.000004521839918347451,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "front",
+      "weather": "drizzle",
+      "sha256": "a78df4816ed352a25bc05cf18830d7451320f85ecbb0dcac55f1015db78e0a05",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 210,
+          "road": 310,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "4d7c7fd199c5245b03efa8c272cda01623605461af4667e45902c8ebe60b1bf5",
+        "steps": 155,
+        "reversed": 2.054693148452755,
+        "entrySteer": 0.045,
+        "gap": 0.0000045911792058620365,
+        "yaw": 1.6209256159527285e-14,
+        "toEnd": 2.349997691490707,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 136,
+          "road": 384,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "7c8f316c556c7e205a7142c3bdc12692e597ca5d0f5559d0f1b50830227a5d07",
+        "steps": 165,
+        "reversed": 2.054693148452755,
+        "entrySteer": 0.045,
+        "gap": 0.000004591175185399451,
+        "yaw": 1.6209256159527285e-14,
+        "toEnd": 0.000004591175185399451,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "front",
+      "weather": "storm",
+      "sha256": "53eadd39324aef6ef85340fd2c292fa7224b4f2987cdd621a261cac29add9321",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 203,
+          "road": 321,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "bf17e1a8a923705396b8efc829d5cdc2cdbe849d1b517e4bd28fdc38ae9aab32",
+        "steps": 153,
+        "reversed": 2.0409642579572047,
+        "entrySteer": 0.045,
+        "gap": 0.000004339341841696416,
+        "yaw": 1.0658141036401503e-14,
+        "toEnd": 2.3499984043714273,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 129,
+          "road": 395,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "849051de33596fa7977eb93a6194280f40a81a300a32d3c8a859184f157c8d83",
+        "steps": 163,
+        "reversed": 2.0409642579572047,
+        "entrySteer": 0.045,
+        "gap": 0.000004339348929103847,
+        "yaw": 1.0658141036401503e-14,
+        "toEnd": 0.000004339348929103847,
+        "outside": 0,
+        "caps": 13
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "front",
+      "weather": "fog",
+      "sha256": "04332991580ce6357f63ce7b90c2228cc98e1b15796cfc1809f2460e1b280203",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 312,
+          "pose": 0,
+          "accepted": 9
+        },
+        "sha256": "3a40e65fe316241e6af61f88bbc8b8471f8cd839b92bcd113f384c3048660b8d",
+        "steps": 155,
+        "reversed": 2.0512728656198584,
+        "entrySteer": 0.045,
+        "gap": 0.000004600731275965221,
+        "yaw": 5.10702591327572e-15,
+        "toEnd": 2.34999808450715,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 387,
+          "pose": 0,
+          "accepted": 9
+        },
+        "sha256": "d9f2cce509f74659b39bf775e87c8fb1d5ed97f93bddba526415cea44ab02029",
+        "steps": 165,
+        "reversed": 2.0512728656198584,
+        "entrySteer": 0.045,
+        "gap": 0.000004600737075864144,
+        "yaw": 5.10702591327572e-15,
+        "toEnd": 0.000004600737075864144,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "front",
+      "weather": "night",
+      "sha256": "6e7b210b0349cf0f8889eac262032ba4b10b3eb3bbe1f830a9a9092f24304b4e",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 211,
+          "road": 307,
+          "pose": 0,
+          "accepted": 12
+        },
+        "sha256": "c316c2cf74b5cb52f9cc094befe09cb22512d4d05fd57779129f17be62feede3",
+        "steps": 155,
+        "reversed": 2.040524946742184,
+        "entrySteer": 0.09,
+        "gap": 0.000004512044857190647,
+        "yaw": 1.709743457922741e-14,
+        "toEnd": 2.3499980969610395,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 137,
+          "road": 381,
+          "pose": 0,
+          "accepted": 12
+        },
+        "sha256": "4f90a1f59b9da6af70adbc5ffb8f3f470c3183e11ece6c2ffc99b3ef382698a7",
+        "steps": 165,
+        "reversed": 2.040524946742184,
+        "entrySteer": 0.09,
+        "gap": 0.000004512046387318361,
+        "yaw": 1.709743457922741e-14,
+        "toEnd": 0.000004512046387318361,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "rear",
+      "weather": "soft",
+      "sha256": "13229b34761c7a12e6956e8679b8107c657e1044c3b6c4b2076feb69d3ebdaa9",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 208,
+          "road": 308,
+          "pose": 0,
+          "accepted": 14
+        },
+        "sha256": "582ca9cb357eea611c929b7db4f80bc4088e83b5f55ad299d95f0198cabededb",
+        "steps": 154,
+        "reversed": 2.045966321889766,
+        "entrySteer": 0.09,
+        "gap": 0.00000454598177415842,
+        "yaw": 1.1102230246251565e-14,
+        "toEnd": 2.349998087292625,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 382,
+          "pose": 0,
+          "accepted": 14
+        },
+        "sha256": "0da73179f450c3905a6b7c71ef101e84d4fa425be6f21e467600745f6e431113",
+        "steps": 164,
+        "reversed": 2.045966321889766,
+        "entrySteer": 0.09,
+        "gap": 0.000004545985282824789,
+        "yaw": 1.1102230246251565e-14,
+        "toEnd": 0.000004545985282824789,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "rear",
+      "weather": "glare",
+      "sha256": "75dde4b69bf9ae5160c61bb8b6520ea02bdba0bddcdc534c044b5af51fd3155f",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 307,
+          "pose": 0,
+          "accepted": 14
+        },
+        "sha256": "792293f4f16ee8a642c4fa86a8d63a4d966ddec61e5f0a4205f51fa36d4ead44",
+        "steps": 154,
+        "reversed": 2.0444118062592938,
+        "entrySteer": 0.09,
+        "gap": 0.000004544131657716056,
+        "yaw": 2.886579864025407e-15,
+        "toEnd": 2.349998085149558,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 133,
+          "road": 383,
+          "pose": 0,
+          "accepted": 14
+        },
+        "sha256": "059df799932190463e42b7c8d3381de7cd23e5beefeb4f57cd49d7cbadb61a84",
+        "steps": 163,
+        "reversed": 2.0444118062592938,
+        "entrySteer": 0.09,
+        "gap": 0.0000045441324817898665,
+        "yaw": 2.886579864025407e-15,
+        "toEnd": 0.0000045441324817898665,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "rear",
+      "weather": "drizzle",
+      "sha256": "5a6e1634f27a2cf1bdb07c9277eaf9a377b0f045473daac649d1a04beacd8dfc",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3512,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3512,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 206,
+          "road": 314,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "29aa0d7a7904d67b424734ba7528a8f88f9ecb5145cf86ffedf0fb74ac587c59",
+        "steps": 153,
+        "reversed": 2.0527693335968804,
+        "entrySteer": 0.045,
+        "gap": 0.0000046177175926030715,
+        "yaw": 1.5543122344752192e-15,
+        "toEnd": 2.349998075865253,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3512,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 386,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "d0b666f861371e083795f5b68293c65696e69899778192982318fd603861a98a",
+        "steps": 163,
+        "reversed": 2.0527693335968804,
+        "entrySteer": 0.045,
+        "gap": 0.0000046177134128937585,
+        "yaw": 1.5543122344752192e-15,
+        "toEnd": 0.0000046177134128937585,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "rear",
+      "weather": "storm",
+      "sha256": "ddeed96ab0105b728663c4b9b62a6a55da68a0fdd67735f8c8a8d73e64e1d415",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 202,
+          "road": 322,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "f34976f79ba49ce2f4e0335bcfde8f6c623913df57d1b38203380b3271125476",
+        "steps": 153,
+        "reversed": 2.04058685578269,
+        "entrySteer": 0.045,
+        "gap": 0.0000043699983100304785,
+        "yaw": 1.7763568394002505e-15,
+        "toEnd": 2.3499983885242526,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 128,
+          "road": 396,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "94c7933a5016e4babf9c10d46712b267df402f5c29198544b7f9e125e71480bf",
+        "steps": 163,
+        "reversed": 2.04058685578269,
+        "entrySteer": 0.045,
+        "gap": 0.00000436999630496575,
+        "yaw": 1.7763568394002505e-15,
+        "toEnd": 0.00000436999630496575,
+        "outside": 0,
+        "caps": 13
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "rear",
+      "weather": "fog",
+      "sha256": "fa6368d3374128ff44e1331698f9b907944418a437ab3ba9ae5e04f8b359c968",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 205,
+          "road": 316,
+          "pose": 0,
+          "accepted": 9
+        },
+        "sha256": "feb2b0b38ec9717d1f6752e355a29198af3dd3b9cb6a949b7a788ff0533c6fc8",
+        "steps": 153,
+        "reversed": 2.048729986400705,
+        "entrySteer": 0.045,
+        "gap": 0.00000462443149190221,
+        "yaw": 5.329070518200751e-15,
+        "toEnd": 2.349998062437267,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 132,
+          "road": 389,
+          "pose": 0,
+          "accepted": 9
+        },
+        "sha256": "1e412a4b3de5188336adb85fc7311864cc2383baacf4728d035a09a72be724ff",
+        "steps": 163,
+        "reversed": 2.048729986400705,
+        "entrySteer": 0.045,
+        "gap": 0.000004624436398783978,
+        "yaw": 5.329070518200751e-15,
+        "toEnd": 0.000004624436398783978,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "rear",
+      "weather": "night",
+      "sha256": "5d6cf8cff6d017c1714956301e3419eee30213f666ba9a0b8e43e410dfda6891",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 206,
+          "road": 314,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "440892f0ff153be9afd01639a2071c4724d57a054ab7f684baa006e7dfaf140a",
+        "steps": 154,
+        "reversed": 2.0546882906809807,
+        "entrySteer": 0.045,
+        "gap": 0.000004620945033049805,
+        "yaw": 1.7985612998927536e-14,
+        "toEnd": 2.349997673525896,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 386,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "96d899b9a60e739667ca10fb12d7d51453fd1785862e361f7acf7540d13ce515",
+        "steps": 164,
+        "reversed": 2.0546882906809807,
+        "entrySteer": 0.045,
+        "gap": 0.000004620943838707575,
+        "yaw": 1.7985612998927536e-14,
+        "toEnd": 0.000004620943838707575,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "all",
+      "weather": "soft",
+      "sha256": "a21450cdc611f96d47c2c963b7712d229a867609d581cb3d61ecf2a803c4007a",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 308,
+          "pose": 0,
+          "accepted": 13
+        },
+        "sha256": "66fa5dbd955eee35841a56a2a9e811f58713090216679ca0d272086f5003fc42",
+        "steps": 154,
+        "reversed": 2.0475799073304395,
+        "entrySteer": 0.09,
+        "gap": 0.000004184529957825759,
+        "yaw": 9.547918011776346e-15,
+        "toEnd": 2.349998289267831,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 138,
+          "road": 379,
+          "pose": 0,
+          "accepted": 13
+        },
+        "sha256": "edae182d68d85615238318490f0a76026978f5d8bcb30db89d5561c8d22e2a1b",
+        "steps": 163,
+        "reversed": 2.0475799073304395,
+        "entrySteer": 0.09,
+        "gap": 0.0000041845325949397845,
+        "yaw": 9.547918011776346e-15,
+        "toEnd": 0.0000041845325949397845,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "all",
+      "weather": "glare",
+      "sha256": "752fc7a5c4403123a94542daf1e903b8dcebc59cff7bfbd16d2b6f9cef2c5244",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 210,
+          "road": 307,
+          "pose": 0,
+          "accepted": 13
+        },
+        "sha256": "f675a6a1fdae0c9fe8fd9114d94155dfb8fc245f675965fabb6e18bd28eb71fc",
+        "steps": 153,
+        "reversed": 2.0460259849543125,
+        "entrySteer": 0.09,
+        "gap": 0.0000041819466005343204,
+        "yaw": 7.105427357601002e-15,
+        "toEnd": 2.349998287659889,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 136,
+          "road": 381,
+          "pose": 0,
+          "accepted": 13
+        },
+        "sha256": "e04a1551da278cdd2fdab3aa730814d6b92632b0e3bd84733371e15a14603d8a",
+        "steps": 163,
+        "reversed": 2.0460259849543125,
+        "entrySteer": 0.09,
+        "gap": 0.000004181940577102417,
+        "yaw": 7.105427357601002e-15,
+        "toEnd": 0.000004181940577102417,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "all",
+      "weather": "drizzle",
+      "sha256": "6651a3829279693a0bd4be3d0a68f1e54799bbb4bae1ab5a8fafcbb04116365f",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 206,
+          "road": 314,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "17fd50d1ce3ec3fb0fa40658cc342eaebeafa4c97082633db4b0cba8bfe2258b",
+        "steps": 153,
+        "reversed": 2.0531259456656024,
+        "entrySteer": 0.045,
+        "gap": 0.000004549751892348286,
+        "yaw": 9.547918011776346e-15,
+        "toEnd": 2.349998118762552,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 386,
+          "pose": 0,
+          "accepted": 10
+        },
+        "sha256": "85eac8d24af66115db7b72832801e2f8ff9ec6e5fe71fe1ad3a3605dca371297",
+        "steps": 163,
+        "reversed": 2.0531259456656024,
+        "entrySteer": 0.045,
+        "gap": 0.000004549747211651255,
+        "yaw": 9.547918011776346e-15,
+        "toEnd": 0.000004549747211651255,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "all",
+      "weather": "storm",
+      "sha256": "7341b8a8ad0eec41936147ef5993b1caff6fb2c8146f3c64cfde6949598e93d5",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 204,
+          "road": 320,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "18333863fdc4b88a9845becae21abbe33523bd2080fe5e9365b76f7c2ddb031f",
+        "steps": 153,
+        "reversed": 2.0420584489688474,
+        "entrySteer": 0.045,
+        "gap": 0.000004573636533171161,
+        "yaw": 6.8833827526759706e-15,
+        "toEnd": 2.349998091808019,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 130,
+          "road": 394,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "3cc7944b5a0e00e36d355f14a49a3cb919915a1d6baaa38177c682c7edc21205",
+        "steps": 163,
+        "reversed": 2.0420584489688474,
+        "entrySteer": 0.045,
+        "gap": 0.000004573636965575245,
+        "yaw": 6.8833827526759706e-15,
+        "toEnd": 0.000004573636965575245,
+        "outside": 0,
+        "caps": 13
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "all",
+      "weather": "fog",
+      "sha256": "72f336c7c91289721f6b33de05186932d882f97583dd4d574df69be3229ae4da",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 204,
+          "road": 317,
+          "pose": 0,
+          "accepted": 9
+        },
+        "sha256": "80d5f280c6a55326b76c72620c45a077ef26826b09dbc8aea4babba40535d0b6",
+        "steps": 153,
+        "reversed": 2.0483254589823257,
+        "entrySteer": 0.045,
+        "gap": 0.0000045525314231976596,
+        "yaw": 5.773159728050814e-15,
+        "toEnd": 2.3499981053217307,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 131,
+          "road": 390,
+          "pose": 0,
+          "accepted": 9
+        },
+        "sha256": "28881185447680a52a3c105d181baa17a252483f5b5eb3089f94ea84d2e585a7",
+        "steps": 163,
+        "reversed": 2.0483254589823257,
+        "entrySteer": 0.045,
+        "gap": 0.000004552536505678985,
+        "yaw": 5.773159728050814e-15,
+        "toEnd": 0.000004552536505678985,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "sedan",
+      "drive": "all",
+      "weather": "night",
+      "sha256": "beb42f0db714eddbb1c6a0b3e6223ea6bf51470b8187cba35b9765798912ded6",
+      "oldOutside": 31,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 310,
+          "pose": 0,
+          "accepted": 11
+        },
+        "sha256": "84d79fda0183bd1bfa19f26b5b9146b28249e6def250fb4a5796123335e70987",
+        "steps": 154,
+        "reversed": 2.0564085158840197,
+        "entrySteer": 0.045,
+        "gap": 0.000004666565491463441,
+        "yaw": 6.439293542825908e-15,
+        "toEnd": 2.349998498578435,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 136,
+          "road": 383,
+          "pose": 0,
+          "accepted": 11
+        },
+        "sha256": "72ad9dfab46088e05f430fe5ee788100d2b9af35c6a93bedfbb4b2b5c98f471b",
+        "steps": 164,
+        "reversed": 2.0564085158840197,
+        "entrySteer": 0.045,
+        "gap": 0.000004666568540039039,
+        "yaw": 6.439293542825908e-15,
+        "toEnd": 0.000004666568540039039,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "front",
+      "weather": "soft",
+      "sha256": "2d6ae03901e42dbb64df1d691f5c5bd9c6a4be4bcebfbcff5288bf2395e0e22a",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 211,
+          "road": 304,
+          "pose": 0,
+          "accepted": 15
+        },
+        "sha256": "ffb3def1ea48f4d12827481b4b45f31ebc2426e1ab1fb4757cdf4e31e93d5e0d",
+        "steps": 156,
+        "reversed": 2.0542106832791056,
+        "entrySteer": 0.09,
+        "gap": 0.000004567960916567916,
+        "yaw": 1.7763568394002505e-15,
+        "toEnd": 2.3499981053367778,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 136,
+          "road": 379,
+          "pose": 0,
+          "accepted": 15
+        },
+        "sha256": "ad7f578a95a15476c77a8b2914ef319581cb0bc1ea37e97d864a9767de50c8e5",
+        "steps": 166,
+        "reversed": 2.0542106832791056,
+        "entrySteer": 0.09,
+        "gap": 0.0000045679622409219365,
+        "yaw": 1.7763568394002505e-15,
+        "toEnd": 0.0000045679622409219365,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "front",
+      "weather": "glare",
+      "sha256": "1f3ba9a1160167fdae097e8323332089c076d6cb5b6dff4fb2f22f25bba1f671",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 212,
+          "road": 312,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "92fa2331713932614dc01c19c1b28a43d850a19defda27a30469c41b287c2180",
+        "steps": 158,
+        "reversed": 2.059811478916951,
+        "entrySteer": 0.045,
+        "gap": 0.000004602417614560227,
+        "yaw": 3.9968028886505635e-15,
+        "toEnd": 2.349998104874194,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 139,
+          "road": 385,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "2f663b5c968d744044b902fdca3b65a383e8da8f2318f30061a0b01c847c20e6",
+        "steps": 167,
+        "reversed": 2.059811478916951,
+        "entrySteer": 0.045,
+        "gap": 0.00000460242032017678,
+        "yaw": 3.9968028886505635e-15,
+        "toEnd": 0.00000460242032017678,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "front",
+      "weather": "drizzle",
+      "sha256": "6324dd5c045da1fa83b50a6a31d7eb6c3257b70c96ca2056c9951e6ecd552ac8",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 315,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "678059853a30b165e8dfb857c48e7061f3090c164ffb526aafb5fac7856b97d4",
+        "steps": 154,
+        "reversed": 2.053263961668765,
+        "entrySteer": 0.045,
+        "gap": 0.000004599768425255397,
+        "yaw": 4.440892098500626e-15,
+        "toEnd": 2.3499980902611313,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 137,
+          "road": 387,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "be2a750aa9ab6f8e7c354c2550d9d84e61709ecaf919b698514624bee11fde2a",
+        "steps": 164,
+        "reversed": 2.053263961668765,
+        "entrySteer": 0.045,
+        "gap": 0.000004599771842085432,
+        "yaw": 4.440892098500626e-15,
+        "toEnd": 0.000004599771842085432,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "front",
+      "weather": "storm",
+      "sha256": "723858ce76b5b106eb086c6012c128ca1156135b25b8d5869747ea498f3474f8",
+      "oldOutside": 33,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 206,
+          "road": 318,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "20c476786d778f24a225467964adfa8904353b9d77aa1c81627ddef675ca47b8",
+        "steps": 156,
+        "reversed": 2.0730549160445864,
+        "entrySteer": 0,
+        "gap": 0.000004322995892442813,
+        "yaw": 4.218847493575595e-15,
+        "toEnd": 2.349998790007028,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 131,
+          "road": 393,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "99f1fb85b426f229cf378dae6503e8d3cbdffba70ffbdeee43f3d989846fca25",
+        "steps": 166,
+        "reversed": 2.0730549160445864,
+        "entrySteer": 0,
+        "gap": 0.000004322988819576974,
+        "yaw": 4.218847493575595e-15,
+        "toEnd": 0.000004322988819576974,
+        "outside": 0,
+        "caps": 13
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "front",
+      "weather": "fog",
+      "sha256": "e390d8484dd9fe888102327c4b44df30a295849da905e88bcbcee1f6d24b692f",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 316,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "d92c23547dcc38fd1e523f1d3604e5a55fd6c74175fd89bfb522b0e4f0664689",
+        "steps": 154,
+        "reversed": 2.0477674468279248,
+        "entrySteer": 0.045,
+        "gap": 0.000004597995581239565,
+        "yaw": 1.0658141036401503e-14,
+        "toEnd": 2.349998076074778,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 135,
+          "road": 390,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "0df12a876d48dca60d0fe32b33ed7c021c061332190c4cf573e2de66ac00df5f",
+        "steps": 164,
+        "reversed": 2.0477674468279248,
+        "entrySteer": 0.045,
+        "gap": 0.000004597997059001409,
+        "yaw": 1.0658141036401503e-14,
+        "toEnd": 0.000004597997059001409,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "front",
+      "weather": "night",
+      "sha256": "afa440e7c8661d21c1e284bf2df21d17a0fc54dc1b90abfe20dcf80ad2fa86a9",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 208,
+          "road": 310,
+          "pose": 0,
+          "accepted": 12
+        },
+        "sha256": "a14c17fc840daecb0f46e7d7d4415d6a4e1afa20678d73c45ce655bc284a2b9f",
+        "steps": 155,
+        "reversed": 2.048718835528253,
+        "entrySteer": 0.09,
+        "gap": 0.000004569801496414172,
+        "yaw": 2.220446049250313e-15,
+        "toEnd": 2.3499980920549794,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 135,
+          "road": 383,
+          "pose": 0,
+          "accepted": 12
+        },
+        "sha256": "ed7fe8a32a2c723c0530a8a67c9407d608763f2c8cff284c3ad834b368dfe8b0",
+        "steps": 165,
+        "reversed": 2.048718835528253,
+        "entrySteer": 0.09,
+        "gap": 0.000004569799178155522,
+        "yaw": 2.220446049250313e-15,
+        "toEnd": 0.000004569799178155522,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "rear",
+      "weather": "soft",
+      "sha256": "13a0f8801e2663e5af6fd4a16b5d14428ad60649b9e2430a3a19a45855266057",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 210,
+          "road": 312,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "dda36083d826ca1908ddfbdf339a31e74775f9e0c99d1dabfa045ea1968d043f",
+        "steps": 156,
+        "reversed": 2.0579661105982474,
+        "entrySteer": 0.045,
+        "gap": 0.000004623659308692875,
+        "yaw": 4.6629367034256575e-15,
+        "toEnd": 2.3499980852608107,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 135,
+          "road": 387,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "437d99a414bd7d38414227f96e827882c06fa59f85c151f8f1f104dabb6cb4f1",
+        "steps": 165,
+        "reversed": 2.0579661105982474,
+        "entrySteer": 0.045,
+        "gap": 0.0000046236664778553344,
+        "yaw": 4.6629367034256575e-15,
+        "toEnd": 0.0000046236664778553344,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "rear",
+      "weather": "glare",
+      "sha256": "b8fa2f428346cbaf6aaa9da86701146c16021130ee9fd9c88fa9a1458466b7d6",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 209,
+          "road": 313,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "643ca28162e95e768b85f5dd81a71701b4b01640d95e7bd9b1dca0971d241336",
+        "steps": 156,
+        "reversed": 2.0569214198662213,
+        "entrySteer": 0.045,
+        "gap": 0.000004624458066236513,
+        "yaw": 2.6645352591003757e-15,
+        "toEnd": 2.3499980827381153,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 135,
+          "road": 387,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "74d269d1b46fd554f2878f09795cc374da364b39988a6e4522546392477848fe",
+        "steps": 165,
+        "reversed": 2.0569214198662213,
+        "entrySteer": 0.045,
+        "gap": 0.000004624455607239353,
+        "yaw": 2.6645352591003757e-15,
+        "toEnd": 0.000004624455607239353,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "rear",
+      "weather": "drizzle",
+      "sha256": "a093acfe023952525b09f16b272347ee79dad246bbe28dbe5ac64a08d27780d9",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3512,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3512,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 208,
+          "road": 314,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "37690f00d60153c73f528e9cc9ce684bac10d5e2852dbf89796c7bc7837154ac",
+        "steps": 153,
+        "reversed": 2.0516052078644393,
+        "entrySteer": 0.045,
+        "gap": 0.000004628034300682218,
+        "yaw": 3.9968028886505635e-15,
+        "toEnd": 2.349998068449864,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3512,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 388,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "37e76fbbacb73761d0a75bde39867382c546d0045494bc0ef22f88a50bde63b4",
+        "steps": 163,
+        "reversed": 2.0516052078644393,
+        "entrySteer": 0.045,
+        "gap": 0.000004628031789247262,
+        "yaw": 3.9968028886505635e-15,
+        "toEnd": 0.000004628031789247262,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "rear",
+      "weather": "storm",
+      "sha256": "f0982fffeff3f6e6104d6bfdfab68a1db02150716fd8bd981d2f1f83c00f12a9",
+      "oldOutside": 33,
+      "forward": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 206,
+          "road": 318,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "80a296996522251af651d9859365fa0db611e8a0444739af8f8fccc10774f31d",
+        "steps": 156,
+        "reversed": 2.0729637280793076,
+        "entrySteer": 0,
+        "gap": 0.00000435103995492587,
+        "yaw": 9.325873406851315e-15,
+        "toEnd": 2.3499987748036686,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 131,
+          "road": 393,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "25623f84cb72aa4c778786a49485cdf9f3ab7706f2c610727e9f9f0345ac8774",
+        "steps": 166,
+        "reversed": 2.0729637280793076,
+        "entrySteer": 0,
+        "gap": 0.00000435103825735508,
+        "yaw": 9.325873406851315e-15,
+        "toEnd": 0.00000435103825735508,
+        "outside": 0,
+        "caps": 13
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "rear",
+      "weather": "fog",
+      "sha256": "cb406140ec0727c7952b056b44f4d3677a274ddb34b2a07a1d950d50be487c19",
+      "oldOutside": 33,
+      "forward": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 204,
+          "road": 321,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "2ab23e8062f4b9b091f059df493995e5467b4d1e1e0811020f45308463cfda61",
+        "steps": 153,
+        "reversed": 2.04636115428055,
+        "entrySteer": 0.045,
+        "gap": 0.000004627466587761226,
+        "yaw": 8.881784197001252e-15,
+        "toEnd": 2.349998054290459,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3517,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 133,
+          "road": 392,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "56f19208f2f4586918ab1c791d61f7d989df83e3a74b4177e92180130c024649",
+        "steps": 163,
+        "reversed": 2.04636115428055,
+        "entrySteer": 0.045,
+        "gap": 0.00000462746908006788,
+        "yaw": 8.881784197001252e-15,
+        "toEnd": 0.00000462746908006788,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "rear",
+      "weather": "night",
+      "sha256": "bf120585ce17ee3f813efce609a1d13b8764219be0d9ebbb84c1ac2a8b1a3fe9",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 210,
+          "road": 312,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "f0d5e9fbc52f138c972b9d74c737697125133d7376cb3d4b4081cb4387db851f",
+        "steps": 154,
+        "reversed": 2.0530794514765396,
+        "entrySteer": 0.045,
+        "gap": 0.000004628735776944144,
+        "yaw": 1.176836406102666e-14,
+        "toEnd": 2.3499980719087645,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3503,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 136,
+          "road": 386,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "8168b1003602623274215a7f3f6d66c7e4690f17b0f1ba62370fcef9c685d08e",
+        "steps": 164,
+        "reversed": 2.0530794514765396,
+        "entrySteer": 0.045,
+        "gap": 0.000004628736388136382,
+        "yaw": 1.176836406102666e-14,
+        "toEnd": 0.000004628736388136382,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "all",
+      "weather": "soft",
+      "sha256": "7dea49918997ada8d922a13b878dc00ab6ee9bfa388517d3d584f1dc1c6d760f",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 211,
+          "road": 311,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "4af36cfed5a436f83bf44d6781dbbf242be0a3d290af071c7b8689539a843726",
+        "steps": 155,
+        "reversed": 2.0595741465793425,
+        "entrySteer": 0.045,
+        "gap": 0.00000456190735937191,
+        "yaw": 4.218847493575595e-15,
+        "toEnd": 2.3499981284544154,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 137,
+          "road": 385,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "bcae68675ee6410227096f665c8eab208e54519b43025c13bf5350f7677e510a",
+        "steps": 165,
+        "reversed": 2.0595741465793425,
+        "entrySteer": 0.045,
+        "gap": 0.000004561911003887063,
+        "yaw": 4.218847493575595e-15,
+        "toEnd": 0.000004561911003887063,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "all",
+      "weather": "glare",
+      "sha256": "93375dcb99f0ce74376f7c09fbc2d020289d66068e8b2fa0da924bf141bbb90f",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 211,
+          "road": 311,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "7f9371de081c71783553aa5c847ae55647846fa813de42bdfd2295fe9d1a8eee",
+        "steps": 156,
+        "reversed": 2.0586163169471785,
+        "entrySteer": 0.045,
+        "gap": 0.000004563129139932712,
+        "yaw": 4.440892098500626e-16,
+        "toEnd": 2.3499981260131313,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 137,
+          "road": 385,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "85dc4f657f459471e10ad1c73fc536ca2a326cd21d1c7e31dccffe1890089752",
+        "steps": 166,
+        "reversed": 2.0586163169471785,
+        "entrySteer": 0.045,
+        "gap": 0.000004563133236626428,
+        "yaw": 4.440892098500626e-16,
+        "toEnd": 0.000004563133236626428,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "all",
+      "weather": "drizzle",
+      "sha256": "286832d63edf1ca4dce1fb2a3d1518135cb2eff15258d589f748571775d2d169",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 208,
+          "road": 314,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "a666283d9fa99629a8a89926d72f47996241ed25563836c2a7ea0311b817c43f",
+        "steps": 153,
+        "reversed": 2.0519061627525548,
+        "entrySteer": 0.045,
+        "gap": 0.000004559681326392153,
+        "yaw": 6.661338147750939e-15,
+        "toEnd": 2.3499981114482793,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3511,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 388,
+          "pose": 0,
+          "accepted": 8
+        },
+        "sha256": "692abcea75efd6dee4b24b8571ab1139c61e1e6f5e911beb9ee3da3e0bb7b0e6",
+        "steps": 163,
+        "reversed": 2.0519061627525548,
+        "entrySteer": 0.045,
+        "gap": 0.000004559687486220954,
+        "yaw": 6.661338147750939e-15,
+        "toEnd": 0.000004559687486220954,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "all",
+      "weather": "storm",
+      "sha256": "fa27f67b84023a7952777d0a3729177fa23efd3f093f3fd3e6627f7fc77f64dc",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 207,
+          "road": 318,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "a73c015149456930d7b80e6923d6be33ea6568ecb8c1c2d06f35e8bbdbb0f40a",
+        "steps": 157,
+        "reversed": 2.0741516189295144,
+        "entrySteer": 0,
+        "gap": 0.000004302026126733149,
+        "yaw": 3.3306690738754696e-15,
+        "toEnd": 2.3499988076347957,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 132,
+          "road": 393,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "c140c781d683f7dc82abf2736f85c3b46a2764ebe820a94e24fa1a93f610f5f5",
+        "steps": 167,
+        "reversed": 2.0741516189295144,
+        "entrySteer": 0,
+        "gap": 0.000004302024587059179,
+        "yaw": 3.3306690738754696e-15,
+        "toEnd": 0.000004302024587059179,
+        "outside": 0,
+        "caps": 13
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "all",
+      "weather": "fog",
+      "sha256": "26b21830de47b6e935b8b96c7e7f3bca71913c5bcd58944db2f61378e261bf2c",
+      "oldOutside": 33,
+      "forward": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 204,
+          "road": 321,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "06ca7b6ccf65473bfe1912cdec1124cca2aaddf0afdd3cb17f3cedf2969e49ea",
+        "steps": 153,
+        "reversed": 2.0466098234156607,
+        "entrySteer": 0.045,
+        "gap": 0.000004558942299405478,
+        "yaw": 1.3322676295501878e-15,
+        "toEnd": 2.3499980974295127,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3516,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 134,
+          "road": 391,
+          "pose": 0,
+          "accepted": 5
+        },
+        "sha256": "83107b67aeaa16527e03c958c2f9612d0b8299de437f0d270e664507efaa3c69",
+        "steps": 163,
+        "reversed": 2.0466098234156607,
+        "entrySteer": 0.045,
+        "gap": 0.000004558946603304824,
+        "yaw": 1.3322676295501878e-15,
+        "toEnd": 0.000004558946603304824,
+        "outside": 0,
+        "caps": 12
+      }
+    },
+    {
+      "body": "suv",
+      "drive": "all",
+      "weather": "night",
+      "sha256": "d24a6e0599a2fa727d969ef8bd77579f413c65c60e8b3c889477e3aef0a7c289",
+      "oldOutside": 32,
+      "forward": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 0,
+          "length": 5,
+          "road": 0,
+          "pose": 0,
+          "accepted": 0
+        }
+      },
+      "inside": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 210,
+          "road": 314,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "3f9371ae1e39e78b7fb02cbaf077c71ffdd5424fc090f56a2faaac1ed1fab0fd",
+        "steps": 155,
+        "reversed": 2.0547913002626506,
+        "entrySteer": 0.045,
+        "gap": 0.000004567454644136058,
+        "yaw": 1.1546319456101628e-14,
+        "toEnd": 2.3499981153281495,
+        "outside": 0,
+        "caps": 0
+      },
+      "center": {
+        "tick": 3502,
+        "stats": {
+          "forward": 5,
+          "reverse": 525,
+          "length": 136,
+          "road": 388,
+          "pose": 0,
+          "accepted": 6
+        },
+        "sha256": "02e7901b0fdd3a4feaf2a76b86f63e6dcc61b7ffe32e8bf4481d736dfbadefb3",
+        "steps": 165,
+        "reversed": 2.0547913002626506,
+        "entrySteer": 0.045,
+        "gap": 0.000004567462861793996,
+        "yaw": 1.1546319456101628e-14,
+        "toEnd": 0.000004567462861793996,
+        "outside": 0,
+        "caps": 12
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 var DriveVehicle = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 	// src/footprint.ts
-	var wrap$1 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+	var wrap$2 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 	function auditFootprint(roads, signals, phase, frames, width = 1.92) {
 		const starts = /* @__PURE__ */ new Map();
 		let length = 0;
@@ -77,7 +77,7 @@ var DriveVehicle = (function(exports) {
 			const active = bars.filter((q) => q.station >= priorStation - 40 && q.station <= station + 40);
 			let off = false, cap = false;
 			for (let k = tick ? 1 : 0; k <= (tick ? 4 : 0); k++) {
-				const t = k / 4, ang = a.ang + t * wrap$1(b.ang - a.ang), c = Math.cos(ang), s = Math.sin(ang);
+				const t = k / 4, ang = a.ang + t * wrap$2(b.ang - a.ang), c = Math.cos(ang), s = Math.sin(ang);
 				const px = a.x + (b.x - a.x) * t, pz = a.z + (b.z - a.z) * t;
 				for (const along of [
 					-2.25,
@@ -160,6 +160,260 @@ var DriveVehicle = (function(exports) {
 			corners: crossings.length,
 			red: crossings.filter((q) => q.color === "红"),
 			yellow: crossings.filter((q) => q.color === "黄")
+		};
+	}
+	// src/envelope.ts
+	var wrap$1 = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+	var shift$1 = (p, d) => ({
+		x: p.x + d * Math.cos(p.ang),
+		z: p.z + d * Math.sin(p.ang),
+		ang: p.ang
+	});
+	function insideTurn(p, width, a, b, margin) {
+		const c = Math.cos(p.ang), s = Math.sin(p.ang);
+		const box = [];
+		for (const i of [-1, 1]) for (const j of [-i, i]) box.push({
+			x: p.x + 2.25 * i * c - j * width / 2 * s,
+			z: p.z + 2.25 * i * s + j * width / 2 * c
+		});
+		const ax = Math.cos(a.ang), az = Math.sin(a.ang), bx = Math.cos(b.ang), bz = Math.sin(b.ang);
+		function inExit(q) {
+			const dx = q.x - b.x, dz = q.z - b.z, u = dx * bx + dz * bz;
+			return u >= margin && u <= b.len - margin && Math.abs(dz * bx - dx * bz) <= b.half - margin;
+		}
+		const xs = box.map((q) => (q.x - a.x) * ax + (q.z - a.z) * az);
+		const ys = box.map((q) => (q.z - a.z) * ax - (q.x - a.x) * az);
+		for (const [values, bound, sign] of [
+			[
+				xs,
+				margin,
+				-1
+			],
+			[
+				xs,
+				a.len - margin,
+				1
+			],
+			[
+				ys,
+				a.half - margin,
+				1
+			],
+			[
+				ys,
+				margin - a.half,
+				-1
+			]
+		]) for (let i = 0; i < 4; i++) {
+			const j = (i + 1) % 4, u = values[i] - bound, v = values[j] - bound;
+			const start = box[i], end = box[j];
+			if (u * sign > 0 && !inExit(start)) return false;
+			if (u * sign > 0 !== v * sign > 0) {
+				const f = u / (u - v);
+				if (!inExit({
+					x: start.x + f * (end.x - start.x),
+					z: start.z + f * (end.z - start.z)
+				})) return false;
+			}
+		}
+		return true;
+	}
+	function searchTurn(roads, frames, goal, width, up, down, alignCenter = false, allowReverse = true) {
+		const { wheelbase: L, angle, dt } = vehicle, R = L / Math.tan(angle);
+		if (![
+			width,
+			up,
+			down,
+			goal.x,
+			goal.z,
+			goal.ang
+		].every(Number.isFinite) || width <= 0 || up < .1 || down < .1) throw Error("Invalid turn inputs");
+		const strips = roads.flatMap((e) => e.sections.map((q, j) => {
+			const [x, z] = e.pts[j], end = e.pts[j + 1];
+			return {
+				id: e.id,
+				from: e.marks[j],
+				x,
+				z,
+				ang: Math.atan2(end[1] - z, end[0] - x),
+				half: q.width / 2,
+				len: e.marks[j + 1] - e.marks[j]
+			};
+		}));
+		const entry = strips.at(-2), exit = strips.at(-1);
+		if (!entry || !exit || entry.len < 15 || exit.len < 5 || exit.len > 3 * R || Math.abs(wrap$1(exit.ang - entry.ang)) < Math.PI / 2 || Math.abs(wrap$1(exit.ang - entry.ang)) > 5 * Math.PI / 6) return;
+		const tick = frames.findIndex((f) => f.id === entry.id && f.d >= entry.from + entry.len - Math.min(18, entry.len - 2.6));
+		const first = frames[tick];
+		if (!first || first.d >= entry.from + entry.len || first.v > 6) return;
+		if (![
+			first.p.x,
+			first.p.z,
+			first.p.ang,
+			first.v,
+			first.steer ?? 0,
+			entry.half,
+			exit.half
+		].every(Number.isFinite) || first.v < 0 || entry.half <= 0 || exit.half <= 0) throw Error("Invalid approach");
+		const target = shift$1(goal, alignCenter ? 0 : -2.35);
+		const boundary = {
+			...exit,
+			len: exit.len + (alignCenter ? 2.35 : 0)
+		};
+		const stats = {
+			forward: 0,
+			reverse: 0,
+			length: 0,
+			road: 0,
+			pose: 0,
+			accepted: 0
+		};
+		let best;
+		const rearGoal = shift$1(target, -L / 2);
+		function step(list, targetSpeed, steer, direction) {
+			const last = list.at(-1);
+			const result = integrate(last.state, {
+				target: targetSpeed,
+				direction,
+				angle: steer,
+				grade: 0
+			}, up, down);
+			list.push({
+				state: result.state,
+				direction,
+				distance: last.distance + result.distance
+			});
+		}
+		function execute(list, leg) {
+			const { direction, steer, distance } = leg;
+			while (Math.abs(list.at(-1).state.steer - steer) > 1e-9) step(list, 0, steer, direction);
+			if (distance < 1e-8) return;
+			let n = 2;
+			const speed = (i) => Math.min(1.2, i * dt * up, (n - i) * dt * down);
+			let sum = 0;
+			while (true) {
+				sum = 0;
+				for (let i = 1; i < n; i++) sum += speed(i) * dt;
+				if (sum >= distance) break;
+				n++;
+			}
+			for (let i = 1; i <= n; i++) step(list, speed(i) * distance / sum, steer, direction);
+			step(list, 0, steer, direction);
+			if (list.at(-1).state.v !== 0) throw Error("Incomplete braking");
+		}
+		function sweep(list) {
+			for (let i = 1; i < list.length; i++) {
+				const a = list[i - 1].state, b = list[i].state;
+				const dx = b.x - a.x, dz = b.z - a.z, da = wrap$1(b.ang - a.ang);
+				const travel = Math.hypot(dx, dz) + Math.hypot(width / 2, 2.25) * Math.abs(da);
+				if (!travel) continue;
+				const n = Math.ceil(travel / .1);
+				for (let k = 0; k <= n; k++) {
+					const f = k / n;
+					if (!insideTurn({
+						x: a.x + f * dx,
+						z: a.z + f * dz,
+						ang: a.ang + f * da
+					}, width, entry, boundary, travel / (2 * n))) return false;
+				}
+			}
+			return true;
+		}
+		for (const entrySteer of [
+			0,
+			-.045,
+			.045,
+			-.09,
+			.09
+		]) {
+			const prefix = [{
+				state: {
+					...first.p,
+					v: first.v,
+					steer: first.steer ?? 0
+				},
+				direction: 1,
+				distance: 0
+			}];
+			while (prefix.at(-1).state.v > 0) step(prefix, 0, entrySteer, 1);
+			const start = shift$1(prefix.at(-1).state, -L / 2);
+			const delta = wrap$1(goal.ang - start.ang), side = Math.sign(delta);
+			const ax = Math.cos(start.ang), az = Math.sin(start.ang), bx = Math.cos(goal.ang), bz = Math.sin(goal.ang);
+			const det = ax * bz - az * bx;
+			if (Math.abs(det) < .1) continue;
+			function attempt(turns) {
+				if (turns.length === 1) stats.forward++;
+				else stats.reverse++;
+				let x = start.x, z = start.z, t = start.ang;
+				const legs = [];
+				for (const [j, turn] of turns.entries()) {
+					const direction = j === 1 ? -1 : 1;
+					const radius = R * direction * side;
+					x += radius * (Math.sin(t + turn) - Math.sin(t));
+					z += radius * (Math.cos(t) - Math.cos(t + turn));
+					t += turn;
+					legs.push({
+						direction,
+						steer: angle * direction * side,
+						distance: R * Math.abs(turn)
+					});
+				}
+				const dx = rearGoal.x - x, dz = rearGoal.z - z;
+				const before = (dx * bz - dz * bx) / det, after = (ax * dz - az * dx) / det;
+				if (!Number.isFinite(before + after) || before < 0 || after < 0 || before > 25 || before > entry.len || after > exit.len) {
+					stats.length++;
+					return;
+				}
+				legs.unshift({
+					direction: 1,
+					steer: 0,
+					distance: before
+				});
+				legs.push({
+					direction: 1,
+					steer: 0,
+					distance: after
+				});
+				const list = prefix.slice();
+				for (const leg of legs) execute(list, leg);
+				const end = list.at(-1), s = end.state;
+				const gap = Math.hypot(s.x - target.x, s.z - target.z), yaw = Math.abs(wrap$1(s.ang - target.ang));
+				if (gap >= .08 || yaw > Math.PI / 180 || s.v > 1e-8 || Math.abs(s.steer) > 1e-8) {
+					stats.pose++;
+					return;
+				}
+				if (!sweep(list)) {
+					stats.road++;
+					return;
+				}
+				stats.accepted++;
+				const reversed = turns.length === 1 ? 0 : legs[2].distance;
+				const cost = end.distance + 2 * reversed + Math.abs(entrySteer);
+				if (!best || cost < best.cost) best = {
+					frames: list,
+					gap,
+					yaw,
+					reversed,
+					cost,
+					entrySteer
+				};
+			}
+			attempt([delta]);
+			if (allowReverse) for (let i = 1; i < 16; i++) for (let j = 1; j < 16 - i; j++) attempt([
+				delta * i / 16,
+				delta * j / 16,
+				delta * (16 - i - j) / 16
+			]);
+		}
+		return {
+			tick,
+			stats,
+			best,
+			entry,
+			exit,
+			target,
+			goal,
+			width,
+			alignCenter
 		};
 	}
 	// src/vehicle.ts
@@ -590,9 +844,11 @@ var DriveVehicle = (function(exports) {
 	}
 	exports.auditFootprint = auditFootprint;
 	exports.auditVehicle = auditVehicle;
+	exports.insideTurn = insideTurn;
 	exports.integrate = integrate;
 	exports.laneFollower = laneFollower;
 	exports.maneuvers = maneuvers;
+	exports.searchTurn = searchTurn;
 	exports.vehicle = vehicle;
 	exports.vehicleTrial = vehicleTrial;
 	return exports;

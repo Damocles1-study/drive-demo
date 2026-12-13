@@ -125,3 +125,11 @@
 `cfg.motion=terminal` 在原积分上增加跨段预制动和终点急弯实验。满舵后检查点内 `motion.remaining` 为剩余后轴弧长（米），`arc` 仍为参考弧长。检查点重放保留两者。公开快照不变。
 
 [逐趟记录](turns.json)中 rows 为 72 趟前驱轿车，original 为与原积分轨迹摘要不同的逐趟旧版复算，variants 为路线 0 另五种车型与驱动组合。headingError 为末帧相对目标的包角（弧度）。lock 为首次取得满舵余程的步号。sweep 中 outside、caps 为路幅与首尾各自的警示帧数。first、firstEnd 中 tick 为步末，k 为步内四分点，x、z 为平面坐标，along、side 为相对车心纵向与右向偏移（米）。peak 为车心到邻近有限道路中心折线的最大最近距离。lines 数有前角交点的停止线，corners 数前角交点，missed 列没有交点的线号，red 与 yellow 按线号和左右角逐次列出。bend 是从引导区首帧 start 起的重算，内部警示帧号需加 start。peakSample 为整趟车道横偏峰值帧，endArc 为参考全长。delta、laneLength、minRearDistance 为折点前后各 4 m 区间的切向转角、偏移曲线长度和转过相同角度的后轴最短行程。
+
+### 急弯候选与资源循环
+
+`DriveVehicle.searchTurn(roads,frames,goal,width,up,down,alignCenter,allowReverse)` 仅用于独立复算。几何或起算帧不符合条件返回 undefined，已搜索但无解时有 stats、无 best。tick 为主行程起算帧。best.frames 从独立第 0 帧重计，每步 0.2 秒，direction 表示挡位方向，state.v 为非负速度，distance 为不抵消倒车的后轴累计米数。stats.forward、reverse 是候选数，length、road、pose 是分项淘汰数，accepted 为通过数。[逐组记录](envelope.json)中 forward 限纯前进，inside 要求全车在内，center 允许末端伸出。gap 到所选目标，toEnd 到原终点，yaw 为绝对航向误差（rad），caps 为原末端伸出帧数，sha256 对主行程原字段或所选候选逐帧 JSON 计算。
+
+[黄灯追溯](amber.json)中 onset、early、twoSeconds 对应原仿真首个黄灯步起点、再提前 1 秒与 2 秒。gap 为前角最前点至停止线所在直线的有符号纵向距离（米），负值表示至少一角已过。corners 在独立制动期间只计新过线，ticks 为停稳步数。summary.lines 按行程和信号编号合并，split 指只检出一个黄灯前角的线数。
+
+[资源循环](lifecycle.json)的 samples 为第 2 轮和每 10 轮的快照，ms 为累积墙钟毫秒，usedSize 为强制回收后 CDP 报告的 JS 堆字节数。created、closed、active 为音频上下文创建、关闭和仍存活数。webgl 为 canvas 返回过的不同 WebGL 上下文数，lost、restored 为事件累计次数。leakedContexts 计末次未关闭音频上下文和超出一个复用渲染上下文的数量。

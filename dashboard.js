@@ -122,6 +122,7 @@
       ['车身超出推算路幅',sweep.outside+' 帧'],
       ['超出路线首尾截面',sweep.caps+' 帧'],
       ['前角过线 / 红灯',sweep.corners+' / '+sweep.red.length+' 次'],
+      ['黄灯前角 / 涉及停止线',sweep.yellow.length+' 次 / '+new Set(sweep.yellow.map(q=>q.id)).size+' 条'],
       ['两前角均未检出的停止线',sweep.missed.length+' 条'],
       ...(run.done?[['停车航向偏差',Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw))*180/Math.PI).toFixed(1)+'°']]:[]),
       [run.done?'停车点距终点':'未完成 · 距终点',Math.hypot(last.p.x-goal.x,last.p.z-goal.z).toFixed(2)+' m']
@@ -143,11 +144,99 @@
       out.append(note);
       if(sweep.first)locate('首次路幅警示',sweep.first.tick);
       if(sweep.red.length)locate('首次前角红灯越线',sweep.red[0].tick);
+      if(sweep.yellow.length)locate('首次前角黄灯越线',sweep.yellow[0].tick);
     }
     if(report.issues.length)locate('首次超限',report.issues[0].tick);
     locate('反馈横偏峰值 '+f.peak.toFixed(2)+' m',f.tick);
   };
   document.addEventListener('tripbuild',()=>$('vehicleReport').replaceChildren());
+  const turnCursor=$('turnCursor');
+  function clearTurn(){
+    $('turnResult').hidden=true;
+    $('turnStatus').textContent='';
+    turnCursor.oninput=$('turnLocate').onclick=null;
+  }
+  function plotTurn(result,original){
+    const {entry,exit,best,target,width}=result,steps=best.frames;
+    const canvas=$('turnPlot'),g=canvas.getContext('2d');
+    const corners=[];
+    const strips=[entry,exit].map(r=>{
+      const c=Math.cos(r.ang),s=Math.sin(r.ang),points=[];
+      for(const [u,v] of [[0,-1],[r.len,-1],[r.len,1],[0,1]]){
+        points.push({x:r.x+u*c-v*r.half*s,z:r.z+u*s+v*r.half*c});
+      }
+      corners.push(...points);
+      return points;
+    });
+    const xs=corners.map(q=>q.x),zs=corners.map(q=>q.z);
+    const left=Math.min(...xs),top=Math.min(...zs),w=Math.max(...xs)-left,h=Math.max(...zs)-top;
+    const scale=Math.min(604/(w+6),380/(h+6));
+    const line=(points,color,weight,fill)=>{
+      g.beginPath();
+      for(const p of points)g.lineTo(p.x,p.z);
+      if(fill){g.closePath();g.fillStyle=fill;g.fill()}
+      g.strokeStyle=color;g.lineWidth=weight/scale;g.stroke();
+    };
+    $('turnResult').hidden=false;
+    turnCursor.max=steps.length-1;
+    const reverse=steps.findIndex(f=>f.direction<0&&f.state.v>0);
+    turnCursor.value=reverse>=0?reverse:steps.length-1;
+    turnCursor.oninput=()=>{
+      const tick=+turnCursor.value,{state:p,direction}=steps[tick];
+      g.setTransform(1,0,0,1,0,0);g.fillStyle='#e8dfcb';g.fillRect(0,0,640,416);
+      g.translate(320-(left+w/2)*scale,208-(top+h/2)*scale);g.scale(scale,scale);
+      for(const strip of strips)line(strip,'#fffaf0',1,'#fffaf0');
+      g.setLineDash([.36,.25]);line(original,'#887966',3);g.setLineDash([]);
+      g.lineCap='round';
+      for(let i=1;i<steps.length;i++)line([steps[i-1].state,steps[i].state],steps[i].direction<0?'#b55624':'#22667a',5);
+      g.beginPath();g.arc(target.x,target.z,.34,0,Math.PI*2);g.strokeStyle='#23624f';g.lineWidth=3/scale;g.stroke();
+      g.translate(p.x,p.z);g.rotate(p.ang);
+      g.fillStyle=direction<0?'#b55624':'#19495c';g.fillRect(-2.25,-width/2,4.5,width);
+      g.fillStyle='#fff4ce';g.fillRect(.55,-.73,.67,1.46);
+      for(const x of [-1.42,1.42])for(const z of [-width/2,width/2]){
+        g.save();g.translate(x,z);if(x>0)g.rotate(p.steer);g.fillStyle='#302c25';g.fillRect(-.4,-.12,.8,.24);g.restore();
+      }
+      $('turnTime').textContent=(tick*.2).toFixed(1)+' s · '+(direction<0?'R':'D')+' · '+p.v.toFixed(2)+' m/s';
+    };
+    turnCursor.oninput();
+    const end=steps.at(-1).state;
+    rows($('turnMetrics'),[
+      ['倒车距离',best.reversed.toFixed(2)+' m'],
+      ['车心距原终点',Math.hypot(end.x-result.goal.x,end.z-result.goal.z).toFixed(2)+' m'],
+      ['停车航向差 / 前轮转角',(best.yaw*180/Math.PI).toFixed(1)+'° / '+end.steer.toFixed(2)+' rad'],
+      ['试算用时（仿真）',((steps.length-1)*.2).toFixed(1)+' s']
+    ]);
+    $('turnLocate').onclick=()=>jump(result.tick);
+  }
+  function tryTurn(){
+    clearTurn();
+    const status=$('turnStatus'),c=run?.cfg;
+    if(pendingTrip||!run?.done||!run.motion){
+      status.textContent='请在自车运动中选择车身积分并等待到达，或切换到上方示例。';
+      return;
+    }
+    const e=N.roads.at(-1),data=frameIndex(),center=$('turnTarget').value==='center';
+    const result=DriveVehicle.searchTurn(N.roads,data,N.drivingPoint(e,e.len),c.body==='suv'?2.05:1.92,
+      1.8*({front:.93,rear:.86,all:1}[c.drive]),4.6*Tp.climates[c.weather][2]*(c.body==='suv'?.92:1),
+      center,$('turnDirection').value==='both');
+    if(!result){status.textContent='本段末尾没有符合试算条件的短出口急弯。可切换到上海示例。';return}
+    const {stats,best,tick}=result;
+    status.textContent='共试算 '+(stats.forward+stats.reverse)+' 条，'+stats.length+' 条长度不符，'+stats.road+' 条未通过路幅检查，'+stats.pose+' 条停车未对准。';
+    if(!best){status.textContent+='本组候选无解。';return}
+    status.textContent+=stats.accepted+' 条通过。'+(center?'允许车头超出末端截面，未核实前方空间。':'停车目标设在原终点前 2.35 米。');
+    plotTurn(result,data.slice(tick).map(f=>f.p));
+  }
+  $('turnExample').onclick=async()=>{
+    const route=Routes.offline([121.456,31.220],[121.477,31.234]);
+    for(const key of Object.keys(fields))$(key).value=Tp.defaults[key]??$(key).options[0].value;
+    $('motion').value='terminal';$('meeting').value='priority';$('comfort').value=2;
+    $('turnExample').disabled=true;
+    try{
+      if(await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false}))tryTurn();
+    }finally{$('turnExample').disabled=false}
+  };
+  $('turnSearch').onclick=$('turnTarget').onchange=$('turnDirection').onchange=tryTurn;
+  document.addEventListener('tripbuild',clearTurn);
   let gridMode=false;
   for(const [button,grid] of [[$('scopeGrid'),true],[$('scopeField'),false]])button.onclick=()=>{
     gridMode=grid;$('scopeGrid').setAttribute('aria-pressed',grid);$('scopeField').setAttribute('aria-pressed',!grid);

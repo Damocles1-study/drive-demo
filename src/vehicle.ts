@@ -265,3 +265,4 @@ export function laneFollower(map:MapView){
 }
 
 export {auditFootprint} from './footprint'
+export {insideTurn,searchTurn} from './envelope'
