@@ -81,3 +81,9 @@ WebGL 丢失和恢复监听只在持久画布注册一次。丢失时暂停、�
 ## Stage 5 数据评测
 
 恢复标签 codex/pre-dataset-f178f89，缓存 29。[采集器](../tests/ngsim.mjs)校验来源并隔离原始数据。[评测器](../tests/forecast.mjs)按角色拟合、选型和测试。[正式套件](../tests/stage-5.mjs)独立运行两次并核对公开报告，网页「自动测试 → 实采评测」只读生成的 recorded-scores.js。公开报告不参与验收计算或行车控制。冻结操作 `node tests/forecast.mjs --freeze` 和 `node tests/stage-5.mjs --publish-report` 仅限新版本首次建立，已存在时拒绝覆盖。
+
+## Stage 6 多端
+
+恢复标签 codex/pre-sync-cec823d，缓存 30。新增 [安装清单](../app.webmanifest)、由 [图标脚本](../tests/app-icons.mjs) 生成的两种 PNG 和 [会话模块](../session-link.js)。测试服务器按字节读取图标。安装按钮仅在浏览器发出安装事件时可见，另保留菜单安装提示。
+
+设置中的同步示例只在主动点击后替换当前行程。两端均以同一本地路网和种子 20261212 重算上海固定路线，整段保留帧。通过 WebRTC 数据通道直连，手动交换邀请和应答，无信令服务、外部 STUN 或中继。连接码可能含局域网地址，仅在可信环境交换。断开后可重新协商，刷新、切路、重新预演和离开页面清除会话。独立的离线定位码只含版本、轨迹摘要和帧号，不含连接地址。

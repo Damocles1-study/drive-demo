@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
 
-export const read = path => readFileSync(path,'utf8')
+export const read = path => readFileSync(path,path.endsWith('.png')?null:'utf8')
 export const config = {seed:20261212, comfort:2}
 const load = names => names.map(f=>read(f)).join('\n;\n')
 export const maps = new Function(load(['shanghai-data.js','mainland-roads.js','route-planner.js'])+';return Routes')()

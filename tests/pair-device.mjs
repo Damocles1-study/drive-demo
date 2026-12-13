@@ -111,7 +111,7 @@ const server=createServer(async(req,res)=>{
   if(req.method==='GET'&&assets.has(file)){
     if(file==='index.html')peer??=address
     if(peer!==address)return finish(403)
-    const type=file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':'text/html'
+    const type=file.endsWith('.png')?'image/png':file.endsWith('.webmanifest')?'application/manifest+json':file.endsWith('.js')?'application/javascript':file.endsWith('.css')?'text/css':'text/html'
     res.setHeader('Content-Type',type+'; charset=utf-8')
     return finish(200,assets.get(file))
   }

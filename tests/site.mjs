@@ -25,7 +25,7 @@ export async function serve(readAsset=read){
   const server=createServer((req,res)=>{
     const path=req.url.split('?')[0].replace(/^\/drive-demo\//,'')||'index.html'
     if(!allow.has(path))return res.writeHead(404).end()
-    res.setHeader('Content-Type',({'js':'text/javascript','css':'text/css','html':'text/html'})[path.split('.').pop()]+';charset=utf-8')
+    res.setHeader('Content-Type',({'png':'image/png','webmanifest':'application/manifest+json','js':'text/javascript','css':'text/css','html':'text/html'})[path.split('.').pop()]+';charset=utf-8')
     res.end(readAsset(path))
   })
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))

@@ -1,0 +1,146 @@
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import assert from 'node:assert/strict'
+import {createHash} from 'node:crypto'
+import {chromium} from 'playwright'
+import {serve,checkCache,files,version} from './site.mjs'
+import {route,config,read} from './fixture.mjs'
+
+const reload=process.argv.includes('--reload')
+const {server,url}=await serve()
+const temp=mkdtempSync(join(tmpdir(),'drive-test-')),contexts=[]
+const local=Object.fromEntries(files.map(f=>[f,createHash('sha256').update(read(f)).digest('hex')]))
+const errors=[],metrics={devices:1,offlineStarts:0,reconnects:0,ticks:0,hashMismatches:0,lostCommands:0,cacheMixes:0}
+async function setup(width){
+  const ctx=await chromium.launchPersistentContext(join(temp,String(width)),{channel:process.env.CHANNEL||'chrome',viewport:{width,height:844},hasTouch:width===390})
+  contexts.push(ctx)
+  const page=await ctx.newPage()
+  page.on('pageerror',e=>errors.push(e.message))
+  await page.addInitScript(({route,config})=>{
+    if(location.protocol==='about:')return
+    sessionStorage.setItem('drive.route',JSON.stringify(route))
+    sessionStorage.setItem('drive.config',JSON.stringify(config))
+  },{route,config})
+  await page.goto(url)
+  await checkCache(page)
+  const cdp=await ctx.newCDPSession(page)
+  const check=await cdp.send('Page.getInstallabilityErrors')
+  console.log(width,check)
+  assert.deepEqual(check.installabilityErrors,[])
+  await cdp.detach()
+  await ctx.setOffline(true)
+  for(let i=0;i<3;i++){
+    if(!reload)await page.goto('about:blank')
+    const response=reload?await page.reload():await page.goto(url)
+    assert.ok(response.fromServiceWorker())
+    await checkCache(page)
+    const actual=await page.evaluate(async version=>{
+      await tripReady
+      if(!run?.done||$('runTag').dataset.engine!=='worker'||$('projectLog').open||navigator.onLine)
+        throw Error('Failed offline startup '+JSON.stringify([run?.done,$('runTag').dataset.engine,$('projectLog').open,navigator.onLine]))
+      const cache=await caches.open(version),hashes={}
+      for(const req of await cache.keys()){
+        const data=await (await cache.match(req)).arrayBuffer()
+        hashes[req.url.split('/drive-demo/')[1]]=new Uint8Array(await crypto.subtle.digest('SHA-256',data)).toHex()
+      }
+      return hashes
+    },version)
+    const mixed=files.filter(f=>actual[f]!==local[f])
+    metrics.cacheMixes+=mixed.length
+    assert.deepEqual(mixed,[])
+    metrics.offlineStarts++
+  }
+  await ctx.setOffline(false)
+  await page.evaluate(()=>{
+    document.querySelector('[data-panel=config]').click()
+    $('peerLab').open=true
+    $('peerDemo').click()
+  })
+  await page.waitForFunction(()=>!$('peerControls').hidden)
+  console.log(width,await page.locator('#peerState').innerText())
+  return page
+}
+const click=(p,id)=>p.evaluate(id=>$(id).click(),id)
+const wait=(p,key,value)=>p.waitForFunction(([k,v])=>$('peerState').dataset[k]===String(v),[key,value],{timeout:12000})
+async function exchange(from,to,button){
+  await click(from,button)
+  await from.waitForFunction(()=>$('peerOutput').value.length>0)
+  await to.locator('#peerInput').fill(await from.locator('#peerOutput').inputValue())
+}
+const ticks=page=>page.evaluate(()=>frames.map(f=>JSON.stringify([f.t,f.id,f.p,f.v,f.gear,f.energy,f.mode,
+  f.steer,f.actual,f.actors.map(a=>[a.id,a.x,a.pz,a.ang])])))
+let a,b
+try{
+  a=await setup(1440)
+  b=await setup(390)
+  const x=await ticks(a),y=await ticks(b)
+  assert.equal(x.length,y.length)
+  metrics.ticks=x.length-1
+  assert.ok(metrics.ticks>=1000)
+  metrics.hashMismatches=x.filter((f,i)=>f!==y[i]).length
+  assert.equal(metrics.hashMismatches,0)
+  await a.evaluate(()=>{jump(123);$('peerStamp').click()})
+  const stamp=await a.locator('#peerOutput').inputValue()
+  await b.locator('#peerInput').fill(stamp.replace(version,'stale'))
+  await click(b,'peerRead')
+  assert.equal(await b.evaluate(()=>playback.tick),0)
+  await b.locator('#peerInput').fill(stamp)
+  await click(b,'peerRead')
+  assert.equal(await b.evaluate(()=>playback.tick),123)
+  await b.evaluate(()=>{
+    // Observe actual cursor changes, including the unseen suffix on reconnect.
+    const seek=playback.seek.bind(playback)
+    window.appliedTicks=[]
+    playback.seek=(...args)=>{
+      seek(...args)
+      if(playback.tick&&appliedTicks.at(-1)!==playback.tick)appliedTicks.push(playback.tick)
+    }
+  })
+  console.log('Offline position verified')
+  const issued=[]
+  async function send(tick){
+    issued.push(tick)
+    await a.evaluate(t=>{jump(t);$('peerSend').click()},tick)
+  }
+  for(let cycle=0;cycle<4;cycle++){
+    if(cycle){
+      await click(a,'peerClose')
+      await b.waitForFunction(()=>$('peerClose').disabled)
+      await send(260*cycle)
+      await send(260*cycle+1)
+    }
+    await exchange(a,b,'peerOffer')
+    if(!cycle){
+      const input=b.locator('#peerInput'),code=await input.inputValue()
+      await input.fill(code.replace(version,'wrong-version'))
+      await click(b,'peerAnswer')
+      assert.match(await b.locator('#peerState').innerText(),/检查连接码/)
+      await input.fill(code)
+    }
+    await exchange(b,a,'peerAnswer')
+    await click(a,'peerAccept')
+    await wait(a,'ack',issued.length)
+    if(cycle)metrics.reconnects++
+    if(cycle)assert.equal(await b.evaluate(()=>playback.tick),issued.at(-1))
+    await send(250*(cycle+1))
+    await wait(a,'ack',issued.length)
+    await wait(b,'received',issued.length)
+    const got=await b.evaluate(()=>playback.tick)
+    metrics.lostCommands+=Number(got!==issued.at(-1))
+    console.log('sync',cycle,issued.length,got)
+  }
+  const applied=await b.evaluate(()=>appliedTicks)
+  metrics.lostCommands+=issued.filter((t,i)=>t!==applied[i]).length
+  assert.deepEqual(applied,issued)
+  assert.equal(metrics.lostCommands,0)
+  assert.deepEqual(errors,[])
+  assert.equal(await b.evaluate(()=>$('config').scrollWidth-$('config').clientWidth),0)
+  console.log(JSON.stringify({version,reload,metrics,issued,chrome:await a.evaluate(()=>navigator.userAgent)}))
+}catch(error){
+  for(const p of [a,b])if(p)console.log(await p.locator('#peerState').innerText())
+  console.log(errors)
+  throw error
+}finally{for(const ctx of contexts)await ctx.close()
+  rmSync(temp,{recursive:true,force:true})
+  server.close()}

@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "止线 · 大陆道路驾驶台",
+  "short_name": "止线",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#254f6b",
+  "icons": [
+    {"src": "drive-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "drive-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
