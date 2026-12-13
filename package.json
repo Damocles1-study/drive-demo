@@ -2,6 +2,7 @@
   "name": "zhixian-sim",
   "private": true,
   "scripts": {
+    "dataset-fetch": "node tests/ngsim.mjs",
     "lanes": "pnpm run build && node --test tests/lanes.test.mjs tests/conflicts.test.mjs tests/meeting.test.mjs tests/corridor.test.mjs tests/audit.test.mjs",
     "integration": "pnpm run build && node --test tests/integration.test.mjs && node tests/signal-match.mjs && node tests/integration.mjs && node tests/yellow.mjs && node tests/world-seams.mjs --junction",
     "world": "pnpm run build && node --test tests/world.test.mjs && node tests/drivers.mjs --world && node tests/world-seams.mjs",

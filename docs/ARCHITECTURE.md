@@ -77,3 +77,7 @@ WebGL 丢失和恢复监听只在持久画布注册一次。丢失时暂停、�
 恢复标签 `codex/pre-perception-5417dd6`，缓存 28。根目录新增三个脚本。构建时将无依赖的 [决策模块](../src/perception.ts) 与 [场景和评分模块](../src/perception-lab.ts) 分别打包。后者只通过类型引用决策接口，复用 Stage 3 的 integrate 和 Stage 2 的 createAudit。运行时由 [感知面板](../perception-view.js) 创建独立控制器，展开或换场景时从零跑 120 步，拖动只读结果。主行程、Worker 与教学实验不接入新控制。
 
 每步先记录世界，再采样，取延迟队列中到期的消息。控制器只拿到结构化克隆的反馈包，输出候选和本步指令。积分后的状态成为下一步反馈。世界 ID 与量测索引的配对仅留在场景端，离线评分和教学绘图可以查真值。测试在独立 VM 中执行决策脚本并另做两臂回放。网页脚本共享全局空间，这条边界用于工程审计，不能防御任意注入脚本。
+
+## Stage 5 数据评测
+
+恢复标签 codex/pre-dataset-f178f89，缓存 29。[采集器](../tests/ngsim.mjs)校验来源并隔离原始数据。[评测器](../tests/forecast.mjs)按角色拟合、选型和测试。[正式套件](../tests/stage-5.mjs)独立运行两次并核对公开报告，网页「自动测试 → 实采评测」只读生成的 recorded-scores.js。公开报告不参与验收计算或行车控制。冻结操作 `node tests/forecast.mjs --freeze` 和 `node tests/stage-5.mjs --publish-report` 仅限新版本首次建立，已存在时拒绝覆盖。

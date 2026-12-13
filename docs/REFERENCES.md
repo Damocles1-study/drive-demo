@@ -15,3 +15,10 @@
 - Bewley 等，[Simple Online and Realtime Tracking](https://arxiv.org/abs/1602.00763)，2016。用于对照卡尔曼预测和一对一分配。当前主站采用贪心匹配。
 - Wilson 等，[Argoverse 2](https://www.argoverse.org/av2.html)，2021。Motion Forecasting 包含 25 万个 11 秒、10 Hz 片段，可用于 2 s 预测评测。按[数据条款](https://www.argoverse.org/about.html)区分 © 2021 Argo AI, LLC 的 CC BY-NC-SA 4.0 数据与 [MIT API](https://github.com/argoverse/av2-api)。选用前核定使用目的、许可、署名、同方式共享与派生成果范围；先在本地验证，原始数据不随 Pages 发布。美国城市样本不能直接证明上海表现。
 - Dosovitskiy 等，[CARLA: An Open Urban Driving Simulator](https://arxiv.org/abs/1711.03938)，2017。[CARLA](https://github.com/carla-simulator/carla) 主代码 MIT，资产与引擎需分开复核。[Eclipse SUMO](https://github.com/eclipse-sumo/sumo) 主仓标示 EPL-2.0。后续固定版本、记录适配器和场景许可，不在网页捆绑引擎。
+
+## Stage 5 实采来源
+
+U.S. Department of Transportation Federal Highway Administration. (2016). [Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data](https://doi.org/10.21949/1504477). Provided by ITS DataHub through Data.transportation.gov. Accessed 2026-12-13.
+
+- [数据目录及字段定义](https://data.transportation.gov/Automobiles/Next-Generation-Simulation-NGSIM-Vehicle-Trajector/8ect-6jqj)和[许可元数据](https://data.transportation.gov/api/views/8ect-6jqj.json)。使用真实路侧视频提取的车头中心轨迹。未使用同名合成数据。原数据按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 提供。此次抽样、清洗、换算单位与评分所得的数据报告沿用该许可，未获发布机构背书。
+- [来源及查询参数](ngsim-source.json)保留许可标识、数据更新时间、三个 CSV 的 SHA-256 和处理说明。首次用 `pnpm run dataset-fetch` 下载约 5.5 MB 至 Git 忽略的 .private/ngsim-v1。公开仓库仅保存冻结清单、统计、逐段误差和代码。

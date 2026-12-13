@@ -1,0 +1,15 @@
+{
+  "dataset": "8ect-6jqj",
+  "citation": "U.S. Department of Transportation Federal Highway Administration. (2016). Next Generation Simulation (NGSIM) Vehicle Trajectories and Supporting Data. Provided by ITS DataHub through Data.transportation.gov.",
+  "doi": "https://doi.org/10.21949/1504477",
+  "accessed": "2026-12-13",
+  "licenseId": "CC_30_BY_SA",
+  "terms": "http://creativecommons.org/licenses/by-sa/3.0/legalcode",
+  "rowsUpdatedAt": 1535394233,
+  "changes": "Subsampled by site, vehicle and time, cleaned, converted to metres and evaluated. Derived dataset reports under CC BY-SA 3.0.",
+  "sources": [
+    {"site":"us-101","role":"train","start":1118847160000,"mod":8,"sha256":"a78c5a66d61dde38d2fff42116f2b186f1c7ef56cb150a4dffe25d83a6b7ab49"},
+    {"site":"lankershim","role":"validation","start":1118935860000,"mod":4,"sha256":"b401a33e91c1860eaed758eeb2c93961c59f7c4fdca84f539dba5b4c4c56f73b"},
+    {"site":"i-80","role":"test","start":1113433320000,"mod":8,"sha256":"68d711b8d4f82435d0e86c4a6cc20d79d6fef454c8c3b9208ce9404ed1754731"}
+  ]
+}

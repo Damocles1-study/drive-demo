@@ -582,3 +582,27 @@ node tests/perception-city.mjs --first
 ### 兼容与发布检查
 
 本轮通过 `pnpm test`、`pnpm run contract`、`pnpm run stage 1`、`pnpm run stage 2`、`pnpm run vehicle`、`pnpm run motion`、`pnpm run turns`、`pnpm run envelope`、`pnpm run turn-yield`、`pnpm run amber` 和 `pnpm run stage 4`。另用 `node tests/cache-upgrade.mjs 5417dd6` 核对 27 → 28 升级时旧页和刷新后新页断网回放。未补采 Stage 3 第二台真实设备，按用户要求以排期假设推进 Stage 4，保留原正式状态。
+
+## Stage 5 数据评测
+
+2026-12-13，恢复点 f178f89。首次执行 `pnpm run dataset-fetch`，随后 `pnpm run stage 5` 可断网重跑。详见[来源与许可](REFERENCES.md#stage-5-实采来源)、[冻结清单](ngsim-lock.json)及[网页报告](../recorded-scores.js)。原版数据、模型参数或预测脚本变化时应另建版本，切勿重写冻结清单消除失败。
+
+|分组|采集路段|输入点|候选车窗|不完整|完整|入选|
+|---|---|---:|---:|---:|---:|---:|
+|训练|US-101|19866|725|160|565|40|
+|验证|Lankershim|21725|767|133|634|40|
+|测试|I-80|18541|668|130|538|40|
+
+共 120 段，3 组，授权缺失 0，切分交叉 0。训练组 40 个同帧局部与州平面坐标对用于配准，拟合径向 RMS 1.81039 m，同车后 4 秒复核 1.40279 m。标定指轨迹坐标配准，未测相机内外参。测试 40 段，两个独立 Node 进程重读数据、重新拟合和评分，逐段及汇总最大差 0 m。ADE、FDE 均为米。
+
+|预测器|配对数|平均 ADE|平均 FDE|FDE P95|最大 FDE|
+|---|---:|---:|---:|---:|---:|
+|冻结标定模型|40|0.90350|1.81970|4.95582|5.50700|
+|七点匀速|40|1.04589|2.01594|4.76226|7.52595|
+|Stage 4 旁路|38|1.10682|2.13559|5.94504|10.17920|
+|旁路同集七点匀速|38|1.07833|2.07205|5.94504|7.52595|
+
+- 标定模型在 18 段终点误差更大，P95 也偏高。网页编号从 1 开始，第 21 段终点误差 5.507 m。Stage 4 无法在第 25 和 26 段末次量测取得两次命中，第 29 段误差 10.179 m。缺测只影响旁路配对，主评测保留全部 40 段。
+- 负例检查许可缺失、替换站点、字节篡改、非有限坐标、重复帧、片段跨组和复制轨迹。改测试段未来坐标应触发清单差异，模型选择和预测保持一致。桌面及 390 像素触控模拟断网检验模型切换、缺测及跳到退化片段。
+
+本轮通过 `pnpm test`、`pnpm run contract`、`pnpm run stage 1`、`pnpm run stage 2`、`pnpm run stage 4`、`pnpm run stage 5` 及 vehicle、motion、turns、envelope、turn-yield、amber。用 `node tests/cache-upgrade.mjs f178f89` 核对缓存 28 → 29 新旧页离线运行。
