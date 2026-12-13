@@ -111,3 +111,7 @@
 - `StreetLife.junctions(true).narrow` 保存静态路径，`life.requests` 同序保存 node、request、grant、clear、block、d、v。时间为全程 200 ms 步号，缺省表示尚未发生。帧中 narrow 是零起下标，progress 为距进口线弧长。主驾驶末帧不含测试副本的续算。对向车编号后缀「·n」表示同一来源的第 n 次补充。
 - 连续预演在 Worker 与按需恢复中使用 createRelay。每段独立的局部 net0 与全程道路编号由段首索引映射。活动段地理坐标变换回全程投影，主时钟、里程、车身和参与者始终保留在全程坐标系。state.transfers 每次记 tick、sector、road、localRoad、局部自车 xy、最大往返或位姿误差 error（米）、actors、tracks。两端点差超过 5 cm、跳段、非有限误差或转换误差超过 1 cm 时中止。检查点恢复按道路编号加载对应路网，不重复记交接。
 - [验收数据](priority.json)的 rows 为上海逐趟，far、extended 为合成远区。arrival 是自车到达步号，unfinished 是到达时尚未清空的节点，tail 是额外观察步数，pending 为续算后仍未清空的节点。frames 包括初始帧与续算。maxDrivers 只计连续两帧在场且有决策的主路周边机动车，maxAgents 另含连续在场行人。returns 记同来源再次入场次数，queue 为进口排队车步，keys 为跨段相邻两帧连续看见并同编号的跟踪对。
+
+## 车辆操纵与复算
+
+`DriveVehicle.vehicleTrial(0..5)` 返回 name、direction、frames、rms。独立游标从 0 开始，步长 0.2 s。state、ref 为仿真与参考车心，x、z、station、rise、error 按米，ang、steer、command 按弧度，v、target 是速度大小（m/s），grade 为坡比，work 为累计机械功（J）。`auditVehicle` 只读当前段索引。issues 记录原帧号、加速度和绝对转角速率，feedback 中的 peak、tick 为最大绝对横偏及首次对应帧，distance 为最大平面位置差，endSpeed 为主行程末帧时的速度，stopDistance 和 stopTicks 为追加制动的后轴路程与步数。[报告](vehicle.json)内 sha256 对输入样本或独立操纵的逐帧 JSON 计算。seams 列原段界交接的步长、速度差及转角速率。

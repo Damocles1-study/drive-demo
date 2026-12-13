@@ -26,13 +26,97 @@
   };
   $('cutaway').onclick=()=>document.querySelector('[data-view="inside"]').click();
   $('latency').oninput=()=>update(currentFrame());
+  async function closeSound(){
+    const context=audio;
+    audible=false;
+    $('sound').textContent='开启警笛试听';
+    if(!context)return;
+    osc?.stop();osc?.disconnect();gain?.disconnect();
+    audio=osc=gain=null;
+    if(context.state!=='closed')await context.close();
+  }
+  window.addEventListener('pagehide',closeSound);
   $('sound').onclick=async()=>{
-    if(!audio){audio=new AudioContext();osc=audio.createOscillator();gain=audio.createGain();gain.gain.value=0;osc.connect(gain);gain.connect(audio.destination);osc.start()}
-    await audio.resume();audible=!audible;$('sound').textContent=audible?'关闭试听':'开启警笛试听';update(currentFrame());
+    if(audio)return closeSound();
+    let context;
+    try{
+      context=audio=new AudioContext();
+      gain=context.createGain();gain.gain.value=0;
+      osc=context.createOscillator();osc.connect(gain);gain.connect(context.destination);osc.start();
+      await context.resume();
+      if(audio!==context)return;
+      audible=true;$('sound').textContent='关闭试听';update(currentFrame());
+    }catch{
+      if(context&&audio!==context)return;
+      await closeSound();
+      $('sound').textContent='试听不可用 · 重试';
+    }
   };
   function rows(el,items){
     const frag=document.createDocumentFragment();for(const [label,value] of items){const row=document.createElement('div');row.className='readout';const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=value;row.append(a,b);frag.append(row)}el.replaceChildren(frag);
   }
+  // The bench has its own cursor. Only explicit audit links move the main replay.
+  const choice=$('vehicleChoice'),slider=$('vehicleTick');
+  DriveVehicle.maneuvers.forEach((name,i)=>choice.add(new Option(name,i)));
+  function showTrial(){
+    const test=DriveVehicle.vehicleTrial(+choice.value),list=test.frames;
+    slider.max=list.length-1;
+    slider.value=Math.round(list.length*.45);
+    slider.oninput=()=>{
+      const tick=+slider.value,{state,grade,rise,error}=list[tick];
+      const prev=list[Math.max(0,tick-1)].state;
+      const canvas=$('vehiclePlot'),ctx=canvas.getContext('2d');
+      const xs=list.map(f=>f.ref.x),zs=list.map(f=>f.ref.z);
+      const x=Math.min(...xs),z=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-z;
+      const scale=Math.min(520/(w+6),218/(h+6));
+      ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#ede8da';ctx.fillRect(0,0,560,250);
+      ctx.translate(280-(x+w/2)*scale,125-(z+h/2)*scale);ctx.scale(scale,scale);
+      for(const [field,color,width,count] of [['ref','#b6ad99',10,list.length],['state','#275d70',4,tick+1]]){
+        ctx.beginPath();ctx.lineWidth=width/scale;ctx.strokeStyle=color;ctx.lineCap='round';
+        for(const f of list.slice(0,count))ctx.lineTo(f[field].x,f[field].z);
+        ctx.stroke();
+      }
+      ctx.translate(state.x,state.z);ctx.rotate(state.ang);
+      ctx.fillStyle='#9c431c';ctx.fillRect(-2.25,-.96,4.5,1.92);
+      ctx.fillStyle='#fff4ce';ctx.fillRect(.65,-.75,.62,1.5);
+      for(const a of [-1.42,1.42])for(const b of [-.92,.92]){
+        ctx.save();ctx.translate(a,b);if(a>0)ctx.rotate(state.steer);
+        ctx.fillStyle='#2e2b28';ctx.fillRect(-.37,-.16,.74,.32);ctx.restore();
+      }
+      $('vehicleTime').textContent=(tick*.2).toFixed(1)+' s';
+      rows($('vehicleStats'),[
+        ['速度 · '+(test.direction<0?'倒车':'前进'),state.v.toFixed(2)+' m/s'],
+        ['前轮转角 / 变化率',(state.steer*180/Math.PI).toFixed(1)+'° / '+((state.steer-prev.steer)/.2).toFixed(2)+' rad/s'],
+        ['加速度',((state.v-prev.v)/.2).toFixed(2)+' m/s²'],
+        ...(choice.value==='3'?[['坡度 / 爬升',grade*100+'% / '+rise.toFixed(2)+' m']]:[]),
+        ['横偏 / 全程 RMS',error.toFixed(3)+' / '+test.rms.toFixed(3)+' m']]);
+    };
+    slider.oninput();
+  }
+  choice.onchange=showTrial;
+  showTrial();
+  $('vehicleCheck').onclick=()=>{
+    if(!run||pendingTrip)return;
+    const samples=frameIndex(),c=run.cfg;
+    const up=1.8*({front:.93,rear:.86,all:1}[c.drive]),down=4.6*Tp.climates[c.weather][2]*(c.body==='suv'?.92:1);
+    const out=$('vehicleReport');
+    if(samples.some(s=>s.gear==='R')){out.textContent='本段含倒车，暂不支持整段复算。';return}
+    const report=DriveVehicle.auditVehicle(samples,up,down),f=report.feedback;
+    rows(out,[['原轨迹 · 超限帧',report.issues.length+' / '+(samples.length-1)],
+      ['最大转角速率',report.maxRate.toFixed(3)+' rad/s'],
+      ['最大加速 / 减速',report.maxAccel.toFixed(2)+' / '+report.maxBrake.toFixed(2)+' m/s²'],
+      ['照搬转角 · 横向 RMS',report.rms.toFixed(2)+' m'],
+      ['加入反馈 · 横向 RMS',f.rms.toFixed(3)+' m'],
+      ['反馈末速 / 续刹路程',f.endSpeed.toFixed(2)+' m/s / '+f.stopDistance.toFixed(2)+' m']]);
+    function locate(label,tick){
+      const b=document.createElement('button');
+      b.textContent=label+' · '+samples[tick].t.toFixed(1)+' s';
+      b.onclick=()=>jump(tick);out.append(b);
+    }
+    if(report.issues.length)locate('首次超限',report.issues[0].tick);
+    locate('反馈横偏峰值 '+f.peak.toFixed(2)+' m',f.tick);
+  };
+  document.addEventListener('tripbuild',()=>$('vehicleReport').replaceChildren());
   let gridMode=false;
   for(const [button,grid] of [[$('scopeGrid'),true],[$('scopeField'),false]])button.onclick=()=>{
     gridMode=grid;$('scopeGrid').setAttribute('aria-pressed',grid);$('scopeField').setAttribute('aria-pressed',!grid);
@@ -462,6 +546,7 @@
   $('laneAudit').ontoggle=showJunctions;
   document.addEventListener('tripbuild',()=>{inspected=null;clearJunction();$('laneRows').replaceChildren()});
   function update(s){
+    $('vehicleCheck').disabled=!!pendingTrip||!run;
     scan.disabled=!!pendingTrip||!run;
     if(s)showDrivers(s);
     showJunctions();

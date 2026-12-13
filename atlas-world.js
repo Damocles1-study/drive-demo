@@ -344,7 +344,8 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
    cc.aspect=w/height;cc.updateProjectionMatrix();cc.position.set(p.x-dx*9+dz*4,p.h+5,p.z-dz*9-dx*4);cc.lookAt(p.x+dx*16,p.h,p.z+dz*16);grid.position.set(p.x,p.h-.1,p.z);r.render(cloud,cc)}
   cue.visible=false;
   if(view==='driver'){
-   const now=performance.now(),refresh=now-mirrorTime>55,initial=mirrorTime===-Infinity;ego.visible=false;
+   // On a new display frame update one mirror. Seeks, pauses and arrival refresh all.
+   const now=s.t,refresh=now!==mirrorTime,initial=mirrorTime===-Infinity||s.done;ego.visible=false;
    hood.visible=false;
    for(const {side,rt,eye} of mirrors){
     if(initial||refresh&&side===mirrorIndex-1){

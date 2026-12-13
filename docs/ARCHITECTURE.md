@@ -53,3 +53,7 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 17. 后端接口按 [数据契约](DATA_CONTRACT.md) 单一时钟接入。开发机依赖不进入访客安装路径。
 
 本地与远端恢复点为 tag `codex/pre-2.0-b476d6f`。可在干净工作区用 `git switch -c codex/recover-2-0 codex/pre-2.0-b476d6f` 复核。回退发布按提交 revert，保留后续日志，升新缓存版本再发，避免强推或复用旧缓存键。
+
+## Stage 3 车辆与显示
+
+恢复点 `codex/pre-stage3-7a326cd`。build-clock.mjs 另从 src/vehicle.ts 生成 vehicle.js。驾驶台车身系统有独立操纵游标，本段复算只读 frameIndex，重算即清空报告，显式定位时才操作主时钟。三镜首次和失效后全部绘制，播放时间变化时每帧轮换一面。关闭试听或 pagehide 停止并断开节点、关闭 AudioContext。换路复用 renderer。

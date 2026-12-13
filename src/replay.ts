@@ -76,3 +76,4 @@ export type ReplayFrame = ReturnType<typeof readFrame>
 export {PlaybackClock, displayFrame} from './playback'
 export {loadReplay, ReplayWindow} from './chunks'
 export * from './lanes'
+export * from './vehicle'

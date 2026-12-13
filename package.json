@@ -15,7 +15,8 @@
     "test": "node tests/stage.mjs 0",
     "stage": "node tests/stage.mjs",
     "contract": "pnpm run build && node --test tests/replay.test.mjs tests/clock.test.mjs",
-    "crosswalk": "pnpm run build && node --test tests/crosswalk.test.mjs && node tests/integration.mjs --footprint && node tests/integration.mjs --crosswalk && node tests/world-seams.mjs --crosswalk"
+    "crosswalk": "pnpm run build && node --test tests/crosswalk.test.mjs && node tests/integration.mjs --footprint && node tests/integration.mjs --crosswalk && node tests/world-seams.mjs --crosswalk",
+    "vehicle": "pnpm run build && node --test tests/vehicle.test.mjs && node tests/vehicle.mjs && node tests/cockpit.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1",

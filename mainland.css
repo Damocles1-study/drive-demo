@@ -112,3 +112,11 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #driverMoments{display:flex;gap:5px;flex-wrap:wrap}
 #driverMoments button{background:#fcfaf5;border:1px solid #98b7aa;color:#184d45;padding:4px 7px;font-size:12px}
 #driverMoments button:hover{background:#d0e5de}
+
+#vehicleLab{margin:10px 0;padding:10px 0;border-block:1px solid var(--rule);font-size:13px}
+#vehicleLab summary{cursor:pointer;color:var(--book-blue);font-weight:650}
+#vehicleLab label{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+#vehicleTime{margin-left:auto;font-variant-numeric:tabular-nums}
+#vehiclePlot,#vehicleTick{display:block;width:100%;margin:8px 0;accent-color:var(--book-blue);border-radius:6px}
+#vehicleLab small,#vehicleLab p{line-height:1.6;font-size:12px;color:#685845}
+#vehicleReport button{margin:6px 5px 0 0;font-size:12px}
