@@ -6,6 +6,7 @@ const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encoun
 })();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
+ motion:['自车运动',{path:'沿路径行驶 · 原控制',integrated:'转角受限 · 车身积分实验'}],
  meeting:['周边交通',{legacy:'原始控制',yield:'提前让行 · 仿真真值',smooth:'渐进让行 · 互见实验',traffic:'独立驾驶 · 让行与守灯',world:'全段交通 · 入场与绕行',junction:'路口预约 · 横向来车实验',crosswalk:'路口预约 · 过街位置对照',priority:'窄道让行 · 无信号路口与换段'}],
  trip:['训练工况',{auto:'混合交通',rescue:'紧急车辆让行',works:'施工占道控速'}],
  period:['出发时段',{rush:'上学高峰',day:'日间平峰',late:'夜间'}],weather:['环境强度',Object.fromEntries(Object.entries(Tp.climates).map(([k,v])=>[k,v[0]]))],
@@ -104,6 +105,7 @@ $('joinRoute').onclick=()=>{
  activateRoute(route,0,false,cfg().seed,0,{play:false});
 };
 function loading(busy){
+ $('motion').disabled=!!N.route.trackingLesson;
  if(busy){$('joinRoute').disabled=true;$('seamList').replaceChildren();$('joinInfo').textContent='正在计算行程…'}
  for(const id of ['export','go','chapters','bookNext','bookPrev','bookFind','nextDecision','findBend','inspectMoment']){
    $(id).disabled=busy;

@@ -384,7 +384,7 @@ var DriveLanes = (function(exports) {
 					w: size[1] / 2
 				});
 			}
-			if (f.mode === "近场占用停车") guards.push(tick);
+			if (f.mode === "近场占用停车" || f.mode === "近场占用制动") guards.push(tick);
 			if (f.mode === "近距出现保护") appearances.push(tick);
 			const moved = /* @__PURE__ */ new Set();
 			for (const q of now.values()) {

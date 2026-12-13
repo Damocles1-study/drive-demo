@@ -115,3 +115,7 @@
 ## 车辆操纵与复算
 
 `DriveVehicle.vehicleTrial(0..5)` 返回 name、direction、frames、rms。独立游标从 0 开始，步长 0.2 s。state、ref 为仿真与参考车心，x、z、station、rise、error 按米，ang、steer、command 按弧度，v、target 是速度大小（m/s），grade 为坡比，work 为累计机械功（J）。`auditVehicle` 只读当前段索引。issues 记录原帧号、加速度和绝对转角速率，feedback 中的 peak、tick 为最大绝对横偏及首次对应帧，distance 为最大平面位置差，endSpeed 为主行程末帧时的速度，stopDistance 和 stopTicks 为追加制动的后轴路程与步数。[报告](vehicle.json)内 sha256 对输入样本或独立操纵的逐帧 JSON 计算。seams 列原段界交接的步长、速度差及转角速率。
+
+### 主行程积分
+
+可选 `cfg.motion=integrated`，缺省或 path 沿用原控制。仅新模式有检查点内的 state.motion，包含车心 p、沿参考车道的累计弧长 arc、相对插值车道横偏 error。三维、观测、接触检测和快照继续使用 Trip.pose。公开快照和轨迹摘要字段不变。[逐趟结果](motion.json)从原道路函数独立计算横偏，peakTick、firstOver、seams.tick 以 0.2 秒为单位。over 数绝对横偏超 0.30 m 的步数，limits 数速度差分或转角约束超限，gap 是终点平面距离。sha256 按每步道路、里程、速度、车心、转角和模式的 JSON 计算，含初始帧。

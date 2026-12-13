@@ -1,0 +1,217 @@
+diff --git a/itinerary.js b/itinerary.js
+index efcaef1..cd7410e 100644
+--- a/itinerary.js
++++ b/itinerary.js
+@@ -4,6 +4,13 @@ function createSimulation(route, stage=0, sector) {
+  const SceneSensing=createSceneSensing(N),MotorTracking=createMotorTracking(SceneSensing,dt);
+  const StreetLife=createStreetLife(N,Roadside,DriveChecks,pose,dt,SceneSensing),Encounters=createEncounters(N,dt);
+  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
++ let follower,firstRoad;
++ function controller(){
++   if(firstRoad!==N.roads[0]){
++     follower=DriveVehicle.laneFollower(N);firstRoad=N.roads[0];
++   }
++   return follower;
++ }
+  const defaults={start:'osm0',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'auto',seed:1,stop:'none',bay:'auto'};
+  const climates={soft:['柔和日照',85,1,0],glare:['低角度强光',27,.97,0],drizzle:['小雨',62,.83,1],storm:['暴雨',24,.58,3],fog:['浓雾',17,.72,0],night:['夜间',32,.86,0]};
+  const bays=[{id:'A',width:2.45,walk:8},{id:'B',width:2.95,walk:16},{id:'C',width:2.7,walk:11}];
+@@ -15,7 +22,11 @@ function createSimulation(route, stage=0, sector) {
+    s.encounters=Encounters.plan(cfg.seed);s.life=StreetLife.create(s);
+    if(cfg.start==='osm0'){cfg.dest=N.roads.at(-1).b;s.autoDest=false}
+    if(['rescue','right','jam','cutin','slope','crosswalk'].includes(cfg.trip)||cfg.trip==='auto'&&(cfg.seed%4!==0))s.costs.direct=500;
+-   next(s,cfg.start);return s;
++   next(s,cfg.start);
++   if(cfg.motion==='integrated'&&cfg.start==='osm0'&&!N.route.trackingLesson){
++     s.motion={p:pose(s),arc:0,error:0};
++   }
++   return s;
+  }
+  function next(s,node){
+    const c=s.cfg;
+@@ -46,6 +57,7 @@ function createSimulation(route, stage=0, sector) {
+    return s.lat*(e.type==='garage'?Math.min(1,s.d/7):e.type==='park'?Math.min(1,(e.len-s.d)/7):1);
+  }
+  function pose(s){
++   if(s.motion)return {...s.motion.p};
+    const e=N.byId[s.id],p=e.sections?N.drivingPoint(e,s.d):N.laneSample(e,s.d,offset(s,e));
+    if(s.dir<0){p.ang+=Math.PI;p.z+=Math.cos(p.ang)*2.25;p.x-=Math.sin(p.ang)*2.25}
+    if(s.uturn){const f=clamp((s.t-s.uturn)/4,0,1),r=1.125,a=p.ang;
+@@ -133,6 +145,12 @@ function createSimulation(route, stage=0, sector) {
+    if(s.dir<0){s.v=Math.min(4,s.v+dt);const move=Math.min(s.d,s.v*dt);s.d-=move;s.km+=move/1000;s.mode='原路返回';s.reason='封闭路段已从导航图排除';if(s.d<=0){s.v=0;next(s,e.a)}return}
+    limit(e.speed,'沿导航行驶',e.name+'目标车速');limit(Math.sqrt(s.viewRange*decel*.6),'可视距离限速','按可见距离保留制动余量');
+    curveLimit(s,limit);
++   if(s.motion){
++     const path=controller(),arc=s.motion.arc;
++     limit(path.at(arc).cap*Math.sqrt(cl[2]),'转向预瞄','按偏移车道实际弧长预留转向距离');
++     const remaining=path.end-arc;
++     if(remaining<40)limit(Math.sqrt(Math.max(0,3.2*cl[2]*(remaining-.03))),'终点制动','按车道剩余距离提前减速，停稳后驻车');
++   }
+    if(wet)limit(e.speed*(wet===3?.63:.83)*traction,'湿滑限速','路面附着、驱动形式与车重共同约束');
+    if(e.type==='cross'&&c.period==='rush')limit(6,'路口控速','高峰车流，给两侧支路留出观察时间');
+    if(frac>.86)limit(e.type==='park'||['station','meal'].includes(e.id)?1.5:4.2,'减速转向','接近节点，准备转弯或停车');
+@@ -295,6 +313,18 @@ function createSimulation(route, stage=0, sector) {
+    if((e.type==='express'||e.type==='avenue')&&s.d<e.speed*dt&&s.lat===0)s.lat=laneGoal;
+    const lateralMove=clamp(targetLane-s.lat,-dt,dt);s.lat+=lateralMove;s.brake=s.v<speed-.09;
+    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
++   let travelled;
++   if(s.motion){
++     const path=controller(),start=path.starts[e.index];
++     const line=s.signalStop==null?undefined:start+s.signalStop;
++     const advance=target=>path.advance(s.motion,speed,s.steer||0,target,1.8*traction,decel,line);
++     let result=advance(s.v);
++     if(result.distance>0&&s.actors.some(a=>DriveChecks.contact(result.motion.p,a,suv?2.22:2.1))){
++       result=advance(0);s.mode='近场占用制动';s.reason='检测到下一步占用，按当前制动上限制动';
++     }
++     s.motion=result.motion;s.steer=result.steer;s.v=result.v;
++     s.brake=s.v<speed-.09;move=result.station-start-oldD;travelled=result.distance;
++   }else{
+    // The offset lane can be longer than the reference polyline. Limit
+    // station advance to the distance budget on the actual curved lane.
+    if((c.meeting==='world'||c.meeting==='junction'||c.meeting==='crosswalk'||c.meeting==='priority')&&move>0&&e.sections){
+@@ -327,11 +357,13 @@ function createSimulation(route, stage=0, sector) {
+        move=0;s.v=0;s.brake=true;s.mode='近场占用停车';s.reason='下一步车身扫过区域仍被占用';
+      }
+    }
+-   s.d+=move;s.km+=move/1000;
++   travelled=move;
++   }
++   s.d+=move;s.km+=travelled/1000;
+    const mass=suv?2150:1780,acc=(s.v-speed)/dt,wheel=s.v*(mass*acc+mass*.011*9.81+.42*s.v*s.v)/1000;
+    const aux=.48+(s.light?.12:0)+wet*.06+(c.period==='late'?.65:1.1);
+    s.kw=wheel>=0?wheel/.91+aux:wheel*.62+aux;
+-   s.energy=clamp(s.energy-(c.power==='ev'?s.kw*dt/3600/(suv?84:66)*100:move*.00026),0,100);
++   s.energy=clamp(s.energy-(c.power==='ev'?s.kw*dt/3600/(suv?84:66)*100:travelled*.00026),0,100);
+    if(e.id==='school'&&oldD+2.2<e.len-14&&s.d+2.2>=e.len-14&&s.actual.startsWith('红')){
+      once(s,'late','规则复核','车头在现场红灯期间越过停止线，记录待复核');
+      s.violations.push('红灯期间越过停止线 · 待复核');
+@@ -341,6 +373,16 @@ function createSimulation(route, stage=0, sector) {
+      s.local.lineTime=onSolid?(s.local.lineTime||0)+dt:0;
+      if(s.local.lineTime>=.4&&!s.local.flaggedLine){s.local.flaggedLine=true;s.violations.push(e.name+' · 车身触及实线待复核');record(s,'规则复核','车身投影持续触及实线，保存位置供复核')}
+    }
++   if(s.motion){
++     s.accel=acc;
++     const final=e.b===c.dest;
++     if(final?s.v===0&&controller().end-s.motion.arc<.08:s.d>=e.len){
++       s.waits[e.id]=s.t-s.startTime;
++       const over=s.d-e.len;next(s,e.b);
++       if(!final)s.d=over;
++     }
++     return;
++   }
+    const heading=pose(s).ang;const turn=s.lastHeading===undefined?0:Math.atan2(Math.sin(heading-s.lastHeading),Math.cos(heading-s.lastHeading));
+    s.steer=.6*(s.steer||0)+.4*clamp(Math.atan2(2.84*turn,Math.max(.35,s.v*dt))+Math.atan2(lateralMove,Math.max(.45,s.v*dt)),-.52,.52);s.lastHeading=heading;s.accel=(s.v-speed)/dt;
+    if(s.d>=e.len-.001||(c.start==='osm0'&&e.b===c.dest&&e.len-s.d<2.5&&s.v<.15)){
+diff --git a/src/vehicle.ts b/src/vehicle.ts
+index 260be73..9957e3b 100644
+--- a/src/vehicle.ts
++++ b/src/vehicle.ts
+@@ -12,7 +12,7 @@ function shift(p:Pose,d:number):Pose{
+ function lateral(p:Pose,q:Pose){
+   return (p.z-q.z)*Math.cos(q.ang)-(p.x-q.x)*Math.sin(q.ang)
+ }
+-export function integrate(s:State,u:Input,up=drive,down=brake){
++export function integrate(s:State,u:Input,up:number=drive,down:number=brake){
+   if(![s.x,s.z,s.ang,s.v,s.steer,u.target,u.angle,u.grade,up,down].every(Number.isFinite)
+     ||s.v<0||u.target<0||Math.abs(s.steer)>angle||Math.abs(u.direction)!==1||up<=0||down<=0)
+     throw Error('Invalid vehicle state or command')
+@@ -82,7 +82,7 @@ export function vehicleTrial(id:number){
+ }
+
+ // Replay recorded speed and steering as commands. Never reset pose at road boundaries.
+-export function auditVehicle(samples:readonly Sample[],up=drive,down=brake){
++export function auditVehicle(samples:readonly Sample[],up:number=drive,down:number=brake){
+   const start=samples[0]
+   if(!start)throw Error('Missing initial pose')
+   let state={...start.p,v:start.v,steer:start.steer},squares=0
+@@ -127,3 +127,80 @@ export function auditVehicle(samples:readonly Sample[],up=drive,down=brake){
+     tick:feedbackTick,distance:feedbackDistance,endSpeed:follower.v}
+   return {feedback,issues,maxRate,maxAccel,maxBrake,peak,peakTick,rms:Math.sqrt(squares/Math.max(1,samples.length-1)),end:state}
+ }
++
++type Road={id:string,len:number,index:number}
++type MapView={roads:Road[],drivingPoint:(edge:Road,d:number)=>Pose}
++type Point=Pose & {arc:number,station:number,cap:number}
++type Motion={arc:number,p:Pose & {h:number},error:number}
++const wrap=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x))
++
++// Static lane geometry only. Keep the lookup table out of replay checkpoints.
++export function laneFollower(map:MapView){
++  const points:Point[]=[],starts:number[]=[]
++  let station=0,arc=0
++  for(const edge of map.roads){
++    starts.push(station)
++    const n=Math.ceil(edge.len/.25)
++    if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid road length')
++    for(let i=points.length?1:0;i<=n;i++){
++      const d=edge.len*i/n,q=map.drivingPoint(edge,d),last=points.at(-1)
++      if(last)arc+=Math.hypot(q.x-last.x,q.z-last.z)
++      if(!Number.isFinite(arc))throw Error('Invalid lane geometry')
++      points.push({...q,station:station+d,arc,cap:10})
++    }
++    station+=edge.len
++  }
++  const end=points.at(-1)!
++  // Propagate the approach speed backwards in physical metres along the offset curve.
++  for(let i=points.length-2;i>=0;i--){
++    const p=points[i]!,q=points[i+1]!,ds=q.arc-p.arc
++    const curvature=Math.abs(wrap(q.ang-p.ang))/Math.max(.01,ds)
++    p.cap=Math.min(10,Math.sqrt(1.6/Math.max(.001,curvature)),Math.sqrt(q.cap**2+4*ds))
++  }
++  function index(value:number,key:'station'|'arc'){
++    let a=0,b=points.length-1
++    while(b-a>1){
++      const m=(a+b)>>1
++      if(points[m]![key]<=value)a=m
++      else b=m
++    }
++    return a
++  }
++  function at(d:number,key:'station'|'arc'='arc'){
++    const i=index(d,key),a=points[i]!,b=points[i+1]!
++    const t=clamp((d-a[key])/(b[key]-a[key]||1),0,1)
++    return {x:a.x+t*(b.x-a.x),z:a.z+t*(b.z-a.z),ang:a.ang+t*wrap(b.ang-a.ang),
++      arc:a.arc+t*(b.arc-a.arc),station:a.station+t*(b.station-a.station),cap:a.cap}
++  }
++  function project(p:Pose,start:number,budget:number){
++    let best=start,gap=Infinity
++    const last=Math.min(end.arc,start+budget*1.5)
++    for(let i=index(start,'arc');i<points.length-1&&points[i]!.arc<=last;i++){
++      const a=points[i]!,b=points[i+1]!,ds=b.arc-a.arc
++      if(ds<=0)continue
++      const t=clamp(((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/ds**2,
++        Math.max(0,(start-a.arc)/ds),Math.min(1,(last-a.arc)/ds))
++      const dist=Math.hypot(a.x+t*(b.x-a.x)-p.x,a.z+t*(b.z-a.z)-p.z)
++      if(dist<gap){gap=dist;best=a.arc+t*ds}
++    }
++    return at(best)
++  }
++  function advance(m:Motion,v:number,steer:number,target:number,up:number,down:number,stop?:number){
++    const here=at(m.arc),s={...m.p,v,steer}
++    const reach=1.6+.16*v
++    const goal=at(m.arc+reach)
++    const aim=shift(goal,m.arc+reach-goal.arc)
++    const yaw=wrap(Math.atan2(aim.z-s.z,aim.x-s.x)-s.ang)
++    const angle=1.55*yaw-.47*v*steer*Math.abs(steer)
++    const gap=Math.max(0,Math.min(end.arc,stop==null?Infinity:at(stop,'station').arc)-m.arc)
++    // Require the trapezoidal step and the remaining braking path to fit.
++    const b=down*.75,h=b*dt/2
++    const cap=Math.max(0,Math.sqrt(Math.max(0,h*h+2*b*(gap-v*dt/2)))-h)
++    const out=integrate(s,{direction:1,grade:0,angle,target:Math.min(target,cap)},up,down)
++    const {x,z,ang}=out.state,p={x,z,ang,h:0}
++    const ref=out.distance?project(p,m.arc,out.distance):here
++    return {motion:{arc:ref.arc,p,error:lateral(p,ref)},station:ref.station,
++      distance:out.distance,steer:out.state.steer,v:out.state.v}
++  }
++  return {advance,starts,end:arc,at}
++}
+diff --git a/test-worker.js b/test-worker.js
+index cbe813a..40a5b91 100644
+--- a/test-worker.js
++++ b/test-worker.js
+@@ -1,4 +1,4 @@
+-importScripts('lanes.js','shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js','snapshot.js','simulation-run.js');
++importScripts('vehicle.js','lanes.js','shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js','snapshot.js','simulation-run.js');
+
+ // One active replay per worker. In pull mode no step beyond the last
+ // transmitted frame is taken until the reader requests the next batch.

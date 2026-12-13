@@ -252,8 +252,123 @@ var DriveVehicle = (function(exports) {
 			end: state
 		};
 	}
+	var wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+	function laneFollower(map) {
+		const points = [], starts = [];
+		let station = 0, arc = 0;
+		for (const edge of map.roads) {
+			starts.push(station);
+			const n = Math.ceil(edge.len / .25);
+			if (!Number.isSafeInteger(n) || n < 1) throw Error("Invalid road length");
+			for (let i = points.length ? 1 : 0; i <= n; i++) {
+				const d = edge.len * i / n, q = map.drivingPoint(edge, d), last = points.at(-1);
+				if (last) arc += Math.hypot(q.x - last.x, q.z - last.z);
+				if (!Number.isFinite(arc)) throw Error("Invalid lane geometry");
+				points.push({
+					...q,
+					station: station + d,
+					arc,
+					cap: 10,
+					bend: 0
+				});
+			}
+			station += edge.len;
+		}
+		const end = points.at(-1);
+		for (let i = points.length - 2; i >= 0; i--) {
+			const p = points[i], q = points[i + 1], ds = q.arc - p.arc;
+			const curvature = Math.abs(wrap(q.ang - p.ang)) / Math.max(.01, ds);
+			p.bend = Math.max(Math.min(1, curvature / .35), q.bend - ds / 12);
+			p.cap = Math.min(10, Math.sqrt(1.6 / Math.max(.001, curvature)), Math.sqrt(q.cap ** 2 + 4 * ds));
+		}
+		function index(value, key) {
+			let a = 0, b = points.length - 1;
+			while (b - a > 1) {
+				const m = a + b >> 1;
+				if (points[m][key] <= value) a = m;
+				else b = m;
+			}
+			return a;
+		}
+		function at(d, key = "arc") {
+			const i = index(d, key), a = points[i], b = points[i + 1];
+			const t = clamp((d - a[key]) / (b[key] - a[key] || 1), 0, 1);
+			return {
+				x: a.x + t * (b.x - a.x),
+				z: a.z + t * (b.z - a.z),
+				ang: a.ang + t * wrap(b.ang - a.ang),
+				arc: a.arc + t * (b.arc - a.arc),
+				station: a.station + t * (b.station - a.station),
+				cap: a.cap,
+				bend: a.bend
+			};
+		}
+		function project(p, start, budget) {
+			let best = start, gap = 1e400;
+			const last = Math.min(end.arc, start + budget * 1.5);
+			for (let i = index(start, "arc"); i < points.length - 1 && points[i].arc <= last; i++) {
+				const a = points[i], b = points[i + 1], ds = b.arc - a.arc;
+				if (ds <= 0) continue;
+				const t = clamp(((p.x - a.x) * (b.x - a.x) + (p.z - a.z) * (b.z - a.z)) / ds ** 2, Math.max(0, (start - a.arc) / ds), Math.min(1, (last - a.arc) / ds));
+				const dist = Math.hypot(a.x + t * (b.x - a.x) - p.x, a.z + t * (b.z - a.z) - p.z);
+				if (dist < gap) {
+					gap = dist;
+					best = a.arc + t * ds;
+				}
+			}
+			return at(Math.max(best, start + budget * .9));
+		}
+		function advance(m, v, steer, target, up, down, stop) {
+			const here = at(m.arc), s = {
+				...m.p,
+				v,
+				steer
+			};
+			const reach = 2.5 + .12 * v + 4 * here.bend;
+			const goal = at(m.arc + reach);
+			const aim = shift(goal, m.arc + reach - goal.arc);
+			const yaw = wrap(Math.atan2(aim.z - s.z, aim.x - s.x) - s.ang);
+			const far = at(m.arc + 11), near = at(m.arc + 8);
+			const turn = wrap(Math.atan2(far.z - near.z, far.x - near.x) - here.ang);
+			const angle = Math.abs(turn) > 1.95 && here.bend > .12 ? Math.sign(turn) * .52 : 1.55 * yaw - .47 * v * steer * Math.abs(steer);
+			const gap = Math.max(0, Math.min(end.arc, stop == null ? 1e400 : at(stop, "station").arc) - m.arc);
+			const b = down * .75, h = b * dt / 2;
+			const cap = Math.max(0, Math.sqrt(Math.max(0, h * h + 2 * b * (gap - v * dt / 2))) - h);
+			const out = integrate(s, {
+				direction: 1,
+				grade: 0,
+				angle,
+				target: Math.min(target, cap)
+			}, up, down);
+			const { x, z, ang } = out.state, p = {
+				x,
+				z,
+				ang,
+				h: 0
+			};
+			const ref = out.distance ? project(p, m.arc, out.distance) : here;
+			return {
+				motion: {
+					arc: ref.arc,
+					p,
+					error: lateral(p, ref)
+				},
+				station: ref.station,
+				distance: out.distance,
+				steer: out.state.steer,
+				v: out.state.v
+			};
+		}
+		return {
+			advance,
+			starts,
+			end: arc,
+			at
+		};
+	}
 	exports.auditVehicle = auditVehicle;
 	exports.integrate = integrate;
+	exports.laneFollower = laneFollower;
 	exports.maneuvers = maneuvers;
 	exports.vehicle = vehicle;
 	exports.vehicleTrial = vehicleTrial;

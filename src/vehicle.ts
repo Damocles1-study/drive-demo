@@ -12,7 +12,7 @@ function shift(p:Pose,d:number):Pose{
 function lateral(p:Pose,q:Pose){
   return (p.z-q.z)*Math.cos(q.ang)-(p.x-q.x)*Math.sin(q.ang)
 }
-export function integrate(s:State,u:Input,up=drive,down=brake){
+export function integrate(s:State,u:Input,up:number=drive,down:number=brake){
   if(![s.x,s.z,s.ang,s.v,s.steer,u.target,u.angle,u.grade,up,down].every(Number.isFinite)
     ||s.v<0||u.target<0||Math.abs(s.steer)>angle||Math.abs(u.direction)!==1||up<=0||down<=0)
     throw Error('Invalid vehicle state or command')
@@ -82,7 +82,7 @@ export function vehicleTrial(id:number){
 }
 
 // Replay recorded speed and steering as commands. Never reset pose at road boundaries.
-export function auditVehicle(samples:readonly Sample[],up=drive,down=brake){
+export function auditVehicle(samples:readonly Sample[],up:number=drive,down:number=brake){
   const start=samples[0]
   if(!start)throw Error('Missing initial pose')
   let state={...start.p,v:start.v,steer:start.steer},squares=0
@@ -126,4 +126,86 @@ export function auditVehicle(samples:readonly Sample[],up=drive,down=brake){
   const feedback={stopDistance,stopTicks,rms:Math.sqrt(feedbackSquares/Math.max(1,samples.length-1)),peak:feedbackPeak,
     tick:feedbackTick,distance:feedbackDistance,endSpeed:follower.v}
   return {feedback,issues,maxRate,maxAccel,maxBrake,peak,peakTick,rms:Math.sqrt(squares/Math.max(1,samples.length-1)),end:state}
+}
+
+type Road={id:string,len:number,index:number}
+type MapView={roads:Road[],drivingPoint:(edge:Road,d:number)=>Pose}
+type Point=Pose & {arc:number,station:number,cap:number,bend:number}
+type Motion={arc:number,p:Pose & {h:number},error:number}
+const wrap=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x))
+
+// Static lane geometry only. Keep the lookup table out of replay checkpoints.
+export function laneFollower(map:MapView){
+  const points:Point[]=[],starts:number[]=[]
+  let station=0,arc=0
+  for(const edge of map.roads){
+    starts.push(station)
+    const n=Math.ceil(edge.len/.25)
+    if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid road length')
+    for(let i=points.length?1:0;i<=n;i++){
+      const d=edge.len*i/n,q=map.drivingPoint(edge,d),last=points.at(-1)
+      if(last)arc+=Math.hypot(q.x-last.x,q.z-last.z)
+      if(!Number.isFinite(arc))throw Error('Invalid lane geometry')
+      points.push({...q,station:station+d,arc,cap:10,bend:0})
+    }
+    station+=edge.len
+  }
+  const end=points.at(-1)!
+  // Propagate the approach speed backwards in physical metres along the offset curve.
+  for(let i=points.length-2;i>=0;i--){
+    const p=points[i]!,q=points[i+1]!,ds=q.arc-p.arc
+    const curvature=Math.abs(wrap(q.ang-p.ang))/Math.max(.01,ds)
+    p.bend=Math.max(Math.min(1,curvature/.35),q.bend-ds/12)
+    p.cap=Math.min(10,Math.sqrt(1.6/Math.max(.001,curvature)),Math.sqrt(q.cap**2+4*ds))
+  }
+  function index(value:number,key:'station'|'arc'){
+    let a=0,b=points.length-1
+    while(b-a>1){
+      const m=(a+b)>>1
+      if(points[m]![key]<=value)a=m
+      else b=m
+    }
+    return a
+  }
+  function at(d:number,key:'station'|'arc'='arc'){
+    const i=index(d,key),a=points[i]!,b=points[i+1]!
+    const t=clamp((d-a[key])/(b[key]-a[key]||1),0,1)
+    return {x:a.x+t*(b.x-a.x),z:a.z+t*(b.z-a.z),ang:a.ang+t*wrap(b.ang-a.ang),
+      arc:a.arc+t*(b.arc-a.arc),station:a.station+t*(b.station-a.station),cap:a.cap,bend:a.bend}
+  }
+  function project(p:Pose,start:number,budget:number){
+    let best=start,gap=Infinity
+    const last=Math.min(end.arc,start+budget*1.5)
+    for(let i=index(start,'arc');i<points.length-1&&points[i]!.arc<=last;i++){
+      const a=points[i]!,b=points[i+1]!,ds=b.arc-a.arc
+      if(ds<=0)continue
+      const t=clamp(((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/ds**2,
+        Math.max(0,(start-a.arc)/ds),Math.min(1,(last-a.arc)/ds))
+      const dist=Math.hypot(a.x+t*(b.x-a.x)-p.x,a.z+t*(b.z-a.z)-p.z)
+      if(dist<gap){gap=dist;best=a.arc+t*ds}
+    }
+    // A folded connector may project backwards. Keep progress bounded by odometry.
+    return at(Math.max(best,start+budget*.9))
+  }
+  function advance(m:Motion,v:number,steer:number,target:number,up:number,down:number,stop?:number){
+    const here=at(m.arc),s={...m.p,v,steer}
+    const reach=2.5+.12*v+4*here.bend
+    const goal=at(m.arc+reach)
+    const aim=shift(goal,m.arc+reach-goal.arc)
+    const yaw=wrap(Math.atan2(aim.z-s.z,aim.x-s.x)-s.ang)
+    const far=at(m.arc+11),near=at(m.arc+8)
+    const turn=wrap(Math.atan2(far.z-near.z,far.x-near.x)-here.ang)
+    const angle=Math.abs(turn)>1.95&&here.bend>.12?Math.sign(turn)*.52:
+      1.55*yaw-.47*v*steer*Math.abs(steer)
+    const gap=Math.max(0,Math.min(end.arc,stop==null?Infinity:at(stop,'station').arc)-m.arc)
+    // Require the trapezoidal step and the remaining braking path to fit.
+    const b=down*.75,h=b*dt/2
+    const cap=Math.max(0,Math.sqrt(Math.max(0,h*h+2*b*(gap-v*dt/2)))-h)
+    const out=integrate(s,{direction:1,grade:0,angle,target:Math.min(target,cap)},up,down)
+    const {x,z,ang}=out.state,p={x,z,ang,h:0}
+    const ref=out.distance?project(p,m.arc,out.distance):here
+    return {motion:{arc:ref.arc,p,error:lateral(p,ref)},station:ref.station,
+      distance:out.distance,steer:out.state.steer,v:out.state.v}
+  }
+  return {advance,starts,end:arc,at}
 }

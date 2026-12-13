@@ -102,7 +102,22 @@
     const out=$('vehicleReport');
     if(samples.some(s=>s.gear==='R')){out.textContent='本段含倒车，暂不支持整段复算。';return}
     const report=DriveVehicle.auditVehicle(samples,up,down),f=report.feedback;
-    rows(out,[['原轨迹 · 超限帧',report.issues.length+' / '+(samples.length-1)],
+    let peak=0,peakTick=0,squares=0,over=0;
+    if(run.motion){
+      for(let i=1;i<samples.length;i++){
+        const {id,d,p}=samples[i],q=N.drivingPoint(N.byId[id],d);
+        const error=Math.abs((p.z-q.z)*Math.cos(q.ang)-(p.x-q.x)*Math.sin(q.ang));
+        squares+=error*error;
+        if(error>.3)over++;
+        if(error>peak){peak=error;peakTick=i}
+      }
+    }
+    const end=N.roads.at(-1),goal=N.drivingPoint(end,end.len),last=samples.at(-1);
+    rows(out,[...(run.motion?[
+      ['车身积分 · 车道横向 RMS',Math.sqrt(squares/Math.max(1,samples.length-1)).toFixed(3)+' m'],
+      ['绝对横偏超过 0.30 m',over+' 帧'],
+      [run.done?'停车点距终点':'未完成 · 距终点',Math.hypot(last.p.x-goal.x,last.p.z-goal.z).toFixed(2)+' m']
+    ]:[]),['记录 · 约束超限帧',report.issues.length+' / '+(samples.length-1)],
       ['最大转角速率',report.maxRate.toFixed(3)+' rad/s'],
       ['最大加速 / 减速',report.maxAccel.toFixed(2)+' / '+report.maxBrake.toFixed(2)+' m/s²'],
       ['照搬转角 · 横向 RMS',report.rms.toFixed(2)+' m'],
@@ -113,6 +128,7 @@
       b.textContent=label+' · '+samples[tick].t.toFixed(1)+' s';
       b.onclick=()=>jump(tick);out.append(b);
     }
+    if(run.motion)locate('车道横偏峰值 '+peak.toFixed(2)+' m',peakTick);
     if(report.issues.length)locate('首次超限',report.issues[0].tick);
     locate('反馈横偏峰值 '+f.peak.toFixed(2)+' m',f.tick);
   };

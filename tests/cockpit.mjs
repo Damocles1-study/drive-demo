@@ -38,6 +38,21 @@ try{
     $('vehicleReport').querySelector('button').click()
     check(playback.tick>0,'jump')
     document.querySelector('[data-panel=systems]').click()
+    $('motion').value='integrated'
+    $('meeting').value='priority'
+    $('motion').onchange()
+    await tripReady
+    check(run.motion&&run.done&&run.v===0&&run.gear==='P'&&$('runTag').dataset.engine==='worker','integrated trip')
+    const end=frames.at(-1).p
+    jump(1);jump(450);jump(100)
+    check(JSON.stringify(frames.at(-1).p)===JSON.stringify(end),'checkpoint restore')
+    $('vehicleCheck').click()
+    check($('vehicleReport').textContent.includes('车道横向 RMS'),'missing integrated report')
+    $('vehicleReport').querySelector('button').click()
+    check(playback.tick>0,'integrated peak')
+    $('motion').value='path';$('meeting').value='legacy'
+    await build()
+    check(!run.motion,'return to original control')
     document.querySelector('[data-view=driver]').click()
     const renderer=scene.renderer,gl=renderer.getContext(),render=renderer.render
     const cameras=[],checks=[],pixel=new Uint8Array(4)

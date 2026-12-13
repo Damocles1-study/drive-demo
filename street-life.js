@@ -385,9 +385,9 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    if(!Number.isFinite(first))return false;
    // Give ego priority only with a 3 m lead. Hold the opposing vehicle
    // until ego clears the last overlap, even on a change of speed.
-   const buffer=coordinated?DriveChecks.sizes[u.type][0]/2+1:2.25;
+   const buffer=coordinated?DriveChecks.sizes[u.type][0]/2+(s.motion?10:1):2.25;
    if(d-near>first+3&&d-near-buffer>=stopping){
-     u.wait={line:near+buffer,clear:along+last+1};
+     u.wait={line:near+buffer,clear:along+last+(s.motion?9:1)};
      return false;
    }
    stop(s.d+first-2.25,'弯道会车让行',id+'的车身可能占用前方弯道，提前等待');

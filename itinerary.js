@@ -4,6 +4,13 @@ function createSimulation(route, stage=0, sector) {
  const SceneSensing=createSceneSensing(N),MotorTracking=createMotorTracking(SceneSensing,dt);
  const StreetLife=createStreetLife(N,Roadside,DriveChecks,pose,dt,SceneSensing),Encounters=createEncounters(N,dt);
  const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+ let follower,firstRoad;
+ function controller(){
+   if(firstRoad!==N.roads[0]){
+     follower=DriveVehicle.laneFollower(N);firstRoad=N.roads[0];
+   }
+   return follower;
+ }
  const defaults={start:'osm0',dest:'lot',route:'fast',period:'rush',weather:'soft',body:'sedan',drive:'front',power:'ev',energy:'normal',sensor:'fusion',trip:'auto',seed:1,stop:'none',bay:'auto'};
  const climates={soft:['柔和日照',85,1,0],glare:['低角度强光',27,.97,0],drizzle:['小雨',62,.83,1],storm:['暴雨',24,.58,3],fog:['浓雾',17,.72,0],night:['夜间',32,.86,0]};
  const bays=[{id:'A',width:2.45,walk:8},{id:'B',width:2.95,walk:16},{id:'C',width:2.7,walk:11}];
@@ -15,7 +22,11 @@ function createSimulation(route, stage=0, sector) {
    s.encounters=Encounters.plan(cfg.seed);s.life=StreetLife.create(s);
    if(cfg.start==='osm0'){cfg.dest=N.roads.at(-1).b;s.autoDest=false}
    if(['rescue','right','jam','cutin','slope','crosswalk'].includes(cfg.trip)||cfg.trip==='auto'&&(cfg.seed%4!==0))s.costs.direct=500;
-   next(s,cfg.start);return s;
+   next(s,cfg.start);
+   if(cfg.motion==='integrated'&&cfg.start==='osm0'&&!N.route.trackingLesson){
+     s.motion={p:pose(s),arc:0,error:0};
+   }
+   return s;
  }
  function next(s,node){
    const c=s.cfg;
@@ -27,7 +38,13 @@ function createSimulation(route, stage=0, sector) {
    }
    if(node==='service'&&s.flags.energy&&!s.flags.served){s.service='补能';s.until=s.t+12;s.energyStart=s.energy;record(s,'能源',c.power==='ev'?'进入充电位，开始压缩时间补电':'进入加油位，开始压缩时间加油')}
    if(node==='cafe'){s.service=c.stop==='meal'?'用餐停车':'临时靠边停车';s.until=s.t+9;record(s,'行程',s.service)}
-   if(node===c.dest&&c.start==='osm0'){s.done=true;s.v=0;s.gear='P';s.mode='到达路线终点';s.reason='已抵达当前导航路段终点';record(s,'到达',s.reason);return}
+   if(node===c.dest&&c.start==='osm0'){s.done=true;s.v=0;s.gear='P';s.mode='到达路线终点';s.reason='已抵达当前导航路段终点';
+     if(s.motion){
+       const edge=N.byId[s.id],goal=N.drivingPoint(edge,edge.len);
+       const gap=Math.hypot(s.motion.p.x-goal.x,s.motion.p.z-goal.z);
+       s.mode='本段驻车';s.reason='车身中心距本段终点 '+gap.toFixed(2)+' 米';
+     }
+     record(s,'到达',s.reason);return}
    if(node===c.dest){s.dock={since:s.t,chosen:null,dist:0};s.v=0;s.gear='P';record(s,'泊车','到达候选车位，等待选择 8 秒');return}
    if(c.trip==='tidal'&&node==='school'&&!s.ban.includes('tidal')){s.ban.push('tidal');record(s,'重规划','现场车道箭头反向，将南堤潮汐车道移出候选')}
    const reserve=s.energy-(c.body==='suv'?.55:.38);
@@ -46,6 +63,7 @@ function createSimulation(route, stage=0, sector) {
    return s.lat*(e.type==='garage'?Math.min(1,s.d/7):e.type==='park'?Math.min(1,(e.len-s.d)/7):1);
  }
  function pose(s){
+   if(s.motion)return {...s.motion.p};
    const e=N.byId[s.id],p=e.sections?N.drivingPoint(e,s.d):N.laneSample(e,s.d,offset(s,e));
    if(s.dir<0){p.ang+=Math.PI;p.z+=Math.cos(p.ang)*2.25;p.x-=Math.sin(p.ang)*2.25}
    if(s.uturn){const f=clamp((s.t-s.uturn)/4,0,1),r=1.125,a=p.ang;
@@ -133,6 +151,13 @@ function createSimulation(route, stage=0, sector) {
    if(s.dir<0){s.v=Math.min(4,s.v+dt);const move=Math.min(s.d,s.v*dt);s.d-=move;s.km+=move/1000;s.mode='原路返回';s.reason='封闭路段已从导航图排除';if(s.d<=0){s.v=0;next(s,e.a)}return}
    limit(e.speed,'沿导航行驶',e.name+'目标车速');limit(Math.sqrt(s.viewRange*decel*.6),'可视距离限速','按可见距离保留制动余量');
    curveLimit(s,limit);
+   if(s.motion){
+     const path=controller(),arc=s.motion.arc;
+     limit(path.at(arc).cap*Math.sqrt(cl[2]),'转向预瞄','按偏移车道实际弧长预留转向距离');
+     if(s.steer)limit(1.1/Math.abs(s.steer),'回正控速','转角较大，回正前限制驱动速度');
+     const remaining=path.end-arc;
+     if(remaining<40)limit(Math.sqrt(Math.max(0,3.2*cl[2]*(remaining-.03))),'终点制动','按车道剩余距离提前减速，停稳后驻车');
+   }
    if(wet)limit(e.speed*(wet===3?.63:.83)*traction,'湿滑限速','路面附着、驱动形式与车重共同约束');
    if(e.type==='cross'&&c.period==='rush')limit(6,'路口控速','高峰车流，给两侧支路留出观察时间');
    if(frac>.86)limit(e.type==='park'||['station','meal'].includes(e.id)?1.5:4.2,'减速转向','接近节点，准备转弯或停车');
@@ -295,43 +320,57 @@ function createSimulation(route, stage=0, sector) {
    if((e.type==='express'||e.type==='avenue')&&s.d<e.speed*dt&&s.lat===0)s.lat=laneGoal;
    const lateralMove=clamp(targetLane-s.lat,-dt,dt);s.lat+=lateralMove;s.brake=s.v<speed-.09;
    const oldD=s.d;let move=Math.min(e.len-s.d,(speed+s.v)*dt/2);
-   // The offset lane can be longer than the reference polyline. Limit
-   // station advance to the distance budget on the actual curved lane.
-   if((c.meeting==='world'||c.meeting==='junction'||c.meeting==='crosswalk'||c.meeting==='priority')&&move>0&&e.sections){
-     const budget=(speed+s.v)*dt/2;
-     function arc(step){
-       let last=p,length=0;
-       for(let i=1;i<=4;i++){
-         const q=N.drivingPoint(e,oldD+step*i/4);
-         length+=Math.hypot(q.x-last.x,q.z-last.z);
-         last=q;
+   let travelled;
+   if(s.motion){
+     const path=controller(),start=path.starts[e.index];
+     const line=s.signalStop==null?undefined:start+s.signalStop;
+     const advance=target=>path.advance(s.motion,speed,s.steer||0,target,1.8*traction,decel,line);
+     let result=advance(s.v);
+     if(result.distance>0&&s.actors.some(a=>DriveChecks.contact(result.motion.p,a,suv?2.22:2.1))){
+       result=advance(0);s.mode='近场占用制动';s.reason='检测到下一步占用，按当前制动上限制动';
+     }
+     s.motion=result.motion;s.steer=result.steer;s.v=result.v;
+     s.brake=s.v<speed-.09;move=result.station-start-oldD;travelled=result.distance;
+   }else{
+     // The offset lane can be longer than the reference polyline. Limit
+     // station advance to the distance budget on the actual curved lane.
+     if((c.meeting==='world'||c.meeting==='junction'||c.meeting==='crosswalk'||c.meeting==='priority')&&move>0&&e.sections){
+       const budget=(speed+s.v)*dt/2;
+       function arc(step){
+         let last=p,length=0;
+         for(let i=1;i<=4;i++){
+           const q=N.drivingPoint(e,oldD+step*i/4);
+           length+=Math.hypot(q.x-last.x,q.z-last.z);
+           last=q;
+         }
+         return length;
        }
-       return length;
-     }
-     if(arc(move)>budget+1e-7){
-       let lo=0,hi=move;
-       for(let i=0;i<16;i++){
-         const mid=(lo+hi)/2;
-         if(arc(mid)>budget)hi=mid;else lo=mid;
+       if(arc(move)>budget+1e-7){
+         let lo=0,hi=move;
+         for(let i=0;i<16;i++){
+           const mid=(lo+hi)/2;
+           if(arc(mid)>budget)hi=mid;else lo=mid;
+         }
+         move=lo;
        }
-       move=lo;
      }
-   }
-   if(s.signalStop!=null&&move>=s.signalStop-s.d){
-     move=Math.max(0,s.signalStop-s.d);s.v=0;s.brake=true;s.mode='信号控制';s.reason='车头停在停止线前，等待放行';
-   }
-   // Check the steered pose at the next tick, including the curved connector at a junction.
-   if(move>0){
-     s.d+=move;const ahead=pose(s);s.d=oldD;
-     if(s.actors.some(a=>DriveChecks.contact(ahead,a,suv?2.22:2.1))){
-       move=0;s.v=0;s.brake=true;s.mode='近场占用停车';s.reason='下一步车身扫过区域仍被占用';
+     if(s.signalStop!=null&&move>=s.signalStop-s.d){
+       move=Math.max(0,s.signalStop-s.d);s.v=0;s.brake=true;s.mode='信号控制';s.reason='车头停在停止线前，等待放行';
      }
+     // Check the steered pose at the next tick, including the curved connector at a junction.
+     if(move>0){
+       s.d+=move;const ahead=pose(s);s.d=oldD;
+       if(s.actors.some(a=>DriveChecks.contact(ahead,a,suv?2.22:2.1))){
+         move=0;s.v=0;s.brake=true;s.mode='近场占用停车';s.reason='下一步车身扫过区域仍被占用';
+       }
+     }
+     travelled=move;
    }
-   s.d+=move;s.km+=move/1000;
+   s.d+=move;s.km+=travelled/1000;
    const mass=suv?2150:1780,acc=(s.v-speed)/dt,wheel=s.v*(mass*acc+mass*.011*9.81+.42*s.v*s.v)/1000;
    const aux=.48+(s.light?.12:0)+wet*.06+(c.period==='late'?.65:1.1);
    s.kw=wheel>=0?wheel/.91+aux:wheel*.62+aux;
-   s.energy=clamp(s.energy-(c.power==='ev'?s.kw*dt/3600/(suv?84:66)*100:move*.00026),0,100);
+   s.energy=clamp(s.energy-(c.power==='ev'?s.kw*dt/3600/(suv?84:66)*100:travelled*.00026),0,100);
    if(e.id==='school'&&oldD+2.2<e.len-14&&s.d+2.2>=e.len-14&&s.actual.startsWith('红')){
      once(s,'late','规则复核','车头在现场红灯期间越过停止线，记录待复核');
      s.violations.push('红灯期间越过停止线 · 待复核');
@@ -340,6 +379,23 @@ function createSimulation(route, stage=0, sector) {
      const onSolid=s.marking==='实线'&&Math.abs(s.lat-3.5)<(suv?1.02:.93)&&frac>.04&&frac<.94;
      s.local.lineTime=onSolid?(s.local.lineTime||0)+dt:0;
      if(s.local.lineTime>=.4&&!s.local.flaggedLine){s.local.flaggedLine=true;s.violations.push(e.name+' · 车身触及实线待复核');record(s,'规则复核','车身投影持续触及实线，保存位置供复核')}
+   }
+   if(s.motion){
+     s.accel=acc;
+     const final=e.b===c.dest;
+     if(final?s.v===0&&controller().end-s.motion.arc<.08:s.d>=e.len){
+       s.waits[e.id]=s.t-s.startTime;
+       const over=s.d-e.len;next(s,e.b);
+       if(!final){
+         s.d=over;
+         // Keep sub-step distance when several short edges share the same tick.
+         while(N.byId[s.id].b!==c.dest&&s.d>=N.byId[s.id].len){
+           const edge=N.byId[s.id],rest=s.d-edge.len;
+           s.waits[s.id]=0;next(s,edge.b);s.d=rest;
+         }
+       }
+     }
+     return;
    }
    const heading=pose(s).ang;const turn=s.lastHeading===undefined?0:Math.atan2(Math.sin(heading-s.lastHeading),Math.cos(heading-s.lastHeading));
    s.steer=.6*(s.steer||0)+.4*clamp(Math.atan2(2.84*turn,Math.max(.35,s.v*dt))+Math.atan2(lateralMove,Math.max(.45,s.v*dt)),-.52,.52);s.lastHeading=heading;s.accel=(s.v-speed)/dt;

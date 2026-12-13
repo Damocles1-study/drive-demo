@@ -78,7 +78,7 @@ export function createAudit(sizes:Record<string,number[]>){
       if(now.has(a.id))throw Error('Duplicate actor '+a.id)
       now.set(a.id,{id:a.id,type:a.type,x:a.x,z:a.pz,h:a.y,ang:a.ang,l:size[0]!/2,w:size[1]!/2})
     }
-    if(f.mode==='近场占用停车')guards.push(tick)
+    if(f.mode==='近场占用停车'||f.mode==='近场占用制动')guards.push(tick)
     if(f.mode==='近距出现保护')appearances.push(tick)
     const moved=new Set<string>()
     for(const q of now.values()){

@@ -1,4 +1,4 @@
-importScripts('lanes.js','shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js','snapshot.js','simulation-run.js');
+importScripts('vehicle.js','lanes.js','shanghai-data.js','route-planner.js','network.js','roadside.js','street-life.js','traffic-encounters.js','scene-sensing.js','motor-tracking.js','itinerary.js','drive-checks.js','snapshot.js','simulation-run.js');
 
 // One active replay per worker. In pull mode no step beyond the last
 // transmitted frame is taken until the reader requests the next batch.
