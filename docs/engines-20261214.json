@@ -1,0 +1,74 @@
+{
+  "scenario": "bench-1",
+  "seed": 20261213,
+  "dtUs": 200000,
+  "browser": "159.0.8154.58",
+  "caps": {
+    "python": true,
+    "sumo": true,
+    "carla": false,
+    "carlaClient": false,
+    "dtUs": 200000
+  },
+  "inputs": {
+    "src/engine.ts": "30c64407c20f3009c737ed89d8e6fa50290f07dcddfb64e7393308d26c5166d5",
+    "src/vehicle.ts": "92ca74d03a002ca0753b6b7653a6f01e996b201822bf6d3eb42d6822462c9f91",
+    "engines/bridge.py": "2deb770e4da58a6a80c02b9f1d75bd976f9975e19105666e63093c6effb7b354",
+    "engines/carla_world.py": "a77f99334faafa5d15827b6d3b1f32437ab7e0671cf9be118b842a1f30976388",
+    "engines/requirements.txt": "cc71a330878aaedfa213f14b9db9ea13e4dfd875fad35f4884e524ee7cdf5e0b"
+  },
+  "negativeChecks": 13,
+  "runs": [
+    {
+      "backend": "python",
+      "version": "3.12.16",
+      "ticks": 1000,
+      "sha256": "fe90e809194b7cf0775ac4c98209b713b9d4d4705bfc777cd7288717b0992725",
+      "cars": 1,
+      "roundTripErrorM": 2.842170943040401e-14,
+      "clockErrors": 0,
+      "referenceDriftM": 2.2527230491004648e-12
+    },
+    {
+      "backend": "sumo",
+      "version": "SUMO 1.29.0",
+      "ticks": 1000,
+      "sha256": "caf33d777e56223d9871c1686c266bac493785e8c752e7bc97698620522c8488",
+      "cars": 4,
+      "roundTripErrorM": 1.1368683772161603e-13,
+      "clockErrors": 0,
+      "minGapM": 6.565204545327925
+    }
+  ],
+  "interruptions": [
+    {
+      "backend": "python",
+      "confirmed": 317,
+      "external": 317,
+      "localEnd": 367,
+      "lostReply": false
+    },
+    {
+      "backend": "sumo",
+      "confirmed": 615,
+      "external": 615,
+      "localEnd": 665,
+      "lostReply": false
+    },
+    {
+      "backend": "sumo",
+      "confirmed": 903,
+      "external": 908,
+      "localEnd": 953,
+      "lostReply": true
+    }
+  ],
+  "metrics": {
+    "backends": 2,
+    "ticksPerBackend": 1000,
+    "roundTripErrorM": 1.1368683772161603e-13,
+    "clockErrors": 0,
+    "disconnects": 3,
+    "fallbackFailures": 0
+  }
+}

@@ -199,3 +199,16 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 #peerLab button{font-size:12px}
 #peerState,#peerReport{display:block;margin:8px 0;color:var(--book-blue);overflow-wrap:anywhere}
 @media(max-width:620px){.board #config:has(#peerLab[open]){height:auto}}
+#engineLab{margin:10px 0;font-size:13px;line-height:1.55}
+#engineLab summary,#engineLab a{color:var(--book-blue);cursor:pointer}
+#engineLab p,#engineLab small{display:block;font-size:12px;color:#685845;line-height:1.6;margin:8px 0}
+#engineLab label,#engineLab .engineKey{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#engineLab .engineKey{font-size:12px;color:#236695;margin:10px 0 2px}
+#engineLab .engineKey span+span{color:#ad561b}
+#engineLab .engineKey span:before{content:"";display:inline-block;width:18px;border-top:2px solid;margin:0 5px 3px 0}
+#engineLab .engineKey span+span:before{border-top-style:dashed}
+#enginePlot,#engineCursor{display:block;width:100%;margin:0}
+#engineLab output{display:block;padding:8px;margin-top:6px;background:#f1ebdf;white-space:pre-line;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#engineLab .actionrow{display:flex;gap:5px;flex-wrap:wrap}
+#engineLab button{font-size:12px}
+@media(max-width:620px){.board #tests:has(#engineLab[open]){height:auto}}

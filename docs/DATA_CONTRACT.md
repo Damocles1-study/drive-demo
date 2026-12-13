@@ -175,3 +175,9 @@ turn-examples.js 的每组是两条独立分支。trace 每帧依次为相对折
 - `drive.sync.v1` 只存 version、host、session、digest、log、count。log 是本示例最多 2048 条帧号，count 是发送端已确认数或接收端已接收数。接收端 count 必须等于数组长度。恢复前检查字段类型、版本、编号格式、计数范围，独立复算后再核摘要及帧号上界。定位到队列末帧，无记录时到第 0 帧。不保存连接描述、邀请编号、地址、完整状态或历史测量。
 - 取消勾选、主动删除、示例中重算或切路时清除暂存。写入失败回退到页内队列。恢复后导出 sync.resumed 为 true，连接次数和超时补发次数从本页重计，队列及确认序号延续。导出文件不能作为恢复输入。
 - `drive-audit` 保持只读。显式修复通过 MessageChannel 发送含 action 为 drive-repair 和当前 version 的消息，完成时返回原缓存核对字段及 restored 修复项数。普通请求的自动补齐不计入该数。失败时返回 error。
+
+## Stage 7 实验协议
+
+- 本机 POST `/drive-demo/engine`，JSON 请求最多 8192 字节。capabilities 报告模块是否具备启用条件，不能证明引擎运行。reset 传 runId、backend、scenario 为 bench-1、seed 为 20261213、dtUs 为 200000。返回第 0 步。此固定合成场景只实现上述清单字段。snapshot 只读，dispose 释放。其他请求也需相同 runId。
+- step 提供连续首步 tick 及 1–25 条 [目标速度 m/s, 前轮指令 rad]，最多 1000 步。服务端先校验整批输入。返回逐步 runId、backend、version、tick、simUs、cars。每车 id、车心 x/z（东、南向米）、ang（从东向南为正的弧度）、v、steer、native。native 用本地东、北、逆时针弧度表示。平移原点为 (37.25, 42.75) m。SUMO 以车头中点为参考，退回半车长 2.3 m。CARLA 另带 world 原始 xyz、yawDeg、epoch、frame、imuFrame 及三轴加速度和角速度。直道场景 steer 为 0，不代表轮胎实测。
+- 外部引擎独占各自车辆积分。浏览器校验整批身份、版本、时钟、坐标和车辆状态后才替换最终检查点。消息失败时停在最后完整回执，手动确认后以原 runId 和下一步号改用 browser，后续帧不带外部 native 或 world。原服务端可能已先行步进，旧分支不能再拼回。未接入主驾驶控制。

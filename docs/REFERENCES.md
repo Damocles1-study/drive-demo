@@ -22,3 +22,8 @@ U.S. Department of Transportation Federal Highway Administration. (2016). [Next 
 
 - [数据目录及字段定义](https://data.transportation.gov/Automobiles/Next-Generation-Simulation-NGSIM-Vehicle-Trajector/8ect-6jqj)和[许可元数据](https://data.transportation.gov/api/views/8ect-6jqj.json)。使用真实路侧视频提取的车头中心轨迹。未使用同名合成数据。原数据按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 提供。此次抽样、清洗、换算单位与评分所得的数据报告沿用该许可，未获发布机构背书。
 - [来源及查询参数](ngsim-source.json)保留许可标识、数据更新时间、三个 CSV 的 SHA-256 和处理说明。首次用 `pnpm run dataset-fetch` 下载约 5.5 MB 至 Git 忽略的 .private/ngsim-v1。公开仓库仅保存冻结清单、统计、逐段误差和代码。
+
+## Stage 7 后端来源
+
+- 本机使用 [Eclipse SUMO 1.29.0](https://pypi.org/project/eclipse-sumo/1.29.0/) 和 [TraCI](https://sumo.dlr.de/docs/TraCI/Vehicle_Value_Retrieval.html)，按车头中点转换位置。版本见 [requirements.txt](../engines/requirements.txt)。路网和车流由本项目生成，未随页面分发软件包。
+- CARLA 适配器目标为 [Python API 0.9.16](https://pypi.org/project/carla/0.9.16/)。参照 [同步时钟](https://carla.readthedocs.io/en/latest/adv_synchrony_timestep/)、[传感器字段](https://carla.readthedocs.io/en/latest/ref_sensors/)及 [API 说明](https://carla.readthedocs.io/en/latest/python_api/)。运行条件见[官方安装说明](https://carla.readthedocs.io/en/latest/start_quickstart/)。本项目未分发 CARLA 服务端、地图或模型资产。

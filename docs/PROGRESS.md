@@ -1,11 +1,12 @@
-# 接续进度 · 2026-12-13
+# 接续进度 · 2026-12-14
 
-**Stage 6 多端 · 估算完成 86%（6/7 项）。正式验收 BLOCKED，缺第二台真实设备及完整双机采集。** Stage 5 数据评测 100%（9/9 项），正式通过。 Stage 4 感知闭环在直道仿真范围内通过。 依用户指令，排期先假定 Stage 3 双设备通过。Stage 3 车辆与显示证据仍为 88%（7/8 项），正式状态 BLOCKED。 Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-32。原始锚点 b476d6f。本轮恢复标签 codex/pre-resume-7262af0。
+**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261214-33。原始锚点 b476d6f。本轮恢复标签 codex/pre-engines-6bcced6。
 
 ## 每次总结的百分比
 
 按 [tests/stage.mjs](../tests/stage.mjs) 当前阶段的验收指标等权统计，有可复现实测或指定仿真且达到原阈值才计一项，未测和失败计零。百分比按已达标项数除以总项数四舍五入取整，表示阶段内证据覆盖，不估算工时。正式套件及历史回归全通过才记 100%。每次总结说明阶段名称、分子、分母、百分比、正式状态和缺项。Stage 0 用完整基线套件判定。
 
+- Stage 7 已有两个实跑后端的坐标往返、时钟、三次断开、浏览器回退四项证据。两端各运行两轮 1000 步，第三端仍未测，故后端数和三端步数均不计。见[引擎复跑与负例](BENCHMARK.md#stage-7-引擎)。
 - Stage 6 单机已计入 6 次断网启动、3 次重新配对、1203 步、摘要差异 0、丢指令 0、混版 0。6/7 按约定取 86%。见[本轮多端测试](BENCHMARK.md#stage-6-多端)。
 - Stage 5 已计入 120 个实采片段、3 组、授权缺失和切分交叉均为零、40 对同帧坐标配准、40 段测试、有限 ADE 与 FDE、复跑差为零。见[实采轨迹评测](BENCHMARK.md#stage-5-数据评测)。不含真实车载相机标定。
 - Stage 4 已计入 48 个场景、48 对真值扰动、0 次越权读取、至少 2 种预测模式、6 个候选、两秒首选与匀速末点误差比 0.892991、接触 0、闯红 0、保护代停 0。九项门槛无缺项。见[直道闭环与上海旁路](BENCHMARK.md#stage-4-感知闭环)。未验证上海主行程接管、实际传感器标定及实车安全。
@@ -15,12 +16,17 @@
 ## 下次收到“继续”
 
 1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run turn-traffic、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
-2. 重跑 `pnpm run stage 4` 和 `pnpm run turn-yield`。Stage 4 达到原仿真门槛，后续可扩展弯道、遮挡恢复、横向控制与路口接管。保留[原行人失败](perception-first.json)、[上海预测退化](perception-city-first.json)及[当前最差窗口](perception-city.json)。先核对行人误差和上海种子 2435346581 步 56，再在新样本上对照。Stage 5 已完成。首次用 `pnpm run dataset-fetch`，本机已有校验通过的原始数据，用 `pnpm run stage 5`。接着执行 `pnpm run session`。优先核实 Stage 6 第二台真实设备，按验收页做独立安装、断网和重连测试。按[现场采集](BENCHMARK.md#现场采集)比对两端记录。条件不具备时先复跑下方冻结及缓存压力测试，下一步验证多标签同时升级与修复、下载中断续补、恢复记录冲突及浏览器关闭重启，另做跨浏览器摘要对照。保留同机与实物的证据边界。更新缓存版本时同步改 session-link.js，预缓存文件定稿后运行 node build-journal.cjs 重算离线发布摘要。
-3. Stage 3 双设备按假设不阻塞后续开发，正式补证时核实第二台真实设备。用 `pnpm run pair` 或根目录「Stage3 双设备测试.command」在本机生成限时链接。第二台设备须在同一可信局域网，使用浏览器扫码并按提示完成 10 次试听。用 `pnpm run pair-check` 仅能在单机核查流程。实测时须核实设备独立性，并在同一次正式采集中取得车辆、镜面、音频、主画面 P95、持续循环和设备数。只有具备完整实测条件才接入 tests/stage-3.mjs。不能读旧结果填门槛。
+2. 重跑 `pnpm run stage 4` 和 `pnpm run turn-yield`。Stage 4 达到原仿真门槛，后续可扩展弯道、遮挡恢复、横向控制与路口接管。保留[原行人失败](perception-first.json)、[上海预测退化](perception-city-first.json)及[当前最差窗口](perception-city.json)。先核对行人误差和上海种子 2435346581 步 56，再在新样本上对照。Stage 5 已完成。首次用 `pnpm run dataset-fetch`，本机已有校验通过的原始数据，用 `pnpm run stage 5`。接着执行 `pnpm run session`。按用户要求暂跳过 Stage 3 和 Stage 6 双机实测，不改原统计。若修改预缓存资源，同步提升 offline-worker.js 与 session-link.js 的版本，最后用 node build-journal.cjs 重算摘要。
+3. 优先按[本机复现](BENCHMARK.md#本机复现)执行 `pnpm run engines` 和 `pnpm run stage 7`。核实是否已有可用专用 CARLA 环境。只有真实客户端和本机独占服务端均就绪才启用 DRIVE_CARLA=1。验证世界时钟、IMU、位姿、断连和释放，保留首个失败。缺环境时继续做 SUMO 弯道和路口、检查点重连、适配器进程异常退出恢复及故障结果导出，保留直道固定样本。
 4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。下一步验证自车停稳后对向车清空、近距遮挡和末弯原位置可达性。继续核查真实端到端音画时差、长时间资源压力、不预读未来的黄灯控制与坡道能耗。
 5. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
-## 本轮多端
+## 本轮引擎
+
+- 公开驾驶台「自动测试 → 引擎对照」可从真实软件的仿真检查点续算。通过 `pnpm run engine-lab` 打开终端打印的地址，另可接入本机实时实验。两者均不接管主行程。
+- [最新报告](engines-20261214.json)和[第一轮结果](engines-v1.json)分别留存。CARLA 未运行。浏览器只使用最后确认的状态，服务端前进到 908 而回执丢失时从 903 续算。
+
+## 上轮多端
 
 - [后台冻结、刷新恢复与缓存修复](BENCHMARK.md#stage-6-冻结刷新和缓存修复)见 `node tests/session.mjs --resume` 和 `node tests/cache-repair.mjs --stress`。当前可选择保留标签页定位队列，刷新后需手动恢复和重新交换连接码。自检面板可联网补齐同版文件。保留焦点模拟超时和克隆响应流的间歇性中止记录。
 - 仅单机 Chrome，未验证手机真实切网、系统驱逐、后台强杀或双机。沿用原阶段计数。

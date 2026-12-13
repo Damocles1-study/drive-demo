@@ -49,7 +49,7 @@ try{
     await ctx.setOffline(value)
     await p.waitForFunction(value=>navigator.onLine!==value,value)
   }
-  await check(/51 项离线文件校验通过/,'peerCheck')
+  await check(new RegExp(files.length+' 项离线文件校验通过'),'peerCheck')
   assert.ok(await remove('session-link.js'))
   await offline(true)
   await check(/文件数量异常/,'peerCheck')

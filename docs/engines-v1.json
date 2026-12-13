@@ -1,0 +1,67 @@
+{
+  "scenario": "bench-1",
+  "seed": 20261213,
+  "dtUs": 200000,
+  "browser": "159.0.8154.58",
+  "caps": {
+    "python": true,
+    "sumo": true,
+    "carla": false,
+    "carlaClient": false,
+    "dtUs": 200000
+  },
+  "negativeChecks": 8,
+  "runs": [
+    {
+      "backend": "python",
+      "version": "3.12.16",
+      "ticks": 1000,
+      "sha256": "fe90e809194b7cf0775ac4c98209b713b9d4d4705bfc777cd7288717b0992725",
+      "cars": 1,
+      "roundTripErrorM": 2.842170943040401e-14,
+      "clockErrors": 0,
+      "referenceDriftM": 2.2527230491004648e-12
+    },
+    {
+      "backend": "sumo",
+      "version": "SUMO 1.29.0",
+      "ticks": 1000,
+      "sha256": "caf33d777e56223d9871c1686c266bac493785e8c752e7bc97698620522c8488",
+      "cars": 4,
+      "roundTripErrorM": 1.1368683772161603e-13,
+      "clockErrors": 0,
+      "minGapM": 6.565204545327925
+    }
+  ],
+  "interruptions": [
+    {
+      "backend": "python",
+      "confirmed": 317,
+      "external": 317,
+      "localEnd": 367,
+      "lostReply": false
+    },
+    {
+      "backend": "sumo",
+      "confirmed": 615,
+      "external": 615,
+      "localEnd": 665,
+      "lostReply": false
+    },
+    {
+      "backend": "sumo",
+      "confirmed": 903,
+      "external": 908,
+      "localEnd": 953,
+      "lostReply": true
+    }
+  ],
+  "metrics": {
+    "backends": 2,
+    "ticksPerBackend": 1000,
+    "roundTripErrorM": 1.1368683772161603e-13,
+    "clockErrors": 0,
+    "disconnects": 3,
+    "fallbackFailures": 0
+  }
+}

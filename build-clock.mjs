@@ -3,7 +3,7 @@ import {build} from 'vite'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 
-for(const [file,name] of [['playback','DrivePlayback'],['chunks','DriveChunks'],['lanes','DriveLanes'],['vehicle','DriveVehicle'],['perception','DrivePerception'],['perception-lab','PerceptionLab']]){
+for(const [file,name] of [['playback','DrivePlayback'],['chunks','DriveChunks'],['lanes','DriveLanes'],['vehicle','DriveVehicle'],['engine','DriveEngine'],['perception','DrivePerception'],['perception-lab','PerceptionLab']]){
   const entry='src/'+file+'.ts',path=file+'.js'
   const result=await build({
     configFile:false,logLevel:'error',publicDir:false,

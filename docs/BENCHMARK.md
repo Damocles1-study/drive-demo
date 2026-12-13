@@ -653,3 +653,38 @@ node tests/perception-city.mjs --first
 
 - `node tests/session.mjs --resume --focus-control` 保留自动焦点模拟。最初两次等待对端断开均在 12 秒超时，标签页仍为 visible，未收到 freeze。改用独立 Chrome 进程和 noDefaults 后，默认下载事件等待又超时 30 秒。现按浏览器的下载完成事件读取该临时目录下的文件。仍逐项核对八份导出。
 - 早期用克隆响应流核对文件后返回原流。两次在重新配对途中刷新失败，分别缺 createRoadside、createDriveChecks，后一次记录到 drive-checks.js 和 district.js 请求被中止。保留 `node tests/cache-repair.mjs --stress --stream-control` 对照，本机第 11 次刷新捕获 street-kit.js 的 net::ERR_ABORTED，退出 1。故障间歇出现，不能据此确定浏览器内部根因。当前直接返回已校验字节，压力测试同时检查脚本请求中止、页面异常和完整预演。
+
+## Stage 7 引擎
+
+2026-12-14，恢复点 6bcced6，缓存 33。**Stage 7 引擎估算完成 67%（4/6 项），正式验收 BLOCKED。** [完整复跑记录](engines-20261214.json)含源文件哈希、逐后端轨迹摘要、断连步号和浏览器版本。[首轮记录](engines-v1.json)与公开样本保留。两次均用同一台 Apple Silicon Mac，运行 Chrome 159、Python 3.12.16 和 SUMO 1.29.0。
+
+|原指标|当轮证据|计入|
+|---|---|---|
+|三个真实适配器|Python、SUMO 实跑。缺 CARLA|否|
+|每个后端至少 1000 步|已有两端各两轮 1000 步，重复轨迹摘要一致。报告中最小步数只统计已跑后端，三端证据不全|否|
+|坐标往返误差 ≤ 0.01 m|已测最大 1.137 × 10⁻¹³ m|是|
+|时钟错误 0|逐步核对运行编号、原生时间和 200000 微秒步长，错误 0|是|
+|至少三次断开|Python 第 317 步、SUMO 第 615 和 903 步|是|
+|浏览器回退失败 0|三次均先暂停，确认后分别续算至 367、665、953 步，失败 0|是|
+
+- Python 与浏览器参考计算最大位置差 2.253 × 10⁻¹² m。SUMO 四车最小纵向净距 6.565 m。第 903 步后让服务端先处理五步再丢弃响应，服务端快照为 908，浏览器仍从 903 续算。另实测面板 25 步断网、暂停与回退，主行程游标未变。
+- 13 项拒绝测试包括错序、重复、跨会话、无效批次、错误时钟、非有限速度、坐标偏差和 IMU 错帧。[五项 Python 替身测试](../tests/engine-contract.py)覆盖时钟与坐标、启动失败恢复设置、碰撞清理、外部抢步与已占用世界。均不计 CARLA 实跑。
+- 公开入口「自动测试 → 引擎对照」从第 415 步独立复算 50 步。10 秒时 Python 速度差显示 0.000 m/s，SUMO 尾车差 1.258 m/s。1440 和 390 像素视口离线核对 51 个采样点、游标、无横向溢出和无本机引擎请求。首次本机服务测试等待离线控制器 30 秒超时，保留 `ENGINE_DEBUG=1 pnpm run engines` 排查路径。增加本机服务请求排队容量后复跑通过，首次原因未确定。
+- `pnpm test`、contract、stage 1、stage 2、stage 4、stage 5、vehicle、motion、turns、envelope、amber、turn-yield（含 turn-traffic）、engines、`node tests/cache-upgrade.mjs 6bcced6 --faults`、`node tests/cache-repair.mjs` 通过。缓存 32 → 33 混版拒绝，新旧页可离线运行，清空后修复 54 项。按指令跳过多设备实测。
+
+### 本机复现
+
+工作区已有 Git 忽略的 .private/engines 环境。新环境用 Python 3.12、Node 24、pnpm 11 和 Chrome。项目根目录执行以下命令，首次三行用于安装。
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts
+python3 -m venv .private/engines
+.private/engines/bin/python -m pip install -r engines/requirements.txt
+pnpm run engines
+pnpm run stage 7
+pnpm run engine-lab
+```
+
+`pnpm run engines` 检验可用后端和网页，至少需 Python 和 SUMO。用 `DRIVE_PYTHON` 指定其他解释器。`pnpm run stage 7` 每次重新采集，未接入三端时退出 2。实验服务会打印仅本机可用的地址。访问该地址的「自动测试 → 引擎对照 → 本机直连实验」，选择引擎、接入并推进，可手动暂停，选择从确认步续算。结束后 Ctrl+C 停止服务。
+
+CARLA 路径待实跑。准备同版本 0.9.16 的客户端和独占本机服务端（127.0.0.1:2000），使用空闲异步世界，地图需有至少 85 m 近直平路。安装客户端后以 `DRIVE_CARLA=1 pnpm run stage 7` 启用。该模式暂时变更世界时钟，创建一辆车、IMU 和碰撞传感器。应核对 1000 会话步、4000 世界步以及每步观测、轨迹、断开、回退、对象清理和原设置恢复。未测项不以替身或已有 JSON 填充。
