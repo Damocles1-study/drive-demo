@@ -137,3 +137,11 @@
 ### 换挡等待与独立交通副本
 
 `DriveVehicle.holdShifts(path,ticks)` 返回新数组，插入的帧带 waiting，沿用前帧状态和方向。`oppositeOverlap(p,width,exit)` 只判几何重叠。[副本报告](turn-traffic.json)中 rows.tick 为主时钟起算步，runs 为原周边交通，challenges 为分别添加的单个合成对象。hold 为每次换挡加时步数。segments 的 from、to、nearest.tick，firstOpposite、passes 和 requests 按主时钟绝对步号；findings 与 jumps 从分叉步 0 起算。close 为中心距不超过 10 m 的对象帧数，yields 为 target、crossWait 或 yieldTo 指向自车的对象帧数，含跟驰。nearest.metres 为中心距离。forward、reverse 与 maxStationStep 分别为前进、倒车后轴路程和最大查询里程变化，单位米。opposite 计重叠帧，rightOfWay 为 null 表示未知。
+
+### 末弯复算对照和设备测量
+
+[退回对照](turn-walk.json)、[自车制动](turn-yield.json)、[停稳让行](turn-cooperate.json)沿用原副本结构。各含 36 组，每组 runs 为原交通两种等待，challenges 分别加一名来车、行人 A、行人 B，各自两种等待。summary 仅统计 144 次行人复算，contacts 含未决，reverseBrakes 为至少一次倒车制动的复算数。timeout 指累计 100 步后仍需等行人。interventions 中 tick 是主时钟步号，direction 为 1 或 −1，action 为 brake 或 wait。首组及失败记录保留所有分段和等待明细，其余仅保留制动明细，waits 和 yields 分别为自车等行人步数、其他参与者针对自车的决策帧数。
+
+turn-examples.js 的每组是两条独立分支。trace 每帧依次为相对折点东、南坐标（米）、航向（弧度）、动作及可选行人东、南坐标。位置保留毫米，角度保留四位小数。start 为起算步号，hit 为独立接触判据的相对首报步号，显示精度不影响原判定。短分支结束后保留末态，仅供阅读。
+
+[设备测量](../tests/device-probe.mjs)的 trials 含步数、横偏平方和及考虑坡道重力后的执行量上下界。gaps 是 rAF 相邻帧毫秒间隔，mirrors 是三镜合成的横坐标与宽度（像素）。audio 包含冻结步号、频谱峰值、期望频率（Hz）、播放与暂停电平（dB）及 onsetMs。后者从绘制调用返回到首次在 Web Audio 分析器中读到超过 0.001 的绝对采样值，220 ms 内未见则为 null。

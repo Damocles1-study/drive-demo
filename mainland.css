@@ -145,3 +145,15 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
  .journalTools label:nth-child(2){grid-row:2;grid-column:1/-1}
  .journalTools select,.journalTools button{padding:0 6px}
 }
+
+#yieldLab{margin:12px 0;padding:10px 0;border-bottom:1px solid var(--rule);font-size:13px}
+#yieldLab summary{cursor:pointer;color:var(--book-blue);font-weight:650}
+#yieldLab p,#yieldLab small{font-size:12px;line-height:1.65}
+#yieldLab label{display:flex;gap:8px;align-items:center;margin:12px 0 8px}
+#yieldLab select{flex:1;min-width:0}
+#yieldViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;text-align:center;line-height:1.8;font-size:12px;color:#21594e}
+#yieldViews div:first-child{color:#923f27}
+#yieldViews canvas{width:100%;height:auto;display:block;border-radius:6px}
+#yieldCursor{display:block;width:100%;margin:0 0 10px;accent-color:#206359}
+#yieldTime{margin-left:auto;font-variant-numeric:tabular-nums}
+@media(max-width:620px){.board #systems:has(#yieldLab[open]){height:auto}}

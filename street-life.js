@@ -530,7 +530,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      if(side<1.8||side>2.5||Math.abs(z-nextZ)>=side)return false;
      return gap>=-half-.8&&gap<=half+.8+v*dt+v*v/(8*grip);
    }
-   if(committed(ego.at,ego.z,ego.v,2.25,1))return '自车';
+   if(!ego.held&&committed(ego.at,ego.z,ego.v,2.25,1))return '自车';
    let blocker;
    for(const a of others)if(a.direction&&(!blocker||a.id<blocker)&&
      committed(a.origin+a.d,a.z,Math.abs(a.speed),DriveChecks.sizes[a.type][0]/2,a.direction))blocker=a.id;
@@ -614,7 +614,16 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    }
    if(traffic&&s.cfg.link!=='loss')reserveBends(previousActors,plans,grip,s.life.requests);
    for(const [i,u] of s.life.users.entries()){
-     const clock=(u.clock||0)+dt;u.clock=clock;
+     let clock=(u.clock||0)+dt;
+     // The independent turn replay can backtrack on the same pedestrian oval.
+     // Only commit a clock step when the corresponding point is accepted.
+     const walking=s.life.turnYield&&u.type==='ped';
+     const priorClock=u.clock||0;
+     if(walking&&u.backSteps>0){
+       clock=priorClock-dt;
+       if(clock*u.v+u.phase<0)clock+=(4*(u.roadside+.25)+2*Math.PI*.65)/u.v;
+     }
+     u.clock=clock;
      if(u.type==='works'){
        const distant=Math.abs(u.d-along)>150;
        if(distant&&!world)continue;
@@ -667,8 +676,8 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
        a.action=a.shift?'调整过街位置':'原位过街';
      }
      if(u.bypass){a.action='施工绕行';a.extra=u.bypass.length-u.bypass.original}
-     if(traffic&&u.type==='ped'&&prior.has(id)&&!u.retreat){
-       const old=prior.get(id),blocked=crossingBlocked(old,z,previousActors,{at:along,z:lane,v:s.v},grip);
+     if(traffic&&u.type==='ped'&&prior.has(id)&&!u.retreat&&!u.backSteps){
+       const old=prior.get(id),blocked=crossingBlocked(old,z,previousActors,{at:along,z:lane,v:s.v,held:s.life.heldForPed},grip);
        if(blocked){
          u.clock-=dt;
          a={...old,d:old.d+old.origin-origin,speed:0,crossWait:blocked};
@@ -744,7 +753,18 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
          if(smooth&&motor)s.life.rejected++;
          continue;
        }
-       if(previous&&DriveChecks.contact(ego,a,2.18)){
+       if(walking&&previous){
+         const c=Math.cos(ego.ang),sn=Math.sin(ego.ang),x=a.x-ego.x,z=a.pz-ego.z;
+         const side=Math.abs(z*c-x*sn),alongBody=Math.abs(x*c+z*sn);
+         if(alongBody<2.25+.6&&side<(s.cfg.body==='suv'?1.025:.96)+.6){
+           u.clock=priorClock;
+           u.backSteps??=Math.ceil(3/(u.v*dt));
+           a={...previous,d:previous.d+previous.origin-origin,speed:0,crossWait:'自车'};
+         }else if(u.backSteps){
+           u.backSteps--;
+           if(!u.backSteps)delete u.backSteps;
+         }
+       }else if(previous&&DriveChecks.contact(ego,a,2.18)){
          a={...previous,d:previous.d+(previous.origin??origin)-origin};if(u.type==='ped')u.clock-=dt;
          if(u.type==='ped'&&!u.retreat)u.retreat={z:previous.z,side:previous.z>lane?1:-1};
        }

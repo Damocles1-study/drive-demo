@@ -2,8 +2,12 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {core,config,read} from './fixture.mjs'
 import {fixedRoutes} from './routes.mjs'
-import {createAudit,searchTurn,auditFootprint,oppositeOverlap,holdShifts} from '../dist/replay.mjs'
+import {createAudit,searchTurn,auditFootprint,oppositeOverlap,holdShifts,integrate} from '../dist/replay.mjs'
 
+import {giveWay} from './turn-yield.mjs'
+const clips=process.argv.includes('--clips')?[]:null
+const mode=['cooperate','yield','walk'].find(name=>process.argv.includes('--'+name))??'original'
+const guarded=mode==='yield'||mode==='cooperate'
 const {createRelay}=core(),route={...fixedRoutes()[0],continuous:true}
 const source=JSON.parse(read('docs/envelope.json'))
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex')
@@ -38,13 +42,30 @@ function replay(r,best,width,grip,hold,challenge){
     return {forward:origin+q.d,reverse:origin+q.reverse,offset:q.offset}
   })
   const nearLines=life.signals.filter(q=>q.edge.id===exit.id||q.edge.id===entry.id&&q.d>=s.d-5)
-  const previous=new Map()
+  const previous=new Map(),interventions=[]
+  const begin=s.d-entry.len
+  const ratio=(exit.len-2.35-begin)/(best.frames.at(-1).distance-2*best.reversed)
+  if(mode!=='original')s.life.turnYield=true
+  function locate(p){
+    if(mode==='original')return project(N,p)
+    const station=begin+ratio*(forward-reverse)
+    const e=station<0?entry:exit,d=station<0?entry.len+station:station
+    assert.ok(d>=0&&d<=e.len)
+    const q=N.sample(e,d)
+    return {e,d,lat:(p.z-q.z)*Math.cos(q.ang)-(p.x-q.x)*Math.sin(q.ang)}
+  }
   let forward=0,reverse=0,switches=0,opposite=0,firstOpposite=null,maxStationStep=0
   const relative=()=>s.id===exit.id?s.d:s.d-entry.len
+  const trace=[]
   function sample(stage){
     const tick=start+samples.length,p=r.Trip.pose(s),actors=s.actors.concat(s.life.outside)
     assert.ok(Math.abs(s.t*5-tick)<1e-7)
     audit.add({p,actors,cfg:s.cfg,mode:stage})
+    if(clips&&hold===5&&challenge?.type==='ped'){
+      const a=actors.find(a=>a.id==='过街行人43')
+      const pos=(x,z)=>[+(x-strip.x).toFixed(3),+(z-strip.z).toFixed(3)]
+      trace.push([...pos(p.x,p.z),+p.ang.toFixed(4),stage,...(a?pos(a.x,a.pz):[])])
+    }
     samples.push({p,t:s.t,id:exit.id,d:0})
     if(segments.at(-1)?.stage!==stage)
       segments.push({stage,from:tick,to:tick,opposite:0,close:0,yields:0,nearest:null})
@@ -85,9 +106,13 @@ function replay(r,best,width,grip,hold,challenge){
     // braking credit while reversing. The audit still uses actual poses.
     if(s.gear==='R')s.v=0
     const note=(value,action)=>requests.push({tick:Math.round(s.t*5),value,action})
+    if(mode==='cooperate'){
+      if(stage==='yield')assert.equal(frame.state.v,0)
+      s.life.heldForPed=stage==='yield'
+    }
     life.apply(s,N.byId[s.id],{stop:note,limit:note},s.lat,prior,grip)
     const {v,steer,...p}=frame.state
-    const {e,d,lat}=project(N,p)
+    const {e,d,lat}=locate(p)
     Object.assign(s,{id:e.id,d,lat,v,steer,gear:frame.direction===1?'D':'R'})
     s.motion.p={h:0,...p}
     maxStationStep=Math.max(maxStationStep,Math.abs(relative()-station))
@@ -95,11 +120,31 @@ function replay(r,best,width,grip,hold,challenge){
   }
   sample('approach')
   const path=holdShifts(best.frames,hold)
+  let waits=0
+  const up=1.8*({front:.93,rear:.86,all:1}[s.cfg.drive]),down=4.6*grip*(s.cfg.body==='suv'?.92:1)
   for(let i=1;i<path.length;i++){
+    if(guarded){
+      const event=giveWay(path,i,s.actors,width,up,down)
+      if(event){
+        const tick=start+samples.length
+        interventions.push({tick,...event,direction:path[i].direction})
+        if(event.action==='wait'){
+          if(++waits>100){interventions.pop();break}
+          advance(path[i-1],'yield')
+          i--
+          continue
+        }
+      }
+    }
     const a=path[i-1],b=path[i]
     if(a.direction!==b.direction){
       assert.equal(a.state.v,0)
       switches++
+    }
+    if(guarded){
+      const actual=integrate(a.state,{direction:b.direction,grade:0,angle:b.state.steer,target:b.state.v},up,down)
+      for(const k of ['x','z','ang','steer','v'])assert.ok(Math.abs(actual.state[k]-b.state[k])<.0001,k)
+      assert.ok(Math.abs(b.distance-a.distance-actual.distance)<1e-7)
     }
     const distance=b.distance-a.distance
     assert.ok(distance>=0)
@@ -111,16 +156,31 @@ function replay(r,best,width,grip,hold,challenge){
     advance(b,stage)
   }
   assert.equal(s.v,0)
-  assert.ok(Math.abs(s.steer)<1e-8)
-  assert.equal(switches,2)
-  assert.ok(Math.abs(reverse-best.reversed)<1e-8)
+  if(waits<=100){
+    assert.ok(Math.abs(s.steer)<1e-8)
+    assert.equal(switches,2)
+    assert.ok(Math.abs(reverse-best.reversed)<1e-8)
+    assert.ok(Math.abs(forward+reverse-best.frames.at(-1).distance)<1e-8)
+  }
   assert.equal(s.km,r.state.km)
   // Keep the audit window at the corner for the entire manoeuvre.
   const sweep=auditFootprint(N.roads,life.signals,life.phase,samples,width)
   const {frames,steps,jumps,unknown,findings}=audit.report()
-  assert.equal(frames,best.frames.length+hold*switches)
+  if(trace.length){
+    const ref=JSON.parse(read(mode==='original'?'docs/turn-traffic.json':'docs/turn-'+mode+'.json'))
+      .rows.find(row=>row.body===s.cfg.body&&row.drive===s.cfg.drive&&row.weather===s.cfg.weather)
+      .challenges.find(c=>c.user.offset===challenge.offset).trials[1]
+    assert.equal(frames,ref.frames)
+    assert.deepEqual(findings,ref.findings)
+    assert.equal(waits>100,!!ref.timeout)
+    const road=N.sample(entry,entry.len)
+    clips.push({mode,body:s.cfg.body,offset:challenge.offset,start,width,trace,
+      roads:[[road.ang,-entry.len,entry.sections.at(-1).width],[strip.ang,exit.len,section.width]],
+      hit:findings[0]?.tick,timeout:waits>100})
+  }
+  if(!guarded)assert.equal(frames,best.frames.length+hold*switches)
   assert.deepEqual(unknown,[])
-  return {hold,frames,steps,forward,reverse,maxStationStep,opposite,firstOpposite,
+  return {...(mode==='original'?{}:{interventions,timeout:waits>100}),hold,frames,steps,forward,reverse,maxStationStep,opposite,firstOpposite,
     localSignals:nearLines.length,egoCorners:sweep.corners,egoRed:sweep.red,egoYellow:sweep.yellow,passes,requests,
     rejected:s.life.rejected-r.state.life.rejected,findings,jumps,segments}
 }
@@ -145,24 +205,63 @@ function fork(row){
   const before=structuredClone(s)
   const runs=[0,5].map(hold=>replay(r,best,width,grip,hold))
   const challenges=[]
-  if(weather==='soft'&&body==='sedan'&&drive==='front'){
+  if(mode!=='original'||weather==='soft'&&body==='sedan'&&drive==='front'){
     // Synthetic users are not part of the original fixture or counted as baseline runs.
     for(const user of [{type:'car',delay:20},{type:'ped',offset:-3,phase:11},{type:'ped',offset:5,phase:10}]){
       const trials=[0,5].map(hold=>replay(r,best,width,grip,hold,user))
       challenges.push({user,trials})
       console.error(user,trials.map(t=>[t.findings,t.segments.reduce((n,p)=>n+p.yields,0)]))
     }
-    assert.ok(challenges[0].trials.every(t=>t.segments.some(p=>p.yields)))
+    if(mode==='original')assert.ok(challenges[0].trials.every(t=>t.segments.some(p=>p.yields)))
     const hit=challenges[1].trials[1].findings[0]
-    assert.ok(hit.ids.includes('自车')&&hit.types.includes('ped')&&!hit.jump&&hit.tick===102)
+    if(mode==='original')assert.ok(hit.ids.includes('自车')&&hit.types.includes('ped')&&!hit.jump&&hit.tick===102)
   }
   assert.deepEqual(s,before)
   console.error(body,drive,weather,inside.tick,runs.map(x=>[x.frames,x.opposite,x.findings.length,x.requests.length]))
   return {body,drive,weather,tick:inside.tick,runs,challenges}
 }
 assert.equal(source.rows[0].inside.tick,3502)
-const rows=source.rows.map(fork)
-assert.equal(rows.length,36)
-const result={route:0,input:source.input,rightOfWay:null,rows}
-if(process.argv.includes('--collect'))console.log(JSON.stringify(result,null,2))
-else assert.deepEqual(result,JSON.parse(read('docs/turn-traffic.json')))
+if(clips){
+  for(const r of source.rows){
+    if(r.weather==='soft'&&(r.body==='sedan'&&r.drive==='front'&&mode!=='yield'||
+       r.body==='suv'&&r.drive==='all'&&mode!=='original'))fork(r)
+  }
+  console.log(JSON.stringify(clips))
+}else verify()
+
+function verify(){
+  const rows=source.rows.map(fork)
+  assert.equal(rows.length,36)
+  if(mode!=='original'){
+    for(const row of rows){
+      for(const t of [...row.runs,...row.challenges.flatMap(c=>c.trials)]){
+        // Keep detailed phase traces for the initial examples and all failures.
+        if(mode==='cooperate'){
+          assert.ok(!t.timeout&&t.maxStationStep<=2.05)
+          assert.deepEqual(t.findings,[])
+          assert.deepEqual(t.jumps,[])
+          assert.equal(t.rejected,0)
+        }
+        if(row!==rows[0]&&!t.findings.length&&!t.jumps.length&&!t.timeout){
+          t.yields=t.segments.reduce((n,s)=>n+s.yields,0)
+          delete t.segments
+          const events=t.interventions
+          t.interventions=events.filter(e=>e.action==='brake')
+          t.waits=events.filter(e=>e.action==='wait').length
+        }
+      }
+    }
+  }
+  const result={route:0,input:source.input,rightOfWay:null,rows}
+  if(mode!=='original'){
+    const trials=rows.flatMap(r=>r.challenges.slice(1).flatMap(c=>c.trials))
+    const stats={mode,trials:trials.length,contacts:trials.filter(t=>t.findings.length).length,
+      timeouts:trials.filter(t=>t.timeout).length,jumps:trials.filter(t=>t.jumps.length).length,
+      reverseBrakes:trials.filter(t=>t.interventions.some(e=>e.action==='brake'&&e.direction<0)).length}
+    if(mode==='cooperate')assert.ok(stats.reverseBrakes>0)
+    console.error(stats)
+    result.summary=stats
+  }
+  if(process.argv.includes('--collect'))console.log(JSON.stringify(result,null,mode==='original'?2:0))
+  else assert.deepEqual(result,JSON.parse(read(mode==='original'?'docs/turn-traffic.json':'docs/turn-'+mode+'.json')))
+}

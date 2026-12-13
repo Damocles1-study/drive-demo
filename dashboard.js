@@ -780,3 +780,63 @@
   window.updateCockpit=update;
   const legacy=new URLSearchParams(location.search).get('lab');open(({braking:'systems',junction:'perception',journey:'audit'})[legacy]||'');
 })();
+
+// Frozen examples have their own time axis. No writes to the driving clock.
+;(()=>{
+  const cursor=$('yieldCursor'),choose=$('yieldCase'),event=$('yieldEvent');
+  const labels={approach:'起点',forward:'前进',reverse:'倒车',waitR:'等待倒挡',waitD:'等待前进挡',
+    steerD:'静止转向',steerR:'静止转向',stop:'停稳',yield:'停车让行'};
+  function render(clip,tick,canvas,info,center){
+    const i=Math.min(tick,clip.trace.length-1),[x,z,yaw,stage,px,pz]=clip.trace[i];
+    const hit=clip.hit===i,done=i===clip.trace.length-1;
+    info.textContent=done?(clip.timeout?'等待超时':'已停稳'):labels[stage]+(hit?' · 接触':'');
+    const g=canvas.getContext('2d');
+    g.setTransform(1,0,0,1,0,0);g.fillStyle='#e3ded0';g.fillRect(0,0,320,320);
+    g.translate(160,160);g.scale(21,21);g.translate(-center[0],-center[1]);
+    for(const [a,d,w] of clip.roads){
+      g.save();g.rotate(a);g.fillStyle='#fffdf6';g.fillRect(0,-w/2,d,w);
+      if(d>0){
+        g.fillStyle='#f7e5d8';g.fillRect(0,-w/2,d,w/2);
+        g.strokeStyle='#b5906b';g.lineWidth=.06;g.setLineDash([.55,.35]);
+        g.beginPath();g.moveTo(0,0);g.lineTo(d,0);g.stroke();
+      }
+      g.restore();
+    }
+    g.beginPath();g.strokeStyle='#739b99';g.lineWidth=.11;
+    for(const [cx,cz] of clip.trace.slice(0,i+1))g.lineTo(cx,cz);
+    g.stroke();
+    g.save();g.translate(x,z);g.rotate(yaw);
+    g.fillStyle=hit?'#a53024':'#1b5763';
+    g.fillRect(-2.25,-clip.width/2,4.5,clip.width);
+    g.fillStyle='#fff1be';g.fillRect(.62,-.73,.64,1.46);
+    g.restore();
+    if(px!==undefined){
+      g.beginPath();g.arc(px,pz,.32,0,2*Math.PI);
+      g.fillStyle='#da6b1e';g.fill();g.lineWidth=.09;g.strokeStyle='#782f13';g.stroke();
+      if(hit){
+        g.beginPath();g.arc(px,pz,.64,0,2*Math.PI);g.lineWidth=.15;g.strokeStyle='#ae2112';g.stroke();
+      }
+    }
+  }
+  function select(){
+    const [before,after]=turnExamples[choose.selectedIndex];
+    const marker=before.hit??before.trace.length-1;
+    $('beforeTitle').textContent=before.timeout?'双方等待':'原始轨迹';
+    event.textContent=before.timeout?'回到超时帧':'回到首次接触';
+    $('yieldStatus').textContent='第 '+(before.start+marker)+' 步，'+(before.timeout?'原让行策略累计等待 20 秒后超时。':'原轨迹首次检出车人接触。')+
+      '右侧在 '+((after.trace.length-1)*.2).toFixed(1)+' 秒停稳，未检出接触。';
+    cursor.max=Math.max(before.trace.length,after.trace.length)-1;
+    cursor.oninput=()=>{
+      const tick=+cursor.value;
+      $('yieldTime').textContent=(tick*.2).toFixed(1)+' 秒 · 第 '+(before.start+tick)+' 步';
+      const a=before.trace[Math.min(tick,before.trace.length-1)],b=after.trace[Math.min(tick,after.trace.length-1)];
+      const center=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      render(before,tick,$('yieldBefore'),$('beforeAction'),center);
+      render(after,tick,$('yieldAfter'),$('afterAction'),center);
+    };
+    event.onclick=()=>{cursor.value=marker;cursor.oninput()};
+    event.onclick();
+  }
+  choose.onchange=select;
+  $('yieldLab').ontoggle=()=>{if($('yieldLab').open)select()};
+})();

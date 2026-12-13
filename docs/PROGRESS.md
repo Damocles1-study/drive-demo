@@ -1,6 +1,6 @@
 # 接续进度 · 2026-12-13
 
-**Stage 3 车辆与显示 · 估算完成 88%（7/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-26。原始锚点 b476d6f。本轮恢复标签 codex/pre-turn-traffic-cdc26b3。
+**Stage 3 车辆与显示 · 估算完成 88%（7/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-27。原始锚点 b476d6f。本轮恢复标签 codex/pre-guarded-turn-1f3fb0e。
 
 ## 每次总结的百分比
 
@@ -12,11 +12,15 @@
 ## 下次收到“继续”
 
 1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run turn-traffic、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
-2. 下一步从[独立交通副本](turn-traffic.json)的晴天前驱轿车第 3502 步分叉。复现两名合成行人的倒车、换挡接触和第 3618 步位置跳变。先检查行人退回与环路重入，再对照不跳变的交通查询里程、倒车前让行和中途制动。保留原失败与无解候选。复核对向车等待与放行、路权未知和近场遮挡。后续推进不预读未来的黄灯控制与坡道能耗。
-3. 继续补第二台真实设备、端到端音画时差与更长资源压力。仅在能完整实测时接入 tests/stage-3.mjs。
+2. 优先核实第二台真实设备。用 `pnpm run pair` 或根目录「Stage3 双设备测试.command」在本机生成限时链接。第二台设备须在同一可信局域网，使用浏览器扫码并按提示完成 10 次试听。用 `pnpm run pair-check` 仅能在单机核查流程。实测时须核实设备独立性，并在同一次正式采集中取得车辆、镜面、音频、主画面 P95、持续循环和设备数。只有具备完整实测条件才接入 tests/stage-3.mjs。不能读旧结果填门槛。
+3. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。下一步验证自车停稳后对向车清空、近距遮挡和末弯原位置可达性。继续核查真实端到端音画时差、长时间资源压力、不预读未来的黄灯控制与坡道能耗。
 4. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
 ## 本轮证据与边界
+
+- [行人对照与设备配对](BENCHMARK.md#stage-3-末弯行人让行与设备配对)保留 20 次接触和 6 次超时。协同副本的 144 次行人复算未检出接触、跳变或超时。驾驶台新增三组独立反例回放。主驾驶未接管。局域网测量入口已做同机自测，实际只计一台设备。
+
+## 上轮换挡与交通
 
 - [急弯换挡与周边交通](BENCHMARK.md#stage-3-急弯换挡与周边交通)覆盖 36 组各两次独立副本。原交通无近距交互，各组均出现对向半幅重叠。新增两种合成行人，四次复算都有接触。页面可切换换挡等待和查看半幅重叠，不接管主驾驶。原日志保留，按日期和任务折叠展示。
 

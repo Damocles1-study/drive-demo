@@ -32,3 +32,5 @@ Stage 3 车辆与显示当前估算完成 **88%（7/8 项）**。以[进度页](
 「车身系统 → 急弯试算」可切换到上海示例，比较只前进、允许倒车以及两种停车目标。候选只作独立复算。用 `pnpm run envelope`、`pnpm run amber` 和 `pnpm run lifecycle` 复现[末弯几何、黄灯与持续资源测试](docs/BENCHMARK.md#stage-3-急弯候选与持续资源测试)。
 
 在「车身系统 → 急弯试算」可以比较每次换挡加时 1 秒前后的对向半幅重叠。用 `pnpm run turn-traffic` 复现[独立交通副本与行人接触](docs/BENCHMARK.md#stage-3-急弯换挡与周边交通)。页底日志按日期和任务切换，首次展开显示最早命令。
+
+「车身系统 → 急弯让行 · 行人反例回放」展示三组同一时刻的车人对照。用 `pnpm run turn-yield` 复算[反例与让行](docs/BENCHMARK.md#stage-3-末弯行人让行与设备配对)。Stage 3 车辆与显示仍为 88%（7/8 项），正式验收缺第二台真实设备。用 `pnpm run pair-check` 在同机验证测量流程，或运行 [Stage3 双设备测试.command](Stage3%20双设备测试.command) 生成一次性局域网链接供第二台设备实测。配对采集与正式验收的区别见[进度](docs/PROGRESS.md)。

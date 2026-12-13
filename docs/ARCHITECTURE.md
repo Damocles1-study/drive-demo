@@ -67,3 +67,7 @@ WebGL 丢失和恢复监听只在持久画布注册一次。丢失时暂停、�
 缓存 25，恢复标签 `codex/pre-envelope-fb3ab59`。在 vehicle.js 中一并发布 [急弯搜索](../src/envelope.ts)，借用原积分器。车身系统中的独立曲线与滑块只读 frameIndex()。切换示例才由 Routes.offline 创建固定上海路线并重设行程参数。定位按钮显式跳转到起算帧，切路或重算清空结果与旧滑块回调。搜索结果不进入主行程、检查点、导出或交通控制。
 
 缓存 26，恢复标签 `codex/pre-turn-traffic-cdc26b3`。独立急弯面板与测试复用 vehicle.js 的换挡等待及对向半幅判定。动态交通复核仅在测试端克隆分叉状态运行。日志仍由 build-journal.cjs 发布原五字段。planner-ui.js 仅在展示层按日期与相邻任务合并单纯的启动命令，每次展开回到最早一项，只渲染当前项。页面打开及 pageshow 收起。
+
+缓存 27，恢复标签 `codex/pre-guarded-turn-1f3fb0e`。末弯交通仅在独立副本通过 life.turnYield 与 life.heldForPed 启用。页面只读 [turn-examples.js](../turn-examples.js) 的三组冻结对照，独立游标不写主时钟。由 `node tests/turn-clips.mjs --write` 重算并生成；不加参数逐字核对，仍须单独验证完整报告。预缓存增加此脚本。
+
+[同机与配对测试](../tests/pair-device.mjs)和 [本机离线测试](../tests/cockpit.mjs)共用同一浏览器函数。配对时只在选定局域网地址临时提供公开页面资源、固定配置和测试脚本。随机路径、首个来源地址、同源请求和本轮挑战均需匹配。正式配对模式拒绝本机地址。默认不在发布站点开放接收端，临时结果、二维码均位于 Git 忽略的 .bench。测试端不读取已有报告充当实时设备。
