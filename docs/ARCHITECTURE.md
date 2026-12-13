@@ -59,3 +59,7 @@ renderBetween 仅插值自车、参与者、里程与时间。车机轨迹取 ac
 恢复点 `codex/pre-stage3-7a326cd`。build-clock.mjs 另从 src/vehicle.ts 生成 vehicle.js。驾驶台车身系统有独立操纵游标，本段复算只读 frameIndex，重算即清空报告，显式定位时才操作主时钟。三镜首次和失效后全部绘制，播放时间变化时每帧轮换一面。关闭试听或 pagehide 停止并断开节点、关闭 AudioContext。换路复用 renderer。
 
 恢复点 `codex/pre-vehicle-loop-2d528ab`。缓存 23。Worker 也加载 vehicle.js。Trip 可在普通导航中启用 laneFollower。车道表缓存仅属当前仿真实例，切换首条道路对象时重建。实际位姿随状态图恢复，不保存查询函数或采样表。页面、Worker、同步回退、分段与连续预演均共享控制实现。独立教学入口保留原路径执行。
+
+恢复点 `codex/pre-turn-b7eb41f`。缓存 24。终点对准复用 laneFollower 与原执行器，跟踪的剩余转角路程随检查点保存。只读 [auditFootprint](../src/footprint.ts) 随 vehicle.js 发布，在本段复算时读轻量索引。跨段预制动限定在新选项。原积分与默认控制可并跑对照。
+
+WebGL 丢失和恢复监听只在持久画布注册一次。丢失时暂停、释放旧场景、停止三维绘制，导航和记录仍可用。切路若遇丢失，不提前建场。恢复后在 Three 重置缓存后复用 renderer，以当前路网建场并绘制当前游标。恢复本身不重算行程或自动发车。

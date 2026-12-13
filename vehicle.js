@@ -1,6 +1,167 @@
 // Generated from src/vehicle.ts by node build-clock.mjs
 var DriveVehicle = (function(exports) {
 	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+	// src/footprint.ts
+	var wrap$1 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+	function auditFootprint(roads, signals, phase, frames, width = 1.92) {
+		const starts = /* @__PURE__ */ new Map();
+		let length = 0;
+		const strips = roads.flatMap((e) => {
+			starts.set(e.id, length);
+			const start = length;
+			length += e.len;
+			return e.sections.map((section, i) => {
+				const a = e.pts[i], b = e.pts[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+				if (!len || !Number.isFinite(section.width) || section.width <= 0) throw Error("Invalid route strip");
+				return {
+					x: a[0],
+					z: a[1],
+					c: dx / len,
+					s: dz / len,
+					len,
+					r: section.width / 2,
+					start: start + e.marks[i]
+				};
+			});
+		});
+		if (!strips.length || !frames.length) throw Error("Missing route or poses");
+		const bars = signals.map(({ edge, d, offset }, id) => {
+			const section = edge.sections.findIndex((_, i) => d <= edge.marks[i + 1]);
+			const road = edge.sections[section], span = road.one || road.count === 1 ? road.width : road.width / 2;
+			const start = starts.get(edge.id), station = start + d;
+			const strip = strips.find((q) => q.start === start + edge.marks[section]);
+			const { c, s } = strip;
+			return {
+				id,
+				offset,
+				station,
+				c,
+				s,
+				x: strip.x + c * (station - strip.start),
+				z: strip.z + s * (station - strip.start),
+				min: road.width / 2 - span + .08,
+				max: road.width / 2 - .08
+			};
+		});
+		const crossings = [];
+		const seen = /* @__PURE__ */ new Set();
+		let first, firstEnd, outside = 0, caps = 0, peak = 0, peakTick = 0;
+		let low = 0, high = 0, priorStation = 0;
+		function covered(x, z) {
+			for (let j = low; j <= high; j++) {
+				const q = strips[j], dx = x - q.x, dz = z - q.z, d = dx * q.c + dz * q.s;
+				if (d >= 0 && d <= q.len && Math.abs(dz * q.c - dx * q.s) <= q.r) return true;
+				const prev = strips[j - 1];
+				if (prev && dx * dx + dz * dz <= Math.min(q.r, prev.r) ** 2 && Math.hypot(prev.x + prev.len * prev.c - q.x, prev.z + prev.len * prev.s - q.z) < .05) return true;
+			}
+			return false;
+		}
+		const start = strips[0], end = strips.at(-1);
+		function beyond(q, x, z, atStart) {
+			const dx = x - q.x, dz = z - q.z, d = dx * q.c + dz * q.s;
+			return (atStart ? d < 0 : d > q.len) && Math.abs(dz * q.c - dx * q.s) <= q.r;
+		}
+		const corners = [-width / 2, width / 2];
+		const prevFront = [];
+		for (const [tick, frame] of frames.entries()) {
+			const a = frames[tick - 1]?.p ?? frame.p, b = frame.p, station = starts.get(frame.id) + frame.d;
+			if (![
+				station,
+				frame.t,
+				b.x,
+				b.z,
+				b.ang
+			].every(Number.isFinite) || station < priorStation - 1e-6) throw Error("Expected finite forward samples");
+			while (low < strips.length - 1 && strips[low].start + strips[low].len < priorStation - 40) low++;
+			while (high < strips.length - 1 && strips[high + 1].start <= station + 40) high++;
+			const active = bars.filter((q) => q.station >= priorStation - 40 && q.station <= station + 40);
+			let off = false, cap = false;
+			for (let k = tick ? 1 : 0; k <= (tick ? 4 : 0); k++) {
+				const t = k / 4, ang = a.ang + t * wrap$1(b.ang - a.ang), c = Math.cos(ang), s = Math.sin(ang);
+				const px = a.x + (b.x - a.x) * t, pz = a.z + (b.z - a.z) * t;
+				for (const along of [
+					-2.25,
+					0,
+					2.25
+				]) for (const side of [
+					corners[0],
+					0,
+					corners[1]
+				]) {
+					const x = px + c * along - s * side, z = pz + s * along + c * side;
+					if (!covered(x, z)) {
+						if (beyond(start, x, z, true) || beyond(end, x, z, false)) {
+							firstEnd ??= {
+								tick,
+								k,
+								x,
+								z,
+								along,
+								side
+							};
+							cap = true;
+						} else {
+							first ??= {
+								tick,
+								k,
+								x,
+								z,
+								along,
+								side
+							};
+							off = true;
+						}
+					}
+					if (along !== 2.25 || !side) continue;
+					const index = side > 0 ? 1 : 0, p = prevFront[index];
+					if (p) for (const bar of active) {
+						const u = (p.x - bar.x) * bar.c + (p.z - bar.z) * bar.s, v = (x - bar.x) * bar.c + (z - bar.z) * bar.s;
+						if (u >= 0 || v < 0) continue;
+						const f = -u / (v - u);
+						const lateral = (p.z + f * (z - p.z) - bar.z) * bar.c - (p.x + f * (x - p.x) - bar.x) * bar.s;
+						if (lateral < bar.min || lateral > bar.max) continue;
+						crossings.push({
+							id: bar.id,
+							tick,
+							k,
+							side,
+							color: phase(frame.t, bar.offset).color
+						});
+						seen.add(bar.id);
+					}
+					prevFront[index] = {
+						x,
+						z
+					};
+				}
+			}
+			if (off) outside++;
+			if (cap) caps++;
+			priorStation = station;
+			let distance = 1e400;
+			for (let j = low; j <= high; j++) {
+				const q = strips[j], dx = b.x - q.x, dz = b.z - q.z, d = Math.min(q.len, Math.max(0, dx * q.c + dz * q.s));
+				distance = Math.min(distance, Math.hypot(dx - d * q.c, dz - d * q.s));
+			}
+			if (distance > peak) {
+				peak = distance;
+				peakTick = tick;
+			}
+		}
+		return {
+			outside,
+			caps,
+			first: first ?? null,
+			firstEnd: firstEnd ?? null,
+			peak,
+			peakTick,
+			lines: seen.size,
+			missed: bars.filter((q) => !seen.has(q.id)).map((q) => q.id),
+			corners: crossings.length,
+			red: crossings.filter((q) => q.color === "红"),
+			yellow: crossings.filter((q) => q.color === "黄")
+		};
+	}
 	// src/vehicle.ts
 	var vehicle = Object.freeze({
 		dt: .2,
@@ -318,7 +479,62 @@ var DriveVehicle = (function(exports) {
 			}
 			return at(Math.max(best, start + budget * .9));
 		}
-		function advance(m, v, steer, target, up, down, stop) {
+		const radius = L / Math.tan(angle), bodyRadius = Math.hypot(radius, L / 2);
+		function terminalBend() {
+			const marks = map.roads.flatMap((e) => e.marks?.slice(1).map((d) => starts[e.index] + d) ?? []);
+			if (marks.length < 2) return;
+			const vertex = marks.at(-2), entry = vertex - (marks.at(-3) ?? 0), exit = end.station - vertex;
+			if (entry < 3 * radius || exit > 3 * radius) return;
+			const before = at(vertex - entry / 2, "station"), turn = wrap(end.ang - before.ang);
+			if (Math.abs(turn) < Math.PI / 2 || Math.abs(turn) > 5 * Math.PI / 6) return;
+			const side = Math.sign(turn), dy = side * lateral(end, before) - radius;
+			if (Math.abs(dy) >= bodyRadius) return;
+			const rotation = Math.asin(dy / bodyRadius) + Math.atan2(radius, L / 2);
+			if (rotation < Math.abs(turn) - .35 || rotation > Math.abs(turn)) return;
+			const lead = vertex - before.station - ((end.x - before.x) * Math.cos(before.ang) + (end.z - before.z) * Math.sin(before.ang) - Math.sqrt(bodyRadius ** 2 - dy ** 2) + L / 2);
+			if (lead < radius || lead + 4 > entry) return;
+			return {
+				side,
+				approach: end.arc - at(vertex - lead, "station").arc + 8,
+				speed: 1.4,
+				heading: before.ang
+			};
+		}
+		const terminal = terminalBend();
+		function circle(s, side) {
+			const rear = shift(s, -L / 2);
+			const x = end.x - rear.x + side * radius * Math.sin(s.ang), z = end.z - rear.z - side * radius * Math.cos(s.ang);
+			const toGoal = side * wrap(Math.atan2(z, x) - s.ang + side * Math.atan2(radius, L / 2));
+			return {
+				miss: Math.hypot(x, z) - bodyRadius,
+				remaining: Math.max(0, toGoal * radius)
+			};
+		}
+		function entryAngle(s, side, speed, heading, up, down) {
+			function miss(first) {
+				let trial = s;
+				for (let i = 0; i < 14; i++) {
+					trial = integrate(trial, {
+						target: speed,
+						angle: i ? side * angle : first,
+						grade: 0,
+						direction: 1
+					}, up, down).state;
+					if (trial.steer === side * angle) break;
+				}
+				return circle(trial, side).miss;
+			}
+			let lo = clamp(side * wrap(heading - s.ang), -angle, angle), hi = angle;
+			if (miss(side * hi) <= 0) return side * hi;
+			if (miss(side * lo) >= 0) return side * lo;
+			for (let i = 0; i < 14; i++) {
+				const mid = (lo + hi) / 2;
+				if (miss(side * mid) < 0) lo = mid;
+				else hi = mid;
+			}
+			return side * hi;
+		}
+		function advance(m, v, steer, target, up, down, stop, align = false) {
 			const here = at(m.arc), s = {
 				...m.p,
 				v,
@@ -330,14 +546,16 @@ var DriveVehicle = (function(exports) {
 			const yaw = wrap(Math.atan2(aim.z - s.z, aim.x - s.x) - s.ang);
 			const far = at(m.arc + 11), near = at(m.arc + 8);
 			const turn = wrap(Math.atan2(far.z - near.z, far.x - near.x) - here.ang);
-			const angle = Math.abs(turn) > 1.95 && here.bend > .12 ? Math.sign(turn) * .52 : 1.55 * yaw - .47 * v * steer * Math.abs(steer);
-			const gap = Math.max(0, Math.min(end.arc, stop == null ? 1e400 : at(stop, "station").arc) - m.arc);
+			let command = Math.abs(turn) > 1.95 && here.bend > .12 ? Math.sign(turn) * .52 : 1.55 * yaw - .47 * v * steer * Math.abs(steer);
+			const bend = align && terminal && end.arc - m.arc < terminal.approach - 3 ? terminal : void 0;
+			if (bend) command = m.remaining != null ? bend.side * angle : entryAngle(s, bend.side, bend.speed, bend.heading, up, down);
+			const gap = Math.max(0, Math.min(m.remaining ?? end.arc - m.arc, stop == null ? 1e400 : at(stop, "station").arc - m.arc));
 			const b = down * .75, h = b * dt / 2;
 			const cap = Math.max(0, Math.sqrt(Math.max(0, h * h + 2 * b * (gap - v * dt / 2))) - h);
 			const out = integrate(s, {
 				direction: 1,
 				grade: 0,
-				angle,
+				angle: command,
 				target: Math.min(target, cap)
 			}, up, down);
 			const { x, z, ang } = out.state, p = {
@@ -346,13 +564,16 @@ var DriveVehicle = (function(exports) {
 				ang,
 				h: 0
 			};
-			const ref = out.distance ? project(p, m.arc, out.distance) : here;
+			const remaining = bend && out.state.steer === bend.side * angle ? circle(out.state, bend.side).remaining : void 0;
+			const ref = m.remaining != null && m.remaining > 0 && remaining != null ? at(m.arc + (end.arc - m.arc) * clamp(1 - remaining / m.remaining, 0, 1)) : out.distance ? project(p, m.arc, out.distance) : here;
+			const motion = {
+				arc: ref.arc,
+				p,
+				error: lateral(p, ref)
+			};
+			if (remaining != null) motion.remaining = remaining;
 			return {
-				motion: {
-					arc: ref.arc,
-					p,
-					error: lateral(p, ref)
-				},
+				motion,
 				station: ref.station,
 				distance: out.distance,
 				steer: out.state.steer,
@@ -363,9 +584,11 @@ var DriveVehicle = (function(exports) {
 			advance,
 			starts,
 			end: arc,
-			at
+			at,
+			terminal
 		};
 	}
+	exports.auditFootprint = auditFootprint;
 	exports.auditVehicle = auditVehicle;
 	exports.integrate = integrate;
 	exports.laneFollower = laneFollower;

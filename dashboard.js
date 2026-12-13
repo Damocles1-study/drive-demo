@@ -113,9 +113,17 @@
       }
     }
     const end=N.roads.at(-1),goal=N.drivingPoint(end,end.len),last=samples.at(-1);
+    const sweep=run.motion&&DriveVehicle.auditFootprint(N.roads,StreetLife.signals,StreetLife.phase,samples,c.body==='suv'?2.05:1.92);
+    const yaw=last.p.ang-goal.ang;
     rows(out,[...(run.motion?[
       ['车身积分 · 车道横向 RMS',Math.sqrt(squares/Math.max(1,samples.length-1)).toFixed(3)+' m'],
       ['绝对横偏超过 0.30 m',over+' 帧'],
+      ...(c.motion==='terminal'?[['终点急弯',run.motion.remaining!=null?'已按满舵圆弧对准':'未触发满舵对准']]:[]),
+      ['车身超出推算路幅',sweep.outside+' 帧'],
+      ['超出路线首尾截面',sweep.caps+' 帧'],
+      ['前角过线 / 红灯',sweep.corners+' / '+sweep.red.length+' 次'],
+      ['两前角均未检出的停止线',sweep.missed.length+' 条'],
+      ...(run.done?[['停车航向偏差',Math.abs(Math.atan2(Math.sin(yaw),Math.cos(yaw))*180/Math.PI).toFixed(1)+'°']]:[]),
       [run.done?'停车点距终点':'未完成 · 距终点',Math.hypot(last.p.x-goal.x,last.p.z-goal.z).toFixed(2)+' m']
     ]:[]),['记录 · 约束超限帧',report.issues.length+' / '+(samples.length-1)],
       ['最大转角速率',report.maxRate.toFixed(3)+' rad/s'],
@@ -129,6 +137,13 @@
       b.onclick=()=>jump(tick);out.append(b);
     }
     if(run.motion)locate('车道横偏峰值 '+peak.toFixed(2)+' m',peakTick);
+    if(sweep){
+      const note=document.createElement('p');
+      note.textContent='按推算路幅每步四等分检查车身九点。首尾截面单列。两前角分别计次，按步末灯色复核。停车误差小也可能越界。';
+      out.append(note);
+      if(sweep.first)locate('首次路幅警示',sweep.first.tick);
+      if(sweep.red.length)locate('首次前角红灯越线',sweep.red[0].tick);
+    }
     if(report.issues.length)locate('首次超限',report.issues[0].tick);
     locate('反馈横偏峰值 '+f.peak.toFixed(2)+' m',f.tick);
   };

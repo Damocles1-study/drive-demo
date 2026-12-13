@@ -119,3 +119,9 @@
 ### 主行程积分
 
 可选 `cfg.motion=integrated`，缺省或 path 沿用原控制。仅新模式有检查点内的 state.motion，包含车心 p、沿参考车道的累计弧长 arc、相对插值车道横偏 error。三维、观测、接触检测和快照继续使用 Trip.pose。公开快照和轨迹摘要字段不变。[逐趟结果](motion.json)从原道路函数独立计算横偏，peakTick、firstOver、seams.tick 以 0.2 秒为单位。over 数绝对横偏超 0.30 m 的步数，limits 数速度差分或转角约束超限，gap 是终点平面距离。sha256 按每步道路、里程、速度、车心、转角和模式的 JSON 计算，含初始帧。
+
+### 急弯、路幅与前角
+
+`cfg.motion=terminal` 在原积分上增加跨段预制动和终点急弯实验。满舵后检查点内 `motion.remaining` 为剩余后轴弧长（米），`arc` 仍为参考弧长。检查点重放保留两者。公开快照不变。
+
+[逐趟记录](turns.json)中 rows 为 72 趟前驱轿车，original 为与原积分轨迹摘要不同的逐趟旧版复算，variants 为路线 0 另五种车型与驱动组合。headingError 为末帧相对目标的包角（弧度）。lock 为首次取得满舵余程的步号。sweep 中 outside、caps 为路幅与首尾各自的警示帧数。first、firstEnd 中 tick 为步末，k 为步内四分点，x、z 为平面坐标，along、side 为相对车心纵向与右向偏移（米）。peak 为车心到邻近有限道路中心折线的最大最近距离。lines 数有前角交点的停止线，corners 数前角交点，missed 列没有交点的线号，red 与 yellow 按线号和左右角逐次列出。bend 是从引导区首帧 start 起的重算，内部警示帧号需加 start。peakSample 为整趟车道横偏峰值帧，endArc 为参考全长。delta、laneLength、minRearDistance 为折点前后各 4 m 区间的切向转角、偏移曲线长度和转过相同角度的后轴最短行程。

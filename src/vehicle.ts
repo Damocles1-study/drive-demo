@@ -128,10 +128,10 @@ export function auditVehicle(samples:readonly Sample[],up:number=drive,down:numb
   return {feedback,issues,maxRate,maxAccel,maxBrake,peak,peakTick,rms:Math.sqrt(squares/Math.max(1,samples.length-1)),end:state}
 }
 
-type Road={id:string,len:number,index:number}
+type Road={id:string,len:number,index:number,marks?:number[]}
 type MapView={roads:Road[],drivingPoint:(edge:Road,d:number)=>Pose}
 type Point=Pose & {arc:number,station:number,cap:number,bend:number}
-type Motion={arc:number,p:Pose & {h:number},error:number}
+type Motion={arc:number,p:Pose & {h:number},error:number,remaining?:number}
 const wrap=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x))
 
 // Static lane geometry only. Keep the lookup table out of replay checkpoints.
@@ -187,7 +187,52 @@ export function laneFollower(map:MapView){
     // A folded connector may project backwards. Keep progress bounded by odometry.
     return at(Math.max(best,start+budget*.9))
   }
-  function advance(m:Motion,v:number,steer:number,target:number,up:number,down:number,stop?:number){
+  // Only consider short exits where a tangent arc would leave no room to straighten.
+  const radius=L/Math.tan(angle),bodyRadius=Math.hypot(radius,L/2)
+  function terminalBend(){
+    const marks=map.roads.flatMap(e=>e.marks?.slice(1).map(d=>starts[e.index]!+d)??[])
+    if(marks.length<2)return
+    const vertex=marks.at(-2)!,entry=vertex-(marks.at(-3)??0),exit=end.station-vertex
+    if(entry<3*radius||exit>3*radius)return
+    const before=at(vertex-entry/2,'station'),turn=wrap(end.ang-before.ang)
+    if(Math.abs(turn)<Math.PI/2||Math.abs(turn)>5*Math.PI/6)return
+    const side=Math.sign(turn),dy=side*lateral(end,before)-radius
+    if(Math.abs(dy)>=bodyRadius)return
+    const rotation=Math.asin(dy/bodyRadius)+Math.atan2(radius,L/2)
+    if(rotation<Math.abs(turn)-.35||rotation>Math.abs(turn))return
+    const lead=vertex-before.station-((end.x-before.x)*Math.cos(before.ang)+(end.z-before.z)*Math.sin(before.ang)
+      -Math.sqrt(bodyRadius**2-dy**2)+L/2)
+    if(lead<radius||lead+4>entry)return
+    return {side,approach:end.arc-at(vertex-lead,'station').arc+8,speed:1.4,heading:before.ang}
+  }
+  const terminal=terminalBend()
+  function circle(s:State,side:number){
+    const rear=shift(s,-L/2)
+    const x=end.x-rear.x+side*radius*Math.sin(s.ang),z=end.z-rear.z-side*radius*Math.cos(s.ang)
+    const toGoal=side*wrap(Math.atan2(z,x)-s.ang+side*Math.atan2(radius,L/2))
+    return {miss:Math.hypot(x,z)-bodyRadius,remaining:Math.max(0,toGoal*radius)}
+  }
+  // Shoot through the rate-limited ramp. Re-evaluate from the current pose each tick.
+  function entryAngle(s:State,side:number,speed:number,heading:number,up:number,down:number){
+    function miss(first:number){
+      let trial=s
+      for(let i=0;i<14;i++){
+        trial=integrate(trial,{target:speed,angle:i?side*angle:first,grade:0,direction:1},up,down).state
+        if(trial.steer===side*angle)break
+      }
+      return circle(trial,side).miss
+    }
+    let lo=clamp(side*wrap(heading-s.ang),-angle,angle),hi:number=angle
+    if(miss(side*hi)<=0)return side*hi
+    if(miss(side*lo)>=0)return side*lo
+    for(let i=0;i<14;i++){
+      const mid=(lo+hi)/2
+      if(miss(side*mid)<0)lo=mid
+      else hi=mid
+    }
+    return side*hi
+  }
+  function advance(m:Motion,v:number,steer:number,target:number,up:number,down:number,stop?:number,align=false){
     const here=at(m.arc),s={...m.p,v,steer}
     const reach=2.5+.12*v+4*here.bend
     const goal=at(m.arc+reach)
@@ -195,17 +240,28 @@ export function laneFollower(map:MapView){
     const yaw=wrap(Math.atan2(aim.z-s.z,aim.x-s.x)-s.ang)
     const far=at(m.arc+11),near=at(m.arc+8)
     const turn=wrap(Math.atan2(far.z-near.z,far.x-near.x)-here.ang)
-    const angle=Math.abs(turn)>1.95&&here.bend>.12?Math.sign(turn)*.52:
+    let command=Math.abs(turn)>1.95&&here.bend>.12?Math.sign(turn)*.52:
       1.55*yaw-.47*v*steer*Math.abs(steer)
-    const gap=Math.max(0,Math.min(end.arc,stop==null?Infinity:at(stop,'station').arc)-m.arc)
+    const bend=align&&terminal&&end.arc-m.arc<terminal.approach-3?terminal:undefined
+    if(bend)command=m.remaining!=null?bend.side*angle:entryAngle(s,bend.side,bend.speed,bend.heading,up,down)
+    const gap=Math.max(0,Math.min(m.remaining??(end.arc-m.arc),stop==null?Infinity:at(stop,'station').arc-m.arc))
     // Require the trapezoidal step and the remaining braking path to fit.
     const b=down*.75,h=b*dt/2
     const cap=Math.max(0,Math.sqrt(Math.max(0,h*h+2*b*(gap-v*dt/2)))-h)
-    const out=integrate(s,{direction:1,grade:0,angle,target:Math.min(target,cap)},up,down)
+    const out=integrate(s,{direction:1,grade:0,angle:command,target:Math.min(target,cap)},up,down)
     const {x,z,ang}=out.state,p={x,z,ang,h:0}
-    const ref=out.distance?project(p,m.arc,out.distance):here
-    return {motion:{arc:ref.arc,p,error:lateral(p,ref)},station:ref.station,
+    // In a tight bend the nearest point can stay on the approach even at the goal.
+    // Once locked, map the remaining rotation monotonically to the remaining lane.
+    const remaining=bend&&out.state.steer===bend.side*angle?circle(out.state,bend.side).remaining:undefined
+    const ref=m.remaining!=null&&m.remaining>0&&remaining!=null
+      ?at(m.arc+(end.arc-m.arc)*clamp(1-remaining/m.remaining,0,1))
+      :out.distance?project(p,m.arc,out.distance):here
+    const motion:Motion={arc:ref.arc,p,error:lateral(p,ref)}
+    if(remaining!=null)motion.remaining=remaining
+    return {motion,station:ref.station,
       distance:out.distance,steer:out.state.steer,v:out.state.v}
   }
-  return {advance,starts,end:arc,at}
+  return {advance,starts,end:arc,at,terminal}
 }
+
+export {auditFootprint} from './footprint'

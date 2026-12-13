@@ -8,6 +8,10 @@ function createSimulation(route, stage=0, sector) {
  function controller(){
    if(firstRoad!==N.roads[0]){
      follower=DriveVehicle.laneFollower(N);firstRoad=N.roads[0];
+     // Keep the original station projection if a stop bar lies on the final approach.
+     if(follower.terminal&&StreetLife.signals.some(q=>
+       follower.end-follower.at(follower.starts[q.edge.index]+q.d,'station').arc<=follower.terminal.approach+3))
+       follower.terminal=undefined;
    }
    return follower;
  }
@@ -23,7 +27,7 @@ function createSimulation(route, stage=0, sector) {
    if(cfg.start==='osm0'){cfg.dest=N.roads.at(-1).b;s.autoDest=false}
    if(['rescue','right','jam','cutin','slope','crosswalk'].includes(cfg.trip)||cfg.trip==='auto'&&(cfg.seed%4!==0))s.costs.direct=500;
    next(s,cfg.start);
-   if(cfg.motion==='integrated'&&cfg.start==='osm0'&&!N.route.trackingLesson){
+   if((cfg.motion==='integrated'||cfg.motion==='terminal')&&cfg.start==='osm0'&&!N.route.trackingLesson){
      s.motion={p:pose(s),arc:0,error:0};
    }
    return s;
@@ -155,7 +159,9 @@ function createSimulation(route, stage=0, sector) {
      const path=controller(),arc=s.motion.arc;
      limit(path.at(arc).cap*Math.sqrt(cl[2]),'转向预瞄','按偏移车道实际弧长预留转向距离');
      if(s.steer)limit(1.1/Math.abs(s.steer),'回正控速','转角较大，回正前限制驱动速度');
-     const remaining=path.end-arc;
+     const turn=c.motion==='terminal'&&path.terminal;
+     if(turn&&path.end-arc<turn.approach)limit(turn.speed,'终点急弯','按最大转角轨迹低速对准车心，路幅需另行复核');
+     const remaining=s.motion.remaining??(path.end-arc);
      if(remaining<40)limit(Math.sqrt(Math.max(0,3.2*cl[2]*(remaining-.03))),'终点制动','按车道剩余距离提前减速，停稳后驻车');
    }
    if(wet)limit(e.speed*(wet===3?.63:.83)*traction,'湿滑限速','路面附着、驱动形式与车重共同约束');
@@ -323,9 +329,21 @@ function createSimulation(route, stage=0, sector) {
    let travelled;
    if(s.motion){
      const path=controller(),start=path.starts[e.index];
-     const line=s.signalStop==null?undefined:start+s.signalStop;
-     const advance=target=>path.advance(s.motion,speed,s.steer||0,target,1.8*traction,decel,line);
+     let line=s.signalStop==null?undefined:start+s.signalStop;
+     // A stop bar just past an edge boundary can be closer than the braking distance.
+     if(c.motion==='terminal'){
+       const nextSignal=StreetLife.signals.find(q=>q.edge.index>e.index);
+       if(nextSignal&&StreetLife.phase(s.t,nextSignal.offset).color!=='绿'){
+         const stopAt=path.starts[nextSignal.edge.index]+nextSignal.d-2.5;
+         if(path.at(stopAt,'station').arc-s.motion.arc<=s.viewRange)
+           line=Math.min(line??Infinity,stopAt);
+       }
+     }
+     const advance=target=>path.advance(s.motion,speed,s.steer||0,target,1.8*traction,decel,line,c.motion==='terminal'&&!!path.terminal);
      let result=advance(s.v);
+     if(line!=null&&line>start+e.len&&result.v<s.v-1e-6){
+       s.reason+='，提前为后续路段的非绿灯制动';
+     }
      if(result.distance>0&&s.actors.some(a=>DriveChecks.contact(result.motion.p,a,suv?2.22:2.1))){
        result=advance(0);s.mode='近场占用制动';s.reason='检测到下一步占用，按当前制动上限制动';
      }
@@ -383,7 +401,7 @@ function createSimulation(route, stage=0, sector) {
    if(s.motion){
      s.accel=acc;
      const final=e.b===c.dest;
-     if(final?s.v===0&&controller().end-s.motion.arc<.08:s.d>=e.len){
+     if(final?s.v===0&&(s.motion.remaining??(controller().end-s.motion.arc))<.08:s.d>=e.len){
        s.waits[e.id]=s.t-s.startTime;
        const over=s.d-e.len;next(s,e.b);
        if(!final){

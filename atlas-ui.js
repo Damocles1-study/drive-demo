@@ -6,7 +6,7 @@ const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encoun
 })();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
- motion:['自车运动',{path:'沿路径行驶 · 原控制',integrated:'转角受限 · 车身积分实验'}],
+ motion:['自车运动',{path:'沿路径行驶 · 原控制',integrated:'转角受限 · 车身积分实验',terminal:'车身积分 · 终点急弯对准实验'}],
  meeting:['周边交通',{legacy:'原始控制',yield:'提前让行 · 仿真真值',smooth:'渐进让行 · 互见实验',traffic:'独立驾驶 · 让行与守灯',world:'全段交通 · 入场与绕行',junction:'路口预约 · 横向来车实验',crosswalk:'路口预约 · 过街位置对照',priority:'窄道让行 · 无信号路口与换段'}],
  trip:['训练工况',{auto:'混合交通',rescue:'紧急车辆让行',works:'施工占道控速'}],
  period:['出发时段',{rush:'上学高峰',day:'日间平峰',late:'夜间'}],weather:['环境强度',Object.fromEntries(Object.entries(Tp.climates).map(([k,v])=>[k,v[0]]))],
@@ -218,8 +218,28 @@ function map(s){
  const metres=[5,10,20,50,100,200,500].find(m=>m*scale>=38)||500;
  g.fillStyle='#5c7378';g.fillRect(10,h-10,metres*scale,2);g.fillText(metres+' m',10,h-15);
 }
+// Bind once to the persistent canvas, after Three's renderer handlers.
+let graphicsLost=false;
+$('world').addEventListener('webglcontextlost',event=>{
+ event.preventDefault();
+ graphicsLost=true;
+ // Release the old scene before Three builds fresh GPU caches on restoration.
+ scene?.dispose();
+ pause();
+ $('err').hidden=false;
+ if(playback)draw(false);
+});
+$('world').addEventListener('webglcontextrestored',()=>{
+ graphicsLost=false;
+ try{
+   scene=makeAtlasWorld($('world'),scene?.renderer,refreshTerrain);
+   scene.quality(ratio);
+   if(playback)drawWorld(currentFrame());
+   $('err').hidden=true;
+ }catch(err){scene=null;$('err').hidden=false;console.error(err)}
+});
 function drawWorld(frame){
- if(!scene)return;
+ if(!scene||graphicsLost)return;
  if(view==='dual'||view==='display'){
    const actorTrails=frame.actors.filter(a=>a.type!=='cone').slice(0,24).map(a=>{
      const points=[a];
@@ -398,8 +418,10 @@ function activateRoute(route,stage=0,continuing=false,seed=null,overflowUs=0,opt
  pause();
  if(!continuing){arrival=options.arrival||{};if(seed==null)shuffleSeed();else $('seed').value=seed}
  N.install(route,stage);StreetLife.reset();mapCenter=null;mapFactor=1;
- const renderer=scene?.renderer;scene?.dispose();
- try{scene=makeAtlasWorld($('world'),renderer,refreshTerrain);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}
+ if(!graphicsLost){
+   const renderer=scene?.renderer;scene?.dispose();
+   try{scene=makeAtlasWorld($('world'),renderer,refreshTerrain);scene.quality(ratio);$('err').hidden=true}catch(err){scene=null;$('err').hidden=false;console.error(err)}
+ }
  try{sessionStorage.setItem('drive.route',JSON.stringify(route));sessionStorage.setItem('drive.stage',String(stage));sessionStorage.setItem('drive.config',JSON.stringify(cfg()))}catch{}
  document.dispatchEvent(new Event('itinerarychange'));return build({play:true,continuing,overflowUs,...options});
 }
