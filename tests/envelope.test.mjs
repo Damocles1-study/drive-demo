@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {insideTurn,searchTurn} from '../dist/replay.mjs'
+import {insideTurn,searchTurn,holdShifts,oppositeOverlap} from '../dist/replay.mjs'
 import {core,config} from './fixture.mjs'
 import {fixedRoutes} from './routes.mjs'
 
@@ -35,4 +35,17 @@ test('left and right turns use mirrored steering, brake before reverse and never
   assert.ok(fail.stats.road>0)
   assert.equal(searchTurn([],[],q,1.92,1.674,4.6),undefined)
   assert.throws(()=>searchTurn(left,[],q,NaN,1.674,4.6))
+})
+
+test('gear holds stay at rest, opposite half has finite length and full body contact counts',()=>{
+  const a={state:{v:0},direction:1,distance:3},b={...a,direction:-1}
+  const path=holdShifts([a,b],5)
+  assert.equal(path.length,7)
+  assert.ok(path.slice(1,6).every(f=>f.waiting&&f.direction===1&&f.distance===3))
+  assert.equal(a.waiting,undefined)
+  assert.throws(()=>holdShifts([{...a,state:{v:.001}},b],5),/moving/)
+  const exit={x:0,z:0,len:10,half:3,ang:0}
+  const hit=(x,z,ang=0)=>oppositeOverlap({x,z,ang},2,exit)
+  assert.ok(hit(5,1)&&!hit(5,1.01)&&hit(5,2,Math.PI/2))
+  assert.ok(!hit(12.3,-1)&&!hit(-2.3,-1)&&!hit(3,-4.01))
 })

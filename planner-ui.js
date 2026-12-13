@@ -89,17 +89,89 @@
     cv.dataset.look=on?'right':'';document.querySelector('[data-view="driver"]').click();
     $('lookRight').textContent=on?'看正前方':'看副驾';$('cab').classList.toggle('lookRight',on);draw();
   };
-  const log=$('projectLog');log.open=false;
-  window.addEventListener('pageshow',()=>{log.open=false});
-  function showJournal(){
-    const el=$('journalEntries');el.replaceChildren();if(!log.open)return;
-    for(const entry of projectJournal){
-      const h=document.createElement('h3');h.textContent=entry.date;el.append(h);
-      for(const [key,label] of [['command','原始命令'],['request','需求理解'],['changes','处理与功能变化'],['next','潜在升级需求']]){
-        const b=document.createElement('b'),p=document.createElement('p');b.textContent=label;p.textContent=entry[key];el.append(b,p);
-      }
+  const log=$('projectLog'),date=$('journalDate'),topic=$('journalTopic'),entries=$('journalEntries');
+  const prev=$('journalPrev'),next=$('journalNext');
+  const days=new Map();
+  for(const entry of projectJournal){
+    if(!days.has(entry.date))days.set(entry.date,[]);
+    const groups=days.get(entry.date);
+    // Keep a day boundary even when the first entry continues yesterday’s work.
+    const launch=/^继续[。！!]*$/.test(entry.command.trim());
+    if(launch&&groups.length)groups.at(-1).items.push(entry);
+    else groups.push({launch,items:[entry]});
+  }
+  for(const day of [...days.keys()].sort())date.add(new Option(day,day));
+
+  function add(parent,tag,text){
+    const el=document.createElement(tag);
+    el.textContent=text;
+    parent.append(el);
+    return el;
+  }
+  function addResult(block,item){
+    add(block,'b','处理与功能变化');
+    add(block,'p',item.changes);
+    add(block,'b','潜在升级需求');
+    add(block,'p',item.next);
+  }
+  function showRecord(){
+    const {launch,items}=days.get(date.value)[topic.selectedIndex];
+    prev.disabled=date.selectedIndex===0&&topic.selectedIndex===0;
+    next.disabled=date.selectedIndex===date.length-1&&topic.selectedIndex===topic.length-1;
+    entries.replaceChildren();
+    if(!launch){
+      add(entries,'b','原始命令');
+      add(entries,'p',items[0].command);
+      add(entries,'b','需求理解');
+      add(entries,'p',items[0].request);
+      addResult(entries,items[0]);
+    }
+    const followups=launch?items:items.slice(1);
+    if(!followups.length)return;
+    const parent=launch?entries:add(entries,'details','');
+    if(!launch)add(parent,'summary','后续进展 · '+followups.length+' 次');
+    add(parent,'b','原始命令 · '+followups.length+' 次');
+    add(parent,'p',[...new Set(followups.map(item=>item.command))].join('、'));
+    for(const [i,item] of followups.entries()){
+      const block=add(parent,'details','');
+      add(block,'summary','第 '+(i+1)+' 次 · '+item.request);
+      block.open=i===0;
+      addResult(block,item);
     }
   }
-  log.addEventListener('toggle',showJournal);
+  function showDay(last=false){
+    topic.replaceChildren();
+    const groups=days.get(date.value);
+    for(const [i,{launch,items}] of groups.entries()){
+      const title=launch?'接续进度 · '+items[0].request:items[0].command;
+      topic.add(new Option((i+1)+' / '+groups.length+'　'+title.replace(/\s+/g,' ').slice(0,36),i));
+    }
+    topic.selectedIndex=last?groups.length-1:0;
+    showRecord();
+  }
+  function moveRecord(delta){
+    const index=topic.selectedIndex+delta;
+    if(index<0||index>=topic.length){
+      date.selectedIndex+=delta;
+      showDay(delta<0);
+    }else{
+      topic.selectedIndex=index;
+      showRecord();
+    }
+  }
+  date.onchange=()=>showDay();
+  topic.onchange=showRecord;
+  prev.onclick=()=>moveRecord(-1);
+  next.onclick=()=>moveRecord(1);
+  log.open=false;
+  window.addEventListener('pageshow',()=>{log.open=false});
+  log.addEventListener('toggle',()=>{
+    entries.replaceChildren();
+    if(log.open&&days.size){
+      date.selectedIndex=0;
+      showDay();
+      if(log.getBoundingClientRect().top>innerHeight/3)log.scrollIntoView({behavior:'instant'});
+    }
+  });
 })();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('offline-worker.js').catch(()=>{});

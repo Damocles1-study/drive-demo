@@ -218,6 +218,35 @@ var DriveVehicle = (function(exports) {
 		}
 		return true;
 	}
+	function holdShifts(path, ticks) {
+		if (!Number.isInteger(ticks) || ticks < 0 || ticks > 10) throw Error("Invalid shift delay");
+		const result = [];
+		for (const frame of path) {
+			const prev = result.at(-1);
+			if (prev && prev.direction !== frame.direction) {
+				if (prev.state.v !== 0) throw Error("Shift while moving");
+				for (let i = 0; i < ticks; i++) result.push({
+					...prev,
+					waiting: true
+				});
+			}
+			result.push(frame);
+		}
+		return result;
+	}
+	function oppositeOverlap(p, width, exit) {
+		const c = Math.cos(exit.ang), s = Math.sin(exit.ang), l = exit.len / 2, w = exit.half / 2;
+		const dx = p.x - (exit.x + l * c + w * s), dz = p.z - (exit.z + l * s - w * c);
+		return [
+			p.ang,
+			p.ang + Math.PI / 2,
+			exit.ang,
+			exit.ang + Math.PI / 2
+		].every((angle) => {
+			const radius = (yaw, a, b) => Math.abs(Math.cos(yaw - angle)) * a + Math.abs(Math.sin(yaw - angle)) * b;
+			return Math.abs(dx * Math.cos(angle) + dz * Math.sin(angle)) <= radius(p.ang, 2.25, width / 2) + radius(exit.ang, l, w);
+		});
+	}
 	function searchTurn(roads, frames, goal, width, up, down, alignCenter = false, allowReverse = true) {
 		const { wheelbase: L, angle, dt } = vehicle, R = L / Math.tan(angle);
 		if (![
@@ -236,6 +265,7 @@ var DriveVehicle = (function(exports) {
 				x,
 				z,
 				ang: Math.atan2(end[1] - z, end[0] - x),
+				divided: q.one === false && (q.count ?? 0) > 1,
 				half: q.width / 2,
 				len: e.marks[j + 1] - e.marks[j]
 			};
@@ -844,10 +874,12 @@ var DriveVehicle = (function(exports) {
 	}
 	exports.auditFootprint = auditFootprint;
 	exports.auditVehicle = auditVehicle;
+	exports.holdShifts = holdShifts;
 	exports.insideTurn = insideTurn;
 	exports.integrate = integrate;
 	exports.laneFollower = laneFollower;
 	exports.maneuvers = maneuvers;
+	exports.oppositeOverlap = oppositeOverlap;
 	exports.searchTurn = searchTurn;
 	exports.vehicle = vehicle;
 	exports.vehicleTrial = vehicleTrial;

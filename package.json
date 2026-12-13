@@ -18,6 +18,7 @@
     "crosswalk": "pnpm run build && node --test tests/crosswalk.test.mjs && node tests/integration.mjs --footprint && node tests/integration.mjs --crosswalk && node tests/world-seams.mjs --crosswalk",
     "vehicle": "pnpm run build && node --test tests/vehicle.test.mjs && node tests/vehicle.mjs && node tests/cockpit.mjs",
     "amber": "pnpm run build && node tests/amber.mjs",
+    "turn-traffic": "pnpm run build && node --test tests/envelope.test.mjs && node tests/turn-traffic.mjs",
     "envelope": "pnpm run build && node --test tests/envelope.test.mjs && node tests/envelope.mjs && node tests/envelope-ui.mjs",
     "lifecycle": "node tests/lifecycle.mjs",
     "turns": "pnpm run build && node --test tests/turns.test.mjs && node tests/motion.mjs --turns && node tests/turns-ui.mjs && node tests/context.mjs",

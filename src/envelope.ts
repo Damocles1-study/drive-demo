@@ -3,10 +3,10 @@ import {integrate,vehicle} from './vehicle'
 type Pose={x:number,z:number,ang:number}
 type State=Pose & {v:number,steer:number}
 type Frame={p:Pose,v:number,steer?:number,id:string,d:number}
-type Road={id:string,len:number,pts:number[][],marks:number[],sections:{width:number}[]}
+type Road={id:string,len:number,pts:number[][],marks:number[],sections:{width:number,one?:boolean,count?:number}[]}
 type Strip=Pose & {len:number,half:number}
 type Leg={direction:1|-1,steer:number,distance:number}
-type Sample={state:State,direction:1|-1,distance:number}
+type Sample={state:State,direction:1|-1,distance:number,waiting?:boolean}
 type Vec={x:number,z:number}
 const wrap=(x:number)=>Math.atan2(Math.sin(x),Math.cos(x))
 const shift=(p:Pose,d:number):Pose=>({x:p.x+d*Math.cos(p.ang),z:p.z+d*Math.sin(p.ang),ang:p.ang})
@@ -40,6 +40,32 @@ export function insideTurn(p:Pose,width:number,a:Strip,b:Strip,margin:number){
   return true
 }
 
+// Insert stationary ticks in the old gear. Preserve the search result and odometer.
+export function holdShifts(path:Sample[],ticks:number){
+  if(!Number.isInteger(ticks)||ticks<0||ticks>10)throw Error('Invalid shift delay')
+  const result:Sample[]=[]
+  for(const frame of path){
+    const prev=result.at(-1)
+    if(prev&&prev.direction!==frame.direction){
+      if(prev.state.v!==0)throw Error('Shift while moving')
+      for(let i=0;i<ticks;i++)result.push({...prev,waiting:true})
+    }
+    result.push(frame)
+  }
+  return result
+}
+
+// Test all four separating axes against the finite left half of the exit.
+// Includes the area shared with the entrance. No right of way is inferred.
+export function oppositeOverlap(p:Pose,width:number,exit:Strip){
+  const c=Math.cos(exit.ang),s=Math.sin(exit.ang),l=exit.len/2,w=exit.half/2
+  const dx=p.x-(exit.x+l*c+w*s),dz=p.z-(exit.z+l*s-w*c)
+  return [p.ang,p.ang+Math.PI/2,exit.ang,exit.ang+Math.PI/2].every(angle=>{
+    const radius=(yaw:number,a:number,b:number)=>Math.abs(Math.cos(yaw-angle))*a+Math.abs(Math.sin(yaw-angle))*b
+    return Math.abs(dx*Math.cos(angle)+dz*Math.sin(angle))<=radius(p.ang,2.25,width/2)+radius(exit.ang,l,w)
+  })
+}
+
 // Independent manoeuvre only. No vehicle, reservation or clock is mutated.
 export function searchTurn(roads:Road[],frames:Frame[],goal:Pose,width:number,up:number,down:number,
   alignCenter=false,allowReverse=true){
@@ -49,7 +75,7 @@ export function searchTurn(roads:Road[],frames:Frame[],goal:Pose,width:number,up
   const strips=roads.flatMap(e=>e.sections.map((q,j)=>{
     const [x,z]=e.pts[j]!,end=e.pts[j+1]!
     return {id:e.id,from:e.marks[j]!,x:x!,z:z!,ang:Math.atan2(end[1]!-z!,end[0]!-x!),
-      half:q.width/2,len:e.marks[j+1]!-e.marks[j]!}
+      divided:q.one===false&&(q.count??0)>1,half:q.width/2,len:e.marks[j+1]!-e.marks[j]!}
   }))
   const entry=strips.at(-2),exit=strips.at(-1)
   if(!entry||!exit||entry.len<15||exit.len<5||exit.len>3*R||

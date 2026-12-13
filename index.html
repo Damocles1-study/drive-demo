@@ -43,6 +43,7 @@
 <small>切换会重设路线和行程设置，使用晴天、前驱轿车和连续预演。</small>
 <label>停车目标<select id="turnTarget"><option value="inside">全车留在路内</option><option value="center">车心对准原终点</option></select></label>
 <label>行驶方向<select id="turnDirection"><option value="both">允许一次倒车</option><option value="forward">仅前进</option></select></label>
+<label>每次换挡额外等待<select id="turnWait"><option value="0">不加时</option><option value="5">1 秒</option></select></label>
 <button id="turnSearch">试算当前行程</button>
 <p id="turnStatus" role="status"></p>
 <div id="turnResult" hidden>
@@ -50,6 +51,7 @@
 <small>虚线为原行程，蓝色前进，橙色倒车。圆环标出停车目标，浅色车窗朝向车头。</small>
 <label>独立回放 <output id="turnTime"></output></label>
 <input type="range" id="turnCursor" aria-label="急弯试算时间" min="0" step="1">
+<p id="turnOverlap"></p>
 <div id="turnMetrics"></div>
 <button id="turnLocate">定位原行程起算帧</button>
 </div>
@@ -92,7 +94,13 @@
 <section class="observationBar" aria-label="联动观察"><label>联动观察 <select id="inspectObject" aria-label="选择联动观察对象"><option value="">自动关注</option></select></label><div><b id="inspectTitle"></b><p id="inspectDetail"></p></div><button id="inspectMoment">定位遮挡时刻</button></section>
 <div class="metrics"><div><small>车速 / 挡位</small><b id="speed"></b></div><div><small>能源余量</small><b id="energyText"></b></div><div><small>云端灯态（模拟）</small><b id="cloud"></b></div><div><small>现场观测</small><b id="actual"></b></div><div><small>车身功能</small><b id="equip"></b></div></div>
 <nav class="pipeline" aria-label="同一帧的处理过程"><button data-app="perception"><small>01　感知硬件 ↗</small><b id="sensorState"></b></button><button data-app="perception"><small>02　融合跟踪 ↗</small><b id="trackState"></b></button><button data-app="algorithm"><small>03　轨迹规划 ↗</small><b id="planState"></b></button><button data-app="systems"><small>04　执行机构 ↗</small><b id="motorState"></b></button></nav>
-<details id="projectLog"><summary>项目更新日志</summary><section id="journalEntries"></section></details>
+<details id="projectLog"><summary>项目更新日志</summary>
+<div class="journalTools">
+<label>日期<select id="journalDate"></select></label>
+<label>当日记录<select id="journalTopic"></select></label>
+<div><button type="button" id="journalPrev">上一条</button><button type="button" id="journalNext">下一条</button></div>
+</div>
+<section id="journalEntries" aria-label="日志正文"></section></details>
 <footer><a href="https://www.openstreetmap.org/copyright">街图 © OpenStreetMap contributors · ODbL</a>　<a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/">大陆干线 · Natural Earth</a>　｜　交通参与者、车身与感知数据为仿真</footer>
 <dialog id="planner"><header><div><small>路线规划</small><h2>选择行程</h2></div><button id="closePlanner">关闭</button></header>
 <div class="planningTools"><label>地图 <select id="provider"><option value="offline">离线 · 大陆干线与上海街区</option><option value="online">联网 · 大陆道路</option></select></label><label><input id="satellite" type="checkbox"> 卫星影像（联网）</label><button id="pickA">选起点</button><button id="pickB">选终点</button><button id="countryView">大陆全图</button><button id="fitTrip">查看全程</button></div>

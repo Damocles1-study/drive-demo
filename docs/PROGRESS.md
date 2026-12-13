@@ -1,6 +1,6 @@
 # 接续进度 · 2026-12-13
 
-**Stage 3 车辆与显示 · 估算完成 88%（7/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-25。原始锚点 b476d6f。本轮恢复标签 codex/pre-envelope-fb3ab59。
+**Stage 3 车辆与显示 · 估算完成 88%（7/8 项），正式验收 BLOCKED。** Stage 0、1、2 各 100%，已通过。[GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261213-26。原始锚点 b476d6f。本轮恢复标签 codex/pre-turn-traffic-cdc26b3。
 
 ## 每次总结的百分比
 
@@ -11,12 +11,16 @@
 
 ## 下次收到“继续”
 
-1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
-2. 下一步在独立副本中把[带一次倒车的候选](envelope.json)接入动态交通复核。先从路线 0 晴天前驱轿车第 3502 步分叉，核查每次停车、换挡、倒车和回正期间的车人接触、占用、让行与灯色，避免把倒车里程写成前进行程。单列对向车道与路权未知项，再扩到 36 组。不要把静态几何结果当作主行程成功。保留[原轨迹](turns.json)、[暴雨闯红](turn-red.json)和[黄灯对照](amber.json)。后续推进不预读未来的黄灯控制和坡道能耗。
+1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run turn-traffic、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
+2. 下一步从[独立交通副本](turn-traffic.json)的晴天前驱轿车第 3502 步分叉。复现两名合成行人的倒车、换挡接触和第 3618 步位置跳变。先检查行人退回与环路重入，再对照不跳变的交通查询里程、倒车前让行和中途制动。保留原失败与无解候选。复核对向车等待与放行、路权未知和近场遮挡。后续推进不预读未来的黄灯控制与坡道能耗。
 3. 继续补第二台真实设备、端到端音画时差与更长资源压力。仅在能完整实测时接入 tests/stage-3.mjs。
 4. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
 ## 本轮证据与边界
+
+- [急弯换挡与周边交通](BENCHMARK.md#stage-3-急弯换挡与周边交通)覆盖 36 组各两次独立副本。原交通无近距交互，各组均出现对向半幅重叠。新增两种合成行人，四次复算都有接触。页面可切换换挡等待和查看半幅重叠，不接管主驾驶。原日志保留，按日期和任务折叠展示。
+
+## 上轮静态候选与持续资源
 
 - 「车身系统 → 急弯试算 → 切换行程到上海急弯示例」可比较全车在内及车心对准，试算不控制主行程。36 组允许一次倒车的独立试算都得到候选。纯前进候选均无解。全车在内目标提前 2.35 m 停车。车心对准组仍有 438 帧伸出末端。单机切路、音频关闭与图形恢复详见[本轮验证](BENCHMARK.md#stage-3-急弯候选与持续资源测试)。
 

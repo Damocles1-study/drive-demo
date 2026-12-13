@@ -29,6 +29,12 @@ try{
     assert.match(status,/14 条通过/)
     assert.match(await page.textContent('#turnMetrics'),/2\.35 m/)
     assert.match(await page.textContent('#turnTime'),/R/)
+    assert.match(await page.textContent('#turnOverlap'),/64 帧重叠，当前有重叠/)
+    await page.selectOption('#turnWait','5')
+    assert.match(await page.textContent('#turnOverlap'),/74 帧重叠/)
+    assert.match(await page.textContent('#turnMetrics'),/33.2 s/)
+    await page.evaluate(()=>{$('turnCursor').value=83;$('turnCursor').oninput()})
+    assert.match(await page.textContent('#turnTime'),/等待换挡/)
     if(process.env.TURN_PLOTS)await page.locator('#turnPlot').screenshot({path:process.env.TURN_PLOTS+'/'+width+'.png'})
     const state=await page.evaluate(()=>{
       const before=playback.tick

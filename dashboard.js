@@ -157,7 +157,10 @@
     turnCursor.oninput=$('turnLocate').onclick=null;
   }
   function plotTurn(result,original){
-    const {entry,exit,best,target,width}=result,steps=best.frames;
+    const {entry,exit,best,target,width}=result;
+    const steps=DriveVehicle.holdShifts(best.frames,+$('turnWait').value);
+    const occupied=steps.map(f=>exit.divided&&DriveVehicle.oppositeOverlap(f.state,width,exit));
+    const count=occupied.filter(Boolean).length;
     const canvas=$('turnPlot'),g=canvas.getContext('2d');
     const corners=[];
     const strips=[entry,exit].map(r=>{
@@ -186,6 +189,10 @@
       g.setTransform(1,0,0,1,0,0);g.fillStyle='#e8dfcb';g.fillRect(0,0,640,416);
       g.translate(320-(left+w/2)*scale,208-(top+h/2)*scale);g.scale(scale,scale);
       for(const strip of strips)line(strip,'#fffaf0',1,'#fffaf0');
+      if(exit.divided){
+        const [a,b,c,d]=strips[1],mid=(u,v)=>({x:(u.x+v.x)/2,z:(u.z+v.z)/2});
+        line([a,b,mid(b,c),mid(a,d)],'#ad6856',1,occupied[tick]?'#e9ab95':'#f5d5c8');
+      }
       g.setLineDash([.36,.25]);line(original,'#887966',3);g.setLineDash([]);
       g.lineCap='round';
       for(let i=1;i<steps.length;i++)line([steps[i-1].state,steps[i].state],steps[i].direction<0?'#b55624':'#22667a',5);
@@ -196,7 +203,10 @@
       for(const x of [-1.42,1.42])for(const z of [-width/2,width/2]){
         g.save();g.translate(x,z);if(x>0)g.rotate(p.steer);g.fillStyle='#302c25';g.fillRect(-.4,-.12,.8,.24);g.restore();
       }
-      $('turnTime').textContent=(tick*.2).toFixed(1)+' s · '+(direction<0?'R':'D')+' · '+p.v.toFixed(2)+' m/s';
+      $('turnOverlap').textContent=exit.divided?
+        '粉色为出口推算对向半幅，含路口重叠区。共 '+count+' 帧重叠，当前'+(occupied[tick]?'有':'无')+'重叠。路权未知。':
+        '出口未划分对向半幅，路权未知。';
+      $('turnTime').textContent=(tick*.2).toFixed(1)+' s · '+(direction<0?'R':'D')+' · '+p.v.toFixed(2)+' m/s'+(steps[tick].waiting?' · 等待换挡':'');
     };
     turnCursor.oninput();
     const end=steps.at(-1).state;
@@ -235,7 +245,7 @@
       if(await activateRoute({...route,continuous:true},0,false,20261212,0,{play:false}))tryTurn();
     }finally{$('turnExample').disabled=false}
   };
-  $('turnSearch').onclick=$('turnTarget').onchange=$('turnDirection').onchange=tryTurn;
+  $('turnSearch').onclick=$('turnTarget').onchange=$('turnWait').onchange=$('turnDirection').onchange=tryTurn;
   document.addEventListener('tripbuild',clearTurn);
   let gridMode=false;
   for(const [button,grid] of [[$('scopeGrid'),true],[$('scopeField'),false]])button.onclick=()=>{

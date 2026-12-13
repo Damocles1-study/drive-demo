@@ -101,8 +101,52 @@ try{
         if(N.route.trackingLesson)throw Error('return')
       }
       click('#projectLog summary')
-      await new Promise(r=>setTimeout(r,80))
-      if(!$('journalEntries').textContent.includes(projectJournal.at(-1).command))throw Error('journal')
+      const log=$('projectLog'),date=$('journalDate'),topic=$('journalTopic'),content=$('journalEntries')
+      const toggled=()=>new Promise(resolve=>log.addEventListener('toggle',resolve,{once:true}))
+      await toggled()
+      const first=()=>content.querySelector('p')?.textContent===projectJournal[0].command&&$('journalPrev').disabled
+      if(!first())throw Error('earliest command')
+      const dates=[...new Set(projectJournal.map(r=>r.date))].sort()
+      if([...date.options].map(o=>o.value).join()!==dates.join())throw Error('dates')
+      for(const day of dates){
+        date.value=day
+        date.dispatchEvent(new Event('change'))
+        const rows=projectJournal.filter(r=>r.date===day)
+        let i=0
+        for(let j=0;j<topic.length;j++){
+          topic.selectedIndex=j
+          topic.dispatchEvent(new Event('change'))
+          const start=i++
+          while(rows[i]&&/^继续[。！!]*$/.test(rows[i].command.trim()))i++
+          if(content.querySelector('p').textContent!==rows[start].command)throw Error('command order')
+          const group=rows.slice(start,i)
+          const launches=group.filter(r=>/^继续[。！!]*$/.test(r.command.trim()))
+          if(launches.length){
+            const parent=launches.length===group.length?content:content.querySelector('details')
+            if(parent!==content&&parent.open)throw Error('launches not folded')
+            if(parent.querySelectorAll('details').length!==launches.length)throw Error('launch group')
+            if(parent.querySelector('p').textContent!==[...new Set(launches.map(r=>r.command))].join('、'))throw Error('launch text')
+          }
+          for(const row of group)for(const field of ['request','changes','next'])
+            if(!content.textContent.includes(row[field]))throw Error('missing '+field)
+          if(log.scrollWidth>log.clientWidth+1)throw Error('journal overflow')
+        }
+        if(i!==rows.length)throw Error('missing records')
+      }
+      if(!$('journalNext').disabled||!content.textContent.includes(projectJournal.at(-1).command))throw Error('last command')
+      for(let i=dates.length-1;i>0;i--){
+        date.value=dates[i]
+        date.dispatchEvent(new Event('change'))
+        click('#journalPrev')
+        if(date.value!==dates[i-1]||topic.selectedIndex!==topic.length-1)throw Error('previous day')
+        click('#journalNext')
+        if(date.value!==dates[i]||topic.selectedIndex)throw Error('next day')
+      }
+      click('#projectLog summary')
+      await toggled()
+      click('#projectLog summary')
+      await toggled()
+      if(!first())throw Error('journal reopen')
       return {views,labs,lessons,entries:projectJournal.length}
     })
     if(!mobile){

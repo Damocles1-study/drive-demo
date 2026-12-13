@@ -133,3 +133,7 @@
 [黄灯追溯](amber.json)中 onset、early、twoSeconds 对应原仿真首个黄灯步起点、再提前 1 秒与 2 秒。gap 为前角最前点至停止线所在直线的有符号纵向距离（米），负值表示至少一角已过。corners 在独立制动期间只计新过线，ticks 为停稳步数。summary.lines 按行程和信号编号合并，split 指只检出一个黄灯前角的线数。
 
 [资源循环](lifecycle.json)的 samples 为第 2 轮和每 10 轮的快照，ms 为累积墙钟毫秒，usedSize 为强制回收后 CDP 报告的 JS 堆字节数。created、closed、active 为音频上下文创建、关闭和仍存活数。webgl 为 canvas 返回过的不同 WebGL 上下文数，lost、restored 为事件累计次数。leakedContexts 计末次未关闭音频上下文和超出一个复用渲染上下文的数量。
+
+### 换挡等待与独立交通副本
+
+`DriveVehicle.holdShifts(path,ticks)` 返回新数组，插入的帧带 waiting，沿用前帧状态和方向。`oppositeOverlap(p,width,exit)` 只判几何重叠。[副本报告](turn-traffic.json)中 rows.tick 为主时钟起算步，runs 为原周边交通，challenges 为分别添加的单个合成对象。hold 为每次换挡加时步数。segments 的 from、to、nearest.tick，firstOpposite、passes 和 requests 按主时钟绝对步号；findings 与 jumps 从分叉步 0 起算。close 为中心距不超过 10 m 的对象帧数，yields 为 target、crossWait 或 yieldTo 指向自车的对象帧数，含跟驰。nearest.metres 为中心距离。forward、reverse 与 maxStationStep 分别为前进、倒车后轴路程和最大查询里程变化，单位米。opposite 计重叠帧，rightOfWay 为 null 表示未知。
