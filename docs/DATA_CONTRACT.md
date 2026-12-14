@@ -181,3 +181,9 @@ turn-examples.js 的每组是两条独立分支。trace 每帧依次为相对折
 - 本机 POST `/drive-demo/engine`，JSON 请求最多 8192 字节。capabilities 报告模块是否具备启用条件，不能证明引擎运行。reset 传 runId、backend、scenario 为 bench-1、seed 为 20261213、dtUs 为 200000。返回第 0 步。此固定合成场景只实现上述清单字段。snapshot 只读，dispose 释放。其他请求也需相同 runId。
 - step 提供连续首步 tick 及 1–25 条 [目标速度 m/s, 前轮指令 rad]，最多 1000 步。服务端先校验整批输入。返回逐步 runId、backend、version、tick、simUs、cars。每车 id、车心 x/z（东、南向米）、ang（从东向南为正的弧度）、v、steer、native。native 用本地东、北、逆时针弧度表示。平移原点为 (37.25, 42.75) m。SUMO 以车头中点为参考，退回半车长 2.3 m。CARLA 另带 world 原始 xyz、yawDeg、epoch、frame、imuFrame 及三轴加速度和角速度。直道场景 steer 为 0，不代表轮胎实测。
 - 外部引擎独占各自车辆积分。浏览器校验整批身份、版本、时钟、坐标和车辆状态后才替换最终检查点。消息失败时停在最后完整回执，手动确认后以原 runId 和下一步号改用 browser，后续帧不带外部 native 或 world。原服务端可能已先行步进，旧分支不能再拼回。未接入主驾驶控制。
+
+### 重连和记录
+
+- bench-1 的 dispose 在服务端已无实验时返回 disposed 和 alreadyReleased。存在其他运行时仍拒绝旧编号。重连期间禁止再步进、重连或切到浏览器。候选会话的第 0 步至最后确认步按顺序与原帧比对，仅排除 runId。发生偏差继续暂停，保留原确认步。
+- 「保存实验记录」生成本地 JSON。schema 为 1，含 scenario、seed、dtUs、backend、status、events、confirmed 和 current。事件标注运行编号和步号，失败含错误信息，中断另含请求区间，重放成功含已核对帧数。confirmed 保留最后的外部确认帧，current 在浏览器续算后可能领先。文件含运行标识，仅供检查，不能导入或作为验收输入。
+- junction-1 单独生成。engineTurn.clip 从 first=36 起每步一项，依次为左转灯、直行灯和四车列表。每车为相对 SUMO (5000, 0) 的车心东向米、南向米、东向起顺时针弧度、速度 m/s。前两车左转，后两车对向直行。公开样本位置与速度保留三位小数，角度五位。检测使用舍入前数据。

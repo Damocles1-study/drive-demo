@@ -34,6 +34,9 @@ def call(data):
     run = data['runId']
     if not re.fullmatch('[a-f0-9-]{36}', run):
         raise ValueError('Invalid run')
+    if action == 'dispose' and not bridge.engine:
+        # Expiry and failed batches can release the old run before a retry.
+        return {'disposed': True, 'alreadyReleased': True}
     if action == 'reset':
         if bridge.engine:
             raise ValueError('已有实验在运行，请先结束，或等待两分钟自动释放')

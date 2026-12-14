@@ -243,7 +243,11 @@ export async function collect(){
     await exit
   }
 }
-if(import.meta.main){
+if(import.meta.main&&process.argv.includes('--cases')){
+  execFileSync(python,['-B','tests/engine-junction.py'],{stdio:'inherit'})
+  await import('./engine-recovery.mjs')
+  await offlineControls()
+}else if(import.meta.main){
   const {caps}=await collect()
   if(!caps.sumo)throw Error('Install engines/requirements.txt first')
   if(!process.argv.includes('--publish-report'))await offlineControls()

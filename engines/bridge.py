@@ -64,6 +64,15 @@ class Reference:
 
 class Traffic:
     """Four vehicles on a single eastbound lane. SUMO owns every vehicle."""
+    def network(self, folder):
+        (folder / 'nodes.xml').write_text('<nodes><node id="a" x="0" y="0"/>'
+                                          '<node id="b" x="5000" y="0"/></nodes>')
+        (folder / 'edges.xml').write_text('<edges><edge id="road" from="a" to="b" '
+                                          'speed="20" spreadType="center"/></edges>')
+        fleet = ''.join(f'<vehicle id="v{i}" type="car" route="r" depart="0" '
+                        f'departPos="{180-34*i}" departSpeed="8"/>' for i in range(4))
+        return [], '<route id="r" edges="road"/>' + fleet
+
     def __init__(self):
         import sumo
         import traci
@@ -72,18 +81,13 @@ class Traffic:
         folder = Path(self.workspace.name)
         binary = Path(sumo.SUMO_HOME) / 'bin'
         try:
-            (folder / 'nodes.xml').write_text('<nodes><node id="a" x="0" y="0"/>'
-                                              '<node id="b" x="5000" y="0"/></nodes>')
-            (folder / 'edges.xml').write_text('<edges><edge id="road" from="a" to="b" '
-                                              'speed="20" spreadType="center"/></edges>')
+            options, routes = self.network(folder)
             subprocess.run([binary / 'netconvert', '-n', 'nodes.xml', '-e', 'edges.xml',
-                            '-o', 'net.xml'], cwd=folder, check=True, timeout=60)
-            fleet = ''.join(f'<vehicle id="v{i}" type="car" route="r" depart="0" '
-                            f'departPos="{180-34*i}" departSpeed="8"/>' for i in range(4))
+                            '-o', 'net.xml', *options], cwd=folder, check=True, timeout=60)
             (folder / 'fleet.xml').write_text(
                 '<routes><vType id="car" sigma="0" speedFactor="1" speedDev="0" '
                 'accel="1.674" decel="4.6" length="4.6" tau="1.2"/>'
-                '<route id="r" edges="road"/>' + fleet + '</routes>')
+                + routes + '</routes>')
             cmd = [str(binary / 'sumo'), '-n', str(folder / 'net.xml'), '-r', str(folder / 'fleet.xml'),
                    '--step-length', '0.2', '--seed', str(SEED), '--no-step-log', '--collision.action', 'warn']
             _, self.version = traci.start(cmd, numRetries=5)
@@ -112,10 +116,12 @@ class Traffic:
         return round(self.link.simulation.getTime() * 1e6) - self.epoch, cars
 
     def dispose(self):
-        if self.link:
-            self.link.close()
-            self.link = None
-        self.workspace.cleanup()
+        link, self.link = self.link, None
+        try:
+            if link:
+                link.close()
+        finally:
+            self.workspace.cleanup()
 
 
 class Bridge:

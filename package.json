@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "engine-lab": "node engines/launch.mjs",
+    "engine-cases": "pnpm run build && node tests/engines.mjs --cases",
     "engines": "pnpm run build && node tests/engines.mjs",
     "session": "node tests/session.mjs",
     "dataset-fetch": "node tests/ngsim.mjs",

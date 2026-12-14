@@ -1,0 +1,113 @@
+{
+  "scenario": "bench-1",
+  "seed": 20261213,
+  "browser": "159.0.8154.58",
+  "inputs": {
+    "src/engine.ts": "c9fafe4024178c56faffbe5701688b3731dac2ff0c2848f9a19ae26356512828",
+    "engines/bridge.py": "6408b617c1b5545e30e88304fbf6841ce8d37831c44d134f317443a75e80cabf",
+    "engines/server.py": "64af6ccf5597c12d53a25fac0d0986bc47517a794903e93cd5ec46a8d4485a35",
+    "tests/engine-crash.py": "2a0604386a37ca50b0ca33ad840467eb2fb475a34e890a76a53ea1c73a5e4d02",
+    "tests/engine-recovery.mjs": "d947cce74b679e2ac1816a134afc139e2a3d8dba251d13848d1c8d973c94bf61"
+  },
+  "killed": "SUMO exit -9 at 629",
+  "runs": [
+    {
+      "backend": "sumo",
+      "version": "SUMO 1.29.0",
+      "confirmed": 625,
+      "events": [
+        {
+          "action": "reset",
+          "tick": 0
+        },
+        {
+          "action": "interrupted",
+          "tick": 625,
+          "from": 626,
+          "to": 630,
+          "error": "Error: Connection closed by SUMO."
+        },
+        {
+          "action": "replay",
+          "tick": 625
+        },
+        {
+          "action": "reconnected",
+          "tick": 625,
+          "checked": 626
+        }
+      ],
+      "matchedAfter": 50,
+      "end": 675
+    },
+    {
+      "backend": "sumo",
+      "version": "SUMO 1.29.0",
+      "confirmed": 903,
+      "external": 908,
+      "events": [
+        {
+          "action": "reset",
+          "tick": 0
+        },
+        {
+          "action": "interrupted",
+          "tick": 903,
+          "from": 904,
+          "to": 908,
+          "error": "Error: discarded response"
+        },
+        {
+          "action": "replay",
+          "tick": 903
+        },
+        {
+          "action": "reconnected",
+          "tick": 903,
+          "checked": 904
+        }
+      ],
+      "matchedAfter": 50,
+      "end": 953
+    },
+    {
+      "backend": "python",
+      "version": "3.12.16",
+      "confirmed": 317,
+      "external": 322,
+      "events": [
+        {
+          "action": "reset",
+          "tick": 0
+        },
+        {
+          "action": "interrupted",
+          "tick": 317,
+          "from": 318,
+          "to": 322,
+          "error": "Error: discarded response"
+        },
+        {
+          "action": "replay",
+          "tick": 317
+        },
+        {
+          "action": "rejected",
+          "tick": 317,
+          "error": "Error: 重放差异 · 第 9 步"
+        },
+        {
+          "action": "replay",
+          "tick": 317
+        },
+        {
+          "action": "reconnected",
+          "tick": 317,
+          "checked": 318
+        }
+      ],
+      "matchedAfter": 50,
+      "end": 367
+    }
+  ]
+}

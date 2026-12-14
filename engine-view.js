@@ -35,6 +35,30 @@
   cursor.oninput=show
   get('engineLab').addEventListener('toggle',()=>{if(get('engineLab').open)compare()})
 
+  const time=get('engineTurnTime')
+  function showTurn(){
+    const tick=Number(time.value)
+    const [left,through,cars]=engineTurn.clip[tick-engineTurn.first]
+    const light={G:['绿灯','#247558'],y:['黄灯','#c77c08'],r:['红灯','#bc4035']}
+    for(const [lamp,label,name,code] of [['turnLight','turnLeft','左转',left],['throughLight','turnThrough','直行',through]]){
+      get(label).textContent=name+' · '+light[code][0]
+      get(lamp).setAttribute('fill',light[code][1])
+    }
+    cars.forEach(([x,z,ang],i)=>{
+      get('turnFleet').children[i].setAttribute('transform','translate('+x+' '+z+') rotate('+ang*180/Math.PI+')')
+    })
+    get('turnInfo').textContent=engineTurn.version+' · 第 '+tick+' 步 · '+(tick*.2).toFixed(1)+' 秒\n'+
+      '左转车速　首车 '+cars[0][3].toFixed(2)+' m/s　后车 '+cars[1][3].toFixed(2)+' m/s'
+    for(const button of document.querySelectorAll('[data-turn-step]'))
+      button.setAttribute('aria-pressed',String(button.dataset.turnStep===time.value))
+    time.setAttribute('aria-valuetext',get('turnInfo').textContent)
+  }
+  time.oninput=showTurn
+  for(const button of document.querySelectorAll('[data-turn-step]')){
+    button.onclick=()=>{time.value=button.dataset.turnStep;showTurn()}
+  }
+  showTurn()
+
   if(location.hostname!=='127.0.0.1'||new URLSearchParams(location.search).get('engines')!=='local')return
   get('engineLive').hidden=false
   const status=get('engineStatus'),backend=get('engineBackend')
@@ -50,6 +74,8 @@
     get('engineEnd').disabled=busy||!session
     get('engineStep').disabled=busy||!['active','local'].includes(mode)||session.snapshot().tick>=1000
     get('enginePause').disabled=busy||mode!=='active'
+    get('engineReconnect').disabled=busy||mode!=='paused'||session.name==='carla'
+    get('engineExport').disabled=busy||!session
     get('engineResume').disabled=busy||mode!=='paused'
   }
   function display(){
@@ -63,7 +89,7 @@
   }
   addEventListener('pagehide',()=>{
     if(!session)return
-    const runId=session.runId
+    const runId=session.pendingRunId
     session=null
     fetch('engine',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
       body:JSON.stringify({action:'dispose',runId})}).catch(()=>{})
@@ -78,7 +104,7 @@
       catch(error){
         if(session?.status==='paused'){
           display()
-          status.textContent+='\n直连中断或返回异常。可从确认步改用浏览器。'
+          status.textContent+='\n'+(id==='engineReconnect'?'重连失败':'直连中断或返回异常')+' · '+error.message+'。可从确认步改用浏览器。'
         }else status.textContent='未完成 · '+error.message
       }finally{busy=false;controls()}
     }
@@ -103,6 +129,19 @@
     display()
   })
   bind('enginePause',()=>{session.pause();display()})
+  bind('engineReconnect',async()=>{
+    status.textContent='正在重放并核对第 0 至 '+session.snapshot().tick+' 步…'
+    await session.reconnect()
+    display()
+    status.textContent+='\n逐帧一致，已恢复直连。'
+  })
+  bind('engineExport',()=>{
+    const report=session.report(),link=document.createElement('a')
+    link.download='drive-'+session.name+'-'+report.current.tick+'.json'
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  })
   bind('engineResume',()=>{session.resumeLocal();display()})
   bind('engineEnd',async()=>{
     const old=session

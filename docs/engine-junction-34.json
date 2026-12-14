@@ -1,0 +1,33 @@
+{
+  "scenario": "junction-1",
+  "version": "SUMO 1.29.0",
+  "seed": 20261213,
+  "dtUs": 200000,
+  "ticks": 1000,
+  "repeats": 2,
+  "inputs": {
+    "engines/bridge.py": "6408b617c1b5545e30e88304fbf6841ce8d37831c44d134f317443a75e80cabf",
+    "engines/junction.py": "c1661edf6e855c2643b202ff86cf091c8d7032a7a0a6c14c5fd2f64f9af8bf6b",
+    "tests/engine-junction.py": "756ed61f224cb1e7f7f9438c08344a7311e3e1b68a19bfcc2fc294a0010ce64c"
+  },
+  "sha256": "fb2051977dba92c06fb8f5976a44c54e0a5b9d5be9d3a3368559ceff531b2cf3",
+  "entries": {
+    "v2": 37,
+    "v3": 49,
+    "v0": 105,
+    "v1": 120
+  },
+  "exits": {
+    "v2": 41,
+    "v3": 53,
+    "v0": 120,
+    "v1": 129
+  },
+  "stoppedBelow005": {
+    "v0": 61,
+    "v1": 91
+  },
+  "maxStepM": 2.8000000000006366,
+  "roundTripErrorM": 4.547473508864641e-13,
+  "injectedRedRejected": "v0 entered at 105 on r"
+}

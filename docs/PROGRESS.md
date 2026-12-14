@@ -1,6 +1,6 @@
 # 接续进度 · 2026-12-14
 
-**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261214-33。原始锚点 b476d6f。本轮恢复标签 codex/pre-engines-6bcced6。
+**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261214-34。原始锚点 b476d6f。本轮恢复标签 codex/pre-engine-recovery-4d51dc4。
 
 ## 每次总结的百分比
 
@@ -17,14 +17,19 @@
 
 1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run turn-traffic、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
 2. 重跑 `pnpm run stage 4` 和 `pnpm run turn-yield`。Stage 4 达到原仿真门槛，后续可扩展弯道、遮挡恢复、横向控制与路口接管。保留[原行人失败](perception-first.json)、[上海预测退化](perception-city-first.json)及[当前最差窗口](perception-city.json)。先核对行人误差和上海种子 2435346581 步 56，再在新样本上对照。Stage 5 已完成。首次用 `pnpm run dataset-fetch`，本机已有校验通过的原始数据，用 `pnpm run stage 5`。接着执行 `pnpm run session`。按用户要求暂跳过 Stage 3 和 Stage 6 双机实测，不改原统计。若修改预缓存资源，同步提升 offline-worker.js 与 session-link.js 的版本，最后用 node build-journal.cjs 重算摘要。
-3. 优先按[本机复现](BENCHMARK.md#本机复现)执行 `pnpm run engines` 和 `pnpm run stage 7`。核实是否已有可用专用 CARLA 环境。只有真实客户端和本机独占服务端均就绪才启用 DRIVE_CARLA=1。验证世界时钟、IMU、位姿、断连和释放，保留首个失败。缺环境时继续做 SUMO 弯道和路口、检查点重连、适配器进程异常退出恢复及故障结果导出，保留直道固定样本。
+3. 优先按[本机复现](BENCHMARK.md#本机复现)执行 `pnpm run engines` 和 `pnpm run stage 7`。核实是否已有可用专用 CARLA 环境。只有真实客户端和本机独占服务端均就绪才启用 DRIVE_CARLA=1。验证世界时钟、IMU、位姿、断连和释放，保留首个失败。另跑 `pnpm run engine-cases` 验证 SUMO 路口和确认步重连。缺 CARLA 环境时优先测试重放途中再次断网、丢失释放回执、桥服务重启和重试隔离。随后加测非保护左转与独立车身接触，保留原直道与保护左转样本。
 4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。下一步验证自车停稳后对向车清空、近距遮挡和末弯原位置可达性。继续核查真实端到端音画时差、长时间资源压力、不预读未来的黄灯控制与坡道能耗。
 5. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
 ## 本轮引擎
 
+- [路口与重连](BENCHMARK.md#stage-7-路口与重连)增加 SUMO 对向直行与保护左转的两轮仿真。驾驶台「自动测试 → SUMO 路口」离线显示第 36 至 130 步。实际终止 SUMO 子进程及两次丢回执后均可重连，重放差异拒绝切换。额外试验没有补齐第三个后端。
+- 本机直连实验在暂停时提供「重连原引擎」和「用浏览器续算」。前者从头核对 Python 或 SUMO，后者保持原独立分支。结束前可保存实验记录。未验证整个桥进程退出后的重连。
+
+## 上轮引擎
+
 - 公开驾驶台「自动测试 → 引擎对照」可从真实软件的仿真检查点续算。通过 `pnpm run engine-lab` 打开终端打印的地址，另可接入本机实时实验。两者均不接管主行程。
-- [最新报告](engines-20261214.json)和[第一轮结果](engines-v1.json)分别留存。CARLA 未运行。浏览器只使用最后确认的状态，服务端前进到 908 而回执丢失时从 903 续算。
+- [缓存 33 报告](engines-20261214.json)和[第一轮结果](engines-v1.json)分别留存。CARLA 未运行。浏览器只使用最后确认的状态，服务端前进到 908 而回执丢失时从 903 续算。
 
 ## 上轮多端
 

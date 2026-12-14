@@ -134,10 +134,45 @@ var DriveEngine = (function(exports) {
 		if (!res.ok) throw Error(result.error || "引擎不可用");
 		return result;
 	}
-	var Session = class {
+	exports.Session = class Session {
 		name;
 		send;
-		runId = crypto.randomUUID();
+		id = crypto.randomUUID();
+		get runId() {
+			return this.id;
+		}
+		history = [];
+		events = [];
+		confirmed;
+		candidate;
+		get pendingRunId() {
+			return this.candidate?.runId ?? this.runId;
+		}
+		record(action, detail = {}) {
+			this.events.push({
+				action,
+				runId: this.runId,
+				tick: this.last?.tick,
+				...detail
+			});
+		}
+		report() {
+			return structuredClone({
+				schema: 1,
+				scenario: "bench-1",
+				seed: 20261213,
+				dtUs,
+				backend: this.name,
+				status: this.mode,
+				events: this.events,
+				confirmed: this.confirmed,
+				current: this.last
+			});
+		}
+		accept(frames) {
+			if (this.name !== "carla") for (const { runId, ...state } of frames) this.history.push(JSON.stringify(state));
+			this.last = this.confirmed = structuredClone(frames.at(-1));
+		}
 		last;
 		busy = false;
 		mode = "new";
@@ -164,7 +199,8 @@ var DriveEngine = (function(exports) {
 					dtUs
 				});
 				validate(f, this.name, this.runId, 0);
-				this.last = structuredClone(f);
+				this.accept([f]);
+				this.record("reset");
 				this.mode = "active";
 				return f;
 			} finally {
@@ -188,10 +224,15 @@ var DriveEngine = (function(exports) {
 					validate(f, this.name, this.runId, tick + i);
 					if (f.version !== this.last.version || f.cars[0]?.world?.epoch !== this.last.cars[0]?.world?.epoch) throw Error("引擎版本变化");
 				}
-				this.last = structuredClone(frames.at(-1));
+				this.accept(frames);
 				return frames;
 			} catch (error) {
 				this.mode = "paused";
+				this.record("interrupted", {
+					from: tick,
+					to: tick + count - 1,
+					error: String(error)
+				});
 				throw error;
 			} finally {
 				this.busy = false;
@@ -200,14 +241,50 @@ var DriveEngine = (function(exports) {
 		pause() {
 			if (this.busy || this.mode !== "active") throw Error("不能暂停");
 			this.mode = "paused";
+			this.record("pause");
+		}
+		async reconnect() {
+			if (this.busy || this.mode !== "paused" || !this.last || this.name === "carla") throw Error("无法重连");
+			const next = new Session(this.name, this.send);
+			this.busy = true;
+			this.candidate = next;
+			this.record("replay", { candidate: next.runId });
+			try {
+				await this.send({
+					action: "dispose",
+					runId: this.runId
+				});
+				await next.reset();
+				const end = this.last.tick;
+				let checked = 0;
+				while (checked <= end) {
+					if (checked) await next.step(Math.min(25, end - checked + 1));
+					while (checked < next.history.length) {
+						if (this.history[checked] !== next.history[checked]) throw Error("重放差异 · 第 " + checked + " 步");
+						checked++;
+					}
+				}
+				this.id = next.runId;
+				this.last = this.confirmed = next.last;
+				this.mode = "active";
+				this.record("reconnected", { checked });
+			} catch (error) {
+				this.record("rejected", { error: String(error) });
+				await next.dispose().catch(() => {});
+				throw error;
+			} finally {
+				delete this.candidate;
+				this.busy = false;
+			}
 		}
 		resumeLocal() {
-			if (this.mode !== "paused" || !this.last) throw Error("请先暂停");
+			if (this.busy || this.mode !== "paused" || !this.last) throw Error("请先暂停");
 			this.mode = "local";
+			this.record("browser");
 			return this.snapshot();
 		}
 		localStep() {
-			if (this.mode !== "local" || !this.last) throw Error("请确认浏览器续算");
+			if (this.mode !== "local" || !this.last || this.last.tick >= 1e3) throw Error("请确认浏览器续算");
 			this.last = advance(this.last, this.name);
 			return this.snapshot();
 		}
@@ -221,7 +298,6 @@ var DriveEngine = (function(exports) {
 			});
 		}
 	};
-	exports.Session = Session;
 	exports.advance = advance;
 	exports.command = command;
 	exports.dtUs = dtUs;

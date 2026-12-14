@@ -63,7 +63,25 @@ export async function request(message:object){
 }
 
 export class Session{
-  readonly runId=crypto.randomUUID()
+  private id=crypto.randomUUID()
+  get runId(){return this.id}
+  private history:string[]=[]
+  private events:object[]=[]
+  private confirmed?:Frame
+  private candidate?:Session
+  get pendingRunId(){return this.candidate?.runId??this.runId}
+  private record(action:string,detail:object={}){
+    this.events.push({action,runId:this.runId,tick:this.last?.tick,...detail})
+  }
+  report(){
+    return structuredClone({schema:1,scenario:'bench-1',seed:20261213,dtUs,backend:this.name,
+      status:this.mode,events:this.events,confirmed:this.confirmed,current:this.last})
+  }
+  private accept(frames:Frame[]){
+    // Replay compares the full native trajectory. Only the run identifier may differ.
+    if(this.name!=='carla')for(const {runId,...state} of frames)this.history.push(JSON.stringify(state))
+    this.last=this.confirmed=structuredClone(frames.at(-1)!)
+  }
   private last?:Frame
   private busy=false
   private mode:'new'|'active'|'paused'|'local'|'closed'='new'
@@ -77,7 +95,8 @@ export class Session{
       const f:Frame=await this.send({action:'reset',runId:this.runId,backend:this.name,
         scenario:'bench-1',seed:20261213,dtUs})
       validate(f,this.name,this.runId,0)
-      this.last=structuredClone(f)
+      this.accept([f])
+      this.record('reset')
       this.mode='active'
       return f
     }finally{this.busy=false}
@@ -95,22 +114,59 @@ export class Session{
         validate(f,this.name,this.runId,tick+i)
         if(f.version!==this.last.version||f.cars[0]?.world?.epoch!==this.last.cars[0]?.world?.epoch)throw Error('引擎版本变化')
       }
-      this.last=structuredClone(frames.at(-1)!)
+      this.accept(frames)
       return frames
-    }catch(error){this.mode='paused';throw error}
+    }catch(error){
+      this.mode='paused'
+      this.record('interrupted',{from:tick,to:tick+count-1,error:String(error)})
+      throw error
+    }
     finally{this.busy=false}
   }
   pause(){
     if(this.busy||this.mode!=='active')throw Error('不能暂停')
     this.mode='paused'
+    this.record('pause')
+  }
+  async reconnect(){
+    if(this.busy||this.mode!=='paused'||!this.last||this.name==='carla')throw Error('无法重连')
+    const next=new Session(this.name,this.send)
+    this.busy=true
+    this.candidate=next
+    this.record('replay',{candidate:next.runId})
+    try{
+      await this.send({action:'dispose',runId:this.runId})
+      await next.reset()
+      const end=this.last.tick
+      let checked=0
+      while(checked<=end){
+        if(checked)await next.step(Math.min(25,end-checked+1))
+        while(checked<next.history.length){
+          if(this.history[checked]!==next.history[checked])throw Error('重放差异 · 第 '+checked+' 步')
+          checked++
+        }
+      }
+      this.id=next.runId
+      this.last=this.confirmed=next.last!
+      this.mode='active'
+      this.record('reconnected',{checked})
+    }catch(error){
+      this.record('rejected',{error:String(error)})
+      await next.dispose().catch(()=>{})
+      throw error
+    }finally{
+      delete this.candidate
+      this.busy=false
+    }
   }
   resumeLocal(){
-    if(this.mode!=='paused'||!this.last)throw Error('请先暂停')
+    if(this.busy||this.mode!=='paused'||!this.last)throw Error('请先暂停')
     this.mode='local'
+    this.record('browser')
     return this.snapshot()!
   }
   localStep(){
-    if(this.mode!=='local'||!this.last)throw Error('请确认浏览器续算')
+    if(this.mode!=='local'||!this.last||this.last.tick>=1000)throw Error('请确认浏览器续算')
     this.last=advance(this.last,this.name)
     return this.snapshot()!
   }
