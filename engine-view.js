@@ -35,11 +35,12 @@
   cursor.oninput=show
   get('engineLab').addEventListener('toggle',()=>{if(get('engineLab').open)compare()})
 
-  const time=get('engineTurnTime')
+  const time=get('engineTurnTime'),policy=get('turnPolicy')
   function showTurn(){
     const tick=Number(time.value)
-    const [left,through,cars]=engineTurn.clip[tick-engineTurn.first]
-    const light={G:['绿灯','#247558'],y:['黄灯','#c77c08'],r:['红灯','#bc4035']}
+    const clip=policy.value==='original'?engineTurn.clip:engineYield[policy.value==='yield'?1:0]
+    const [left,through,cars]=clip[tick-engineTurn.first]
+    const light={g:['让行绿灯','#247558'],G:['绿灯','#247558'],y:['黄灯','#c77c08'],r:['红灯','#bc4035']}
     for(const [lamp,label,name,code] of [['turnLight','turnLeft','左转',left],['throughLight','turnThrough','直行',through]]){
       get(label).textContent=name+' · '+light[code][0]
       get(lamp).setAttribute('fill',light[code][1])
@@ -53,11 +54,25 @@
       button.setAttribute('aria-pressed',String(button.dataset.turnStep===time.value))
     time.setAttribute('aria-valuetext',get('turnInfo').textContent)
   }
+  policy.onchange=()=>{
+    const yielding=policy.value==='yield'
+    if(yielding&&Number(time.value)>77)time.value='51'
+    get('turnPolicyNote').textContent=yielding?
+      '两边同时为绿灯，蓝车左转须让橙车先行。第 51 步蓝车车头进入路口，对向末车到第 53 步才驶出。':
+      '两辆蓝车等候左转，对向橙车先直行。近距两组的蓝车起点都前移 40 米，可以在同一步比较两种灯态。'
+    const buttons=document.querySelectorAll('[data-turn-step]')
+    for(const [index,[tick,label]] of (yielding?[[40,'对向直行'],[51,'同时在路口'],[62,'首车左转']]:
+      [[40,'对向直行'],[95,'双向红灯'],[114,'首车左转']]).entries()){
+      buttons[index].dataset.turnStep=tick
+      buttons[index].textContent=label
+    }
+    showTurn()
+  }
   time.oninput=showTurn
   for(const button of document.querySelectorAll('[data-turn-step]')){
     button.onclick=()=>{time.value=button.dataset.turnStep;showTurn()}
   }
-  showTurn()
+  policy.onchange()
 
   if(location.hostname!=='127.0.0.1'||new URLSearchParams(location.search).get('engines')!=='local')return
   get('engineLive').hidden=false

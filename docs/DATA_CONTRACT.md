@@ -187,3 +187,9 @@ turn-examples.js 的每组是两条独立分支。trace 每帧依次为相对折
 - bench-1 的 dispose 在服务端已无实验时返回 disposed 和 alreadyReleased。存在其他运行时仍拒绝旧编号。重连期间禁止再步进、重连或切到浏览器。候选会话的第 0 步至最后确认步按顺序与原帧比对，仅排除 runId。发生偏差继续暂停，保留原确认步。
 - 「保存实验记录」生成本地 JSON。schema 为 1，含 scenario、seed、dtUs、backend、status、events、confirmed 和 current。事件标注运行编号和步号，失败含错误信息，中断另含请求区间，重放成功含已核对帧数。confirmed 保留最后的外部确认帧，current 在浏览器续算后可能领先。文件含运行标识，仅供检查，不能导入或作为验收输入。
 - junction-1 单独生成。engineTurn.clip 从 first=36 起每步一项，依次为左转灯、直行灯和四车列表。每车为相对 SUMO (5000, 0) 的车心东向米、南向米、东向起顺时针弧度、速度 m/s。前两车左转，后两车对向直行。公开样本位置与速度保留三位小数，角度五位。检测使用舍入前数据。
+
+### 缓存 35 的故障记录与路口样本
+
+重放期间丢失网络且释放候选实例未获确认，events 增加 cleanupPending 及候选编号。confirmed 和 current 保持不变。下一次重试或离页先处理待释放编号。旧会话不能推进、读取或释放已经开始的新实验。
+
+engineYield 的两组数组沿用 engineTurn.clip 帧格式与起点。第 0 组是近距保护左转，第 1 组为同起点非保护左转。G 表示优先绿灯，g 表示需要让行的绿灯。每组仍含第 36 至 130 步，旧样本未修改。

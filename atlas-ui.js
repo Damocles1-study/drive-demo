@@ -1,8 +1,9 @@
 // Only the classic page restores browser state or chooses a random starting route.
+const guidedEntry=new URLSearchParams(location.search).get("demo")==="1";
 const {Network,DriveChecks,Roadside,SceneSensing,MotorTracking,StreetLife,Encounters,Trip}=(()=>{
  let route,stage=0;
  try{route=JSON.parse(sessionStorage.getItem('drive.route'));stage=Number(sessionStorage.getItem('drive.stage'))||0}catch{}
- return createSimulation(route?.steps?.length?route:Routes.random(),stage);
+ return createSimulation(route?.steps?.length?route:guidedEntry?Routes.offline([121.46,31.23],[121.47,31.225]):Routes.random(),stage);
 })();
 const $=id=>document.getElementById(id),N=Network,Tp=Trip;
 const fields={
@@ -22,7 +23,7 @@ let frames=[],events=[],run,playback,runSequence=0,raf=0,view=matchMedia('(min-w
 let scene;try{scene=makeAtlasWorld($('world'),undefined,refreshTerrain)}catch(err){$('err').hidden=false;console.error(err)}
 try{learned=JSON.parse(localStorage.getItem('atlasTravelCosts')||'{}')||{}}catch{}
 function shuffleSeed(){$('seed').value=crypto.getRandomValues(new Uint32Array(1))[0]||1}
-shuffleSeed();
+if(guidedEntry)$('seed').value=20261212;else shuffleSeed();
 let activeCosts={},arrival={};
 const cfg=()=>{const o=Object.fromEntries(Object.keys(fields).map(k=>[k,$(k).value]));o.seed=Math.min(4294967295,Math.max(1,Number($('seed').value)>>>0));Object.assign(o,arrival);o.comfort=Number($('comfort').value);o.start='osm0';o.dest=N.roads.at(-1).b;return o};
 const group=c=>'cn-v1-'+c.weather+'-'+c.period;

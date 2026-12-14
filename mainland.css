@@ -214,3 +214,43 @@ body{background:linear-gradient(112deg,#eee6d5,#f7f2e7 60%,#efe8d9);color:var(--
 :is(#engineLab,#engineJunction) .actionrow button:is(:hover:not(:disabled),[aria-pressed=true]){background:#236695;color:white}
 #engineTurnTime{accent-color:#236695;min-height:26px}
 @media(max-width:620px){.board #tests:has(#engineLab[open],#engineJunction[open]){height:auto}}
+
+/* Keep the live cockpit as the entry point. */
+.mast{gap:14px}
+.helpNav{display:flex;align-items:center;gap:3px;margin-left:auto;padding-right:14px;border-right:1px solid var(--rule)}
+.helpNav button,#guide button,#tourPanel button{color:#584737;background:none;border:1px solid transparent;border-radius:7px;padding:8px 11px;font-size:13px}
+#tourStart{background:var(--book-blue);color:#fff}
+#tourStart::before{content:'▶';font-size:.8em;margin-right:6px}
+.helpNav button:hover,#guide button:hover,#tourPanel button:hover{border-color:#966342}
+#guide{box-sizing:border-box;width:min(575px,94vw);max-height:86svh;padding:22px clamp(16px,4vw,30px);color:var(--ink);background:var(--book-card);border:1px solid var(--rule);border-radius:14px;box-shadow:0 12px 65px #151e2138}
+#guide::backdrop{background:#17171499}
+#guide header,#tourPanel>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#guide h2{margin:0;font:700 23px "Songti SC",serif}
+#guide nav{margin:14px 0;border-bottom:1px solid var(--rule)}
+#guide nav [aria-pressed=true]{color:var(--book-blue);border-bottom:3px solid currentColor;border-radius:0;font-weight:700}
+#guide section{font-size:14px;line-height:1.65}
+#guide ol{padding-left:23px}
+#guide li{padding:0 0 10px 5px}
+#guide li b{display:block;color:var(--book-blue)}
+#guide p{margin:8px 0 14px}
+#guide details{border-bottom:1px solid #ded6c8}
+#guide summary{cursor:pointer;padding:12px 0;font-weight:600}
+#guide a{color:var(--book-blue)}
+#guide #guideStart,#tourPanel #tourNext{background:var(--book-blue);color:white}
+#tourPanel{margin:7px 0 12px;padding:10px 12px;border-left:3px solid var(--book-blue);background:#e5eef1;color:#224a62}
+#tourPanel b{font-size:15px}
+#tourPanel p{margin:6px 0 9px;font-size:13px;line-height:1.55;color:#2d4551}
+#tourPanel button{padding:5px 8px;color:#254e68;font-size:12px}
+#tourPanel button:disabled{opacity:.48}
+@media(min-width:1000px){.board.wideScene #world{height:clamp(310px,calc(100svh - 306px),980px)}}
+@media(max-width:860px){
+ .mast{flex-wrap:wrap;gap:9px;padding:10px 0}
+ .helpNav{order:3;flex-basis:100%;padding:0;border:0;justify-content:flex-start}
+ .helpNav button{padding:6px 10px;font-size:12px}
+ .tripbar{margin-left:auto}
+}
+@media(max-width:365px){.mast{gap:6px}.wordmark{gap:5px}.wordmark h1{font-size:16px}.wordmark i{font-size:17px;padding:6px}.tripbar button{padding:6px 4px}}
+
+#tourStep:focus{outline:none}
+@media(min-width:621px){.board .instrumentPanel:has(#tourPanel:not([hidden])){contain:size;align-self:stretch;height:auto}}
+@media(max-width:620px){.board #algorithm:has(#tourPanel:not([hidden])){height:auto}}

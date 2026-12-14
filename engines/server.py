@@ -1,6 +1,7 @@
 """Loopback-only, single active run. No private files or arbitrary route uploads."""
 import json
 import mimetypes
+import os
 import re
 import signal
 import threading
@@ -107,7 +108,10 @@ def stop(*_):
 if __name__ == '__main__':
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    with LabServer(('127.0.0.1', 0), Handler) as server:
+    port = int(os.getenv('DRIVE_PORT', '0'))
+    if port != 0 and not 1024 <= port <= 65535:
+        raise ValueError('DRIVE_PORT must be 0 or 1024..65535')
+    with LabServer(('127.0.0.1', port), Handler) as server:
         server.host = '127.0.0.1:' + str(server.server_port)
         print('http://' + server.host + PREFIX + '?engines=local', flush=True)
         try:

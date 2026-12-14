@@ -68,8 +68,10 @@ export class Session{
   private history:string[]=[]
   private events:object[]=[]
   private confirmed?:Frame
-  private candidate?:Session
-  get pendingRunId(){return this.candidate?.runId??this.runId}
+  // A replay can be interrupted before its cleanup reaches the bridge.
+  // Never use the confirmed frame's id to dispose that pending instance.
+  private remoteId=this.id
+  get pendingRunId(){return this.remoteId}
   private record(action:string,detail:object={}){
     this.events.push({action,runId:this.runId,tick:this.last?.tick,...detail})
   }
@@ -132,10 +134,10 @@ export class Session{
     if(this.busy||this.mode!=='paused'||!this.last||this.name==='carla')throw Error('无法重连')
     const next=new Session(this.name,this.send)
     this.busy=true
-    this.candidate=next
     this.record('replay',{candidate:next.runId})
     try{
-      await this.send({action:'dispose',runId:this.runId})
+      await this.send({action:'dispose',runId:this.remoteId})
+      this.remoteId=next.runId
       await next.reset()
       const end=this.last.tick
       let checked=0
@@ -152,10 +154,10 @@ export class Session{
       this.record('reconnected',{checked})
     }catch(error){
       this.record('rejected',{error:String(error)})
-      await next.dispose().catch(()=>{})
+      if(this.remoteId===next.runId)
+        await next.dispose().catch(()=>this.record('cleanupPending',{candidate:this.remoteId}))
       throw error
     }finally{
-      delete this.candidate
       this.busy=false
     }
   }
@@ -174,6 +176,6 @@ export class Session{
     if(this.busy)throw Error('请等待当前批次')
     if(this.mode==='closed')return
     this.mode='closed'
-    await this.send({action:'dispose',runId:this.runId})
+    await this.send({action:'dispose',runId:this.remoteId})
   }
 }

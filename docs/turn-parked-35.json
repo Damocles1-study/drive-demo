@@ -1,0 +1,1419 @@
+{
+  "summary": {
+    "car": 72,
+    "cleared": 72,
+    "carContacts": 0,
+    "ped": 0,
+    "masked": 0,
+    "pedContacts": 0,
+    "timeout": 0,
+    "jumps": 0,
+    "rejected": 0
+  },
+  "rows": [
+    {
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 156,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 166,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 156,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 166,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 156,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 166,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 159,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 169,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 156,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 166,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 155,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 165,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 156,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 166,
+          "atStop": 21.273237618664552,
+          "last": 0.47323761866073255,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 157,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 167,
+          "atStop": 21.267285391789756,
+          "last": 0.46728539178593564,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.25670901923695,
+          "last": 0.4567090192331307,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 158,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 168,
+          "atStop": 21.26637670322134,
+          "last": 0.4663767032175201,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 154,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 164,
+          "atStop": 21.27179579092717,
+          "last": 0.4717957909233519,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "stoppedAt": 156,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "stoppedAt": 166,
+          "atStop": 21.25640054180667,
+          "last": 0.45640054180285006,
+          "departed": true,
+          "hiddenSteps": 0,
+          "timeout": false,
+          "contact": null,
+          "jumps": 0,
+          "rejected": 0
+        }
+      ]
+    }
+  ]
+}

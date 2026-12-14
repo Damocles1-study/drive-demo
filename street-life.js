@@ -448,7 +448,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
      const yieldAtEntry=(station,id)=>{
        if(station>=join-32&&station<=join+8)constrain(at-join-10,'入口让行',id);
      };
-     yieldAtEntry(ego.at,'自车');
+     if(!ego.parkedClear)yieldAtEntry(ego.at,'自车');
      for(const a of others)if(a.direction===1)yieldAtEntry(a.origin+a.d,a.id);
    }
    function follow(ahead,speed,front,id){
@@ -562,6 +562,22 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    }
    return q;
  }
+ // Only the stationary turn experiment can opt in. Sample the full oncoming
+ // lane including the entrance. Other traffic, signals and contact checks stay active.
+ function parkedClear(s,car,ego){
+   if(!s.life.parkedTurn||s.v!==0||car.id!==s.life.parkedTurn.id||
+      car.approach!==s.life.parkedTurn.to||car.direction!==-1)return false;
+   const {from,to}=s.life.parkedTurn;
+   const at=car.origin+car.d;
+   if(!(at>to&&to>from))return false;
+   const n=Math.ceil((at-from)*10);
+   for(let i=0;i<=n;i++){
+     const q=motorPoint(at-(at-from)*i/n,true,to,s.life.requests);
+     const other={type:car.type,x:q.x,pz:q.z,y:q.h,ang:q.ang+Math.PI};
+     if(DriveChecks.contact(ego,other,(s.cfg.body==='suv'?2.05:1.92)+.4))return false;
+   }
+   return true;
+ }
  function apply(s,e,{limit,stop},lane,previousActors,grip){
    const ego=pose(s),origin=ends[Number(e.id.slice(3))]-e.len,along=origin+s.d;
    const signal=signals.find(q=>q.edge===e && q.d>s.d+2.24);
@@ -610,7 +626,7 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    const traffic=independent(s),plans=new Map(),prior=new Map();
    if(traffic)for(const a of previousActors){
      prior.set(a.id,a);
-     if(a.direction)plans.set(a.id,driverPlan(a,previousActors,{at:along,v:s.v},s.t,grip,s.viewRange,world,active,s.life.requests));
+     if(a.direction)plans.set(a.id,driverPlan(a,previousActors,{at:along,v:s.v,parkedClear:parkedClear(s,a,ego)},s.t,grip,s.viewRange,world,active,s.life.requests));
    }
    if(traffic&&s.cfg.link!=='loss')reserveBends(previousActors,plans,grip,s.life.requests);
    for(const [i,u] of s.life.users.entries()){
@@ -793,5 +809,5 @@ function createStreetLife(Network, Roadside, DriveChecks, pose, dt, sensing) {
    }
    return lane;
  }
- return {create,apply,junctions,phase,signals,listen,reset,mutualView,approachSpeed,driverPlan};
+ return {create,apply,junctions,phase,signals,listen,reset,mutualView,approachSpeed,driverPlan,motorPoint};
 }

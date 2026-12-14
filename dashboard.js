@@ -60,6 +60,8 @@
   DriveVehicle.maneuvers.forEach((name,i)=>choice.add(new Option(name,i)));
   function showTrial(){
     const test=DriveVehicle.vehicleTrial(+choice.value),list=test.frames;
+    const energy=choice.value==='3'?DriveVehicle.energyTrace(list):null;
+    $('gradeNote').hidden=!energy;
     slider.max=list.length-1;
     slider.value=Math.round(list.length*.45);
     slider.oninput=()=>{
@@ -88,7 +90,9 @@
         ['速度 · '+(test.direction<0?'倒车':'前进'),state.v.toFixed(2)+' m/s'],
         ['前轮转角 / 变化率',(state.steer*180/Math.PI).toFixed(1)+'° / '+((state.steer-prev.steer)/.2).toFixed(2)+' rad/s'],
         ['加速度',((state.v-prev.v)/.2).toFixed(2)+' m/s²'],
-        ...(choice.value==='3'?[['坡度 / 爬升',grade*100+'% / '+rise.toFixed(2)+' m']]:[]),
+        ...(energy?[['坡度 / 爬升',grade*100+'% / '+rise.toFixed(2)+' m'],
+          ['累计净耗电 / 同速平路',energy[tick].hillWh.toFixed(2)+' / '+energy[tick].flatWh.toFixed(2)+' Wh'],
+          ['累计制动回收',energy[tick].regenWh.toFixed(2)+' Wh']]:[]),
         ['横偏 / 全程 RMS',error.toFixed(3)+' / '+test.rms.toFixed(3)+' m']]);
     };
     slider.oninput();

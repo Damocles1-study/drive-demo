@@ -3,6 +3,8 @@ from bridge import Traffic
 
 
 class Junction(Traffic):
+    positions = (4870, 4836, 4900, 4866)
+
     def network(self, folder):
         (folder / 'nodes.xml').write_text('''<nodes>
           <node id="w" x="0" y="0"/><node id="e" x="10000" y="0"/>
@@ -18,7 +20,7 @@ class Junction(Traffic):
           <connection from="opposite" to="out" fromLane="0" toLane="0"/>
           </connections>''')
         routes = '<route id="left" edges="in north"/><route id="through" edges="opposite out"/>'
-        for i, pos in enumerate([4870, 4836, 4900, 4866]):
+        for i, pos in enumerate(self.positions):
             route = 'left' if i < 2 else 'through'
             routes += (f'<vehicle id="v{i}" type="car" route="{route}" depart="0" '
                        f'departPos="{pos}" departSpeed="8"/>')

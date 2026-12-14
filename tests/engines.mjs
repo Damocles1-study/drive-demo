@@ -245,7 +245,9 @@ export async function collect(){
 }
 if(import.meta.main&&process.argv.includes('--cases')){
   execFileSync(python,['-B','tests/engine-junction.py'],{stdio:'inherit'})
+  execFileSync(python,['-B','tests/engine-yield.py'],{stdio:'inherit'})
   await import('./engine-recovery.mjs')
+  await import('./engine-restart.mjs')
   await offlineControls()
 }else if(import.meta.main){
   const {caps}=await collect()

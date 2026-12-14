@@ -266,3 +266,20 @@ export function laneFollower(map:MapView){
 
 export {auditFootprint} from './footprint'
 export {insideTurn,searchTurn,holdShifts,oppositeOverlap} from './envelope'
+
+// Electrical estimate for the independent 1780 kg trial. Keep its trajectory immutable.
+export function energyTrace(frames:ReturnType<typeof vehicleTrial>['frames']){
+  let hillWh=0,flatWh=0,regenWh=0
+  const battery=(j:number)=>((j<0?j*.62:j/.91)+1580*dt)/3600
+  return frames.map((b,i)=>{
+    if(i){
+      const a=frames[i-1]!,speed=(a.state.v+b.state.v)/2
+      const resistance=(1780*.011*9.81+.42*speed**2)*(b.station-a.station)
+      const wheel=b.work-a.work+resistance
+      hillWh+=battery(wheel)
+      flatWh+=battery(wheel-1780*9.81*(b.rise-a.rise))
+      regenWh+=Math.max(0,-wheel)*.62/3600
+    }
+    return {hillWh,flatWh,regenWh}
+  })
+}

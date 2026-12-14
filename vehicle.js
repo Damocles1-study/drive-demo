@@ -872,8 +872,28 @@ var DriveVehicle = (function(exports) {
 			terminal
 		};
 	}
+	function energyTrace(frames) {
+		let hillWh = 0, flatWh = 0, regenWh = 0;
+		const battery = (j) => ((j < 0 ? j * .62 : j / .91) + 1580 * dt) / 3600;
+		return frames.map((b, i) => {
+			if (i) {
+				const a = frames[i - 1];
+				const resistance = (192.0798 + .42 * ((a.state.v + b.state.v) / 2) ** 2) * (b.station - a.station);
+				const wheel = b.work - a.work + resistance;
+				hillWh += battery(wheel);
+				flatWh += battery(wheel - 17461.8 * (b.rise - a.rise));
+				regenWh += Math.max(0, -wheel) * .62 / 3600;
+			}
+			return {
+				hillWh,
+				flatWh,
+				regenWh
+			};
+		});
+	}
 	exports.auditFootprint = auditFootprint;
 	exports.auditVehicle = auditVehicle;
+	exports.energyTrace = energyTrace;
 	exports.holdShifts = holdShifts;
 	exports.insideTurn = insideTurn;
 	exports.integrate = integrate;

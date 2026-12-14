@@ -1,0 +1,1125 @@
+{
+  "summary": {
+    "car": 72,
+    "obstructed": 0,
+    "stationary": 72
+  },
+  "rows": [
+    {
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "sedan",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "sedan",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "sedan",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "suv",
+      "drive": "front",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "suv",
+      "drive": "rear",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        }
+      ]
+    },
+    {
+      "weather": "soft",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.273237618664552,
+          "last": 21.273237618664552
+        }
+      ]
+    },
+    {
+      "weather": "glare",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.267285391789756,
+          "last": 21.267285391789756
+        }
+      ]
+    },
+    {
+      "weather": "drizzle",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25670901923695,
+          "last": 21.25670901923695
+        }
+      ]
+    },
+    {
+      "weather": "storm",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.26637670322134,
+          "last": 21.26637670322134
+        }
+      ]
+    },
+    {
+      "weather": "fog",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.27179579092717,
+          "last": 21.27179579092717
+        }
+      ]
+    },
+    {
+      "weather": "night",
+      "body": "suv",
+      "drive": "all",
+      "trials": [
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 0,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        },
+        {
+          "user": {
+            "type": "car",
+            "delay": 20
+          },
+          "hold": 5,
+          "action": "入口让行",
+          "target": "自车",
+          "first": null,
+          "atStop": 21.25640054180667,
+          "last": 21.25640054180667
+        }
+      ]
+    }
+  ]
+}

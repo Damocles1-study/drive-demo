@@ -1,0 +1,77 @@
+{
+  "seed": 20261213,
+  "ticks": 1000,
+  "dtUs": 200000,
+  "repeats": 2,
+  "substeps": 10,
+  "pairsPerSample": 6,
+  "injectedContactSubstep": 3,
+  "scenarios": {
+    "Junction": {
+      "entries": {
+        "v2": 37,
+        "v3": 49,
+        "v0": 105,
+        "v1": 120
+      },
+      "exits": {
+        "v2": 41,
+        "v3": 53,
+        "v0": 120,
+        "v1": 129
+      },
+      "stopBelow005": {
+        "v0": 61,
+        "v1": 91
+      },
+      "widthM": 1.8,
+      "sha256": "6a397913110871f5e043eb21c51cddc533af2f0a366b1bad7d42298df6afc3ab"
+    },
+    "Approach": {
+      "entries": {
+        "v2": 37,
+        "v3": 49,
+        "v0": 105,
+        "v1": 120
+      },
+      "exits": {
+        "v2": 41,
+        "v3": 53,
+        "v0": 120,
+        "v1": 129
+      },
+      "stopBelow005": {
+        "v0": 45,
+        "v1": 76
+      },
+      "widthM": 1.8,
+      "sha256": "f6fee8f4b580d8bb3e29d42f77c965e25662a6a51028b1753be7abd61e348d3c"
+    },
+    "Permissive": {
+      "entries": {
+        "v2": 37,
+        "v3": 49,
+        "v0": 51,
+        "v1": 68
+      },
+      "exits": {
+        "v2": 41,
+        "v3": 53,
+        "v0": 68,
+        "v1": 77
+      },
+      "stopBelow005": {
+        "v0": 45
+      },
+      "widthM": 1.8,
+      "sha256": "4c08437a0a7c22a29632a6a53577b102258c8a9c7d7cb84e38fa906ac7fa2f62"
+    }
+  },
+  "version": "SUMO 1.29.0",
+  "contacts": 0,
+  "inputs": {
+    "engines/junction.py": "d206df1a7266aa88e38f3c5d2584ff36793b3783bc91000672080de9bab09242",
+    "engines/bridge.py": "6408b617c1b5545e30e88304fbf6841ce8d37831c44d134f317443a75e80cabf",
+    "tests/engine-yield.py": "a8d263872e7a2a90f4440d8e36b4e0580f46b217cd1dcd83cc981840b01ac230"
+  }
+}
