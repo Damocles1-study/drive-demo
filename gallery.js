@@ -16,29 +16,33 @@
     if(!rail.offsetWidth)return
     step=buttons[1].offsetLeft-buttons[0].offsetLeft
     origin=buttons[0].offsetLeft+buttons[0].offsetWidth/2
-    glass.prepare()
+    glass.prepare(plates)
     paint()
   }
   function paint(){
     if(!step)return
     const x=origin+pos*step,flex=reduced.matches?0:lift
     const stretch=Math.min(1,Math.abs(speed)/6)
-    const w=step+flex*(step*.47+stretch*12),h=60+flex*(28-stretch*8)
+    const w=step+flex*(step*.42+stretch*14),h=60+flex*(22-stretch*7)
     lens.style.width=w+'px';lens.style.height=h+'px'
     lens.style.transform='translate3d('+(x-w/2)+'px,-50%,0)'
     lens.style.setProperty('--lift',flex)
-    lens.style.setProperty('--shine',clamp(50-speed*5,10,90)+'%')
+    lens.style.setProperty('--shine',clamp(50-speed*5+(drag?.light||0),8,92)+'%')
     lens.classList.toggle('raised',flex>.14)
-    glass.paint(x,w,h,flex)
+    glass.paint(x,w,h,flex,limit(Math.round(pos)))
     const preview=(drag?.moved||settling)&&!reduced.matches
     for(let i=0;i<buttons.length;i++){
       const b=buttons[i]
       if(preview){
-        const offset=i-limit(pos)
-        // Keep copy and artwork on the same sheet during scrubbing.
-        articles[i].style.opacity=Math.abs(offset)<1?1:0
-        articles[i].style.transform='translate3d('+offset*100+'%,0,0)'
-        plates[i].style.transform='translate3d('+(-offset*14)+'%,0,0) scale(1.02)'
+        // Hold the horizon still and reveal the next print through an arc.
+        const progress=limit(pos),offset=i-progress,part=progress%1
+        const incoming=i===Math.ceil(progress)&&part>0
+        const sheet=articles[i]
+        sheet.style.opacity=Math.abs(offset)<1?1:0
+        sheet.style.zIndex=incoming?2:1
+        sheet.style.clipPath=incoming?'circle('+(part*164)+'% at 66% 107%)':'none'
+        sheet.style.setProperty('--shift',offset*18+'px')
+        plates[i].style.transform='scale('+(1+.065*Math.abs(offset))+')'
       }
       if(lens.classList.contains('refracting')){
         const a=step*(pos-i)+(step-w)/2
@@ -85,16 +89,18 @@
       b.setAttribute('aria-pressed',String(i===index))
       if(i===previous&&previous!==index){
         for(const animation of articles[i].getAnimations({subtree:true})){
-          if(animation.id==='chapterEnter')animation.cancel()
+          if(animation.id==='chapterEnter'||animation.id==='arc')animation.cancel()
         }
       }
       articles[i].inert=i!==index
       if(!settling&&previous!==index&&i===index&&!reduced.matches){
         const easing='cubic-bezier(.2,.8,.23,1)'
+        articles[i].animate([{clipPath:'circle(0% at 66% 107%)'},{clipPath:'circle(164% at 66% 107%)'}],
+          {id:'arc',duration:720,easing:'cubic-bezier(.33,.75,.18,1)'})
         plates[i].animate([{transform:'scale(1.065)'},{transform:'scale(1)'}],{duration:930,easing})
         ;[...articles[i].children].slice(1).forEach((el,n)=>{
           el.animate([{opacity:0,transform:'translateY(17px)'},{opacity:1,transform:'none'}],
-            {id:'chapterEnter',duration:490,delay:110+n*48,fill:'backwards',easing})
+            {id:'chapterEnter',duration:490,delay:240+n*42,fill:'backwards',easing})
         })
       }
     })
@@ -111,7 +117,7 @@
     select(commit&&(moved||onRail)?chosen:index)
   }
   gallery.onpointerdown=e=>{
-    if(!e.isPrimary||drag||e.button!==0||e.target.closest('article button')||!step)return
+    if(!e.isPrimary||drag||e.button!==0||e.target.closest('article button, article a')||!step)return
     const onRail=rail.contains(e.target)
     const hit=onRail?limit(Math.round((e.clientX-rail.getBoundingClientRect().left-origin)/step)):index
     drag={id:e.pointerId,hit,onRail,start:e.clientX,base:hit===index?pos:hit,time:performance.now(),moved:false}
@@ -121,6 +127,7 @@
   }
   gallery.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return
+    drag.light=clamp((e.clientX-drag.start)*.32,-26,26)
     const delta=e.clientX-drag.start
     if(!drag.moved&&Math.abs(delta)<4)return
     if(!drag.moved){
@@ -149,18 +156,32 @@
       e.preventDefault();buttons[limit(next)].focus({preventScroll:true});select(next)
     }
   })
-  new ResizeObserver(prepare).observe(rail)
+  for(const img of plates)if(!img.complete)img.addEventListener('load',prepare,{once:true})
+  const resize=new ResizeObserver(prepare)
+  resize.observe(rail)
+  resize.observe(gallery)
   reduced.addEventListener('change',()=>release(false))
   select(0)
   prepare()
 
-  const scrollToElement=el=>el.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})
-  $('backArt').onclick=()=>{
+  // Bypass the long product scroll when a destination is selected directly.
+  function arrive(update){
+    if(reduced.matches||!document.startViewTransition)return update()
+    const transition=document.startViewTransition(update)
+    transition.ready.catch(()=>{})
+  }
+  const scrollToElement=el=>el.scrollIntoView({block:'start',behavior:'instant'})
+  gallery.querySelector('.heroActions a').onclick=e=>{
+    e.preventDefault()
+    $('skipProduct').focus({preventScroll:true})
+    $('product').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})
+  }
+  $('backArt').onclick=()=>arrive(()=>{
     gallery.hidden=false
     prepare()
     buttons[index].focus({preventScroll:true})
     scrollToElement($('lab'))
-  }
+  })
   // Local entry, no URL or simulated time change.
   function enter(i){
     const id=['','perception','algorithm','tests'][i]
@@ -185,7 +206,14 @@
     const mobile=matchMedia('(max-width:760px)').matches
     scrollToElement(mobile&&id?(i===3?target:$(id)):$('desk'))
   }
-  articles.forEach((a,i)=>a.querySelector('button').onclick=()=>enter(i))
+  articles.forEach((a,i)=>a.querySelector('button').onclick=()=>arrive(()=>enter(i)))
+  $('skipProduct').onclick=()=>arrive(()=>enter(0))
+  document.querySelectorAll('.features button').forEach((button,i)=>{
+    button.onclick=()=>arrive(()=>{
+      if(!i)document.querySelector('.viewModes [data-view=dual]').click()
+      enter(i)
+    })
+  })
 })()
 
 // Each instrument keeps its DOM and independent state when switching.

@@ -41,3 +41,7 @@ U.S. Department of Transportation Federal Highway Administration. (2016). [Next 
 2026-12-15。参阅 [Apple iPhone Air 产品页](https://www.apple.com/iphone-air/)中由主视觉、亮点到局部操作的组织方式，[Anthropic 首页](https://www.anthropic.com/)的短标题和分组方式，以及 [Apple 对 Liquid Glass 的讲解](https://developer.apple.com/videos/play/wwdc2025/219/)。用户提供的静态截图用于判断跨图标时的透镜轮廓、字形和边缘色散，未打包进网站。
 
 [四幅导览插画](../art/)为本项目使用 imagegen 生成的原创概念图，经 WebP 压缩后本地加载。插画描述驾驶、感知、决策、验证的主题。人物、汽车、城市及光点均属艺术表现，传感器数据和仿真结果另见实验页。
+
+## 产品介绍与转场
+
+2026-12-15。用户所附四段视频用于观察图标交界处的透镜变形、底栏与下层内容的颜色关系、弧线构图和滚动拆解的节奏。参考视频及其中的画面、通知、音乐和品牌素材均未发布。[展示模型](../showroom.js)使用项目自带的 Three.js 和程序生成的网格、灯光与材质。[操作录屏](images/showroom.mp4)来自本项目本机 Chrome 窄屏视口，圆点示意输入位置。

@@ -19,7 +19,7 @@
 }
 .verses article:nth-child(even) {color:#fffaf0}
 .verses article[inert] {opacity:0}
-.verses article:not([inert]) button {pointer-events:auto}
+.verses article:not([inert]) :is(button,a) {pointer-events:auto}
 .verses h2 {font:700 clamp(49px,5.3vw,98px)/1.28 var(--serif);letter-spacing:.02em;color:inherit;margin:0 0 12px}
 .verses h2 span {color:#d74d23}
 .verses article:last-child h2 span {color:#ffcf85}
@@ -53,9 +53,9 @@
 #gallery.scrubbing,#gallery.scrubbing button {cursor:grabbing}
 #gallery.scrubbing .verses button {pointer-events:none}
 @media(prefers-reduced-motion:no-preference){
-  #gallery:not(.scrubbing) article {transition:opacity .52s}
+  #gallery:not(.scrubbing) article {transition:none}
   #gallery:not(.scrubbing) article:not([inert]) {z-index:1}
-  #gallery:not(.scrubbing) article[inert] {transition:opacity .65s .12s}
+  #gallery:not(.scrubbing) article[inert] {transition:opacity .18s .54s}
   #gallery:not(.scrubbing) article[inert]>:not(img) {opacity:0;transition:opacity .09s}
   .verses button::after {transition:transform .33s cubic-bezier(.19,.85,.22,1)}
 }
@@ -218,11 +218,39 @@
     from {opacity:0;transform:translateY(13px)}
     to {opacity:1;transform:none}
   }
-  .verses article:first-child>:is(h2,p,button) {animation:pageArrive .7s cubic-bezier(.2,.8,.25,1) backwards}
+  .verses article:first-child>:is(h2,p,.heroActions) {animation:pageArrive .7s cubic-bezier(.2,.8,.25,1) backwards}
   .verses article:first-child p {animation-delay:.09s}
-  .verses article:first-child button {animation-delay:.17s}
+  .verses article:first-child .heroActions {animation-delay:.17s}
 }
 @media(forced-colors:active),(prefers-reduced-transparency:reduce){
   #chaptersRail {background:var(--paper);backdrop-filter:none}
   #chaptersRail button[aria-pressed=true] {outline:2px solid currentColor}
+}
+
+.heroActions {display:flex;align-items:center;gap:clamp(18px,2vw,32px);margin-top:clamp(22px,2.3vw,42px)}
+.heroActions button {margin:0}
+.heroActions a {display:flex;align-items:center;min-height:44px;gap:10px;font-size:16px;color:inherit;text-decoration:none;font-weight:550}
+.heroActions a span {font:400 21px var(--type);transition:translate .25s}
+.heroActions a:hover span {translate:0 4px}
+#gallery.scrubbing .verses article>:not(img) {translate:0 var(--shift);pointer-events:none}
+@media(max-width:760px){
+  .heroActions {margin-top:17px}
+  .heroActions a {font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-old(root) {animation:depart .44s ease both}
+  ::view-transition-new(root) {animation:unfold .58s cubic-bezier(.22,.78,.22,1) both}
+  @keyframes depart {to {transform:scale(.95);filter:brightness(.65)}}
+  @keyframes unfold {
+    from {clip-path:inset(92% 32% 0 round 44px);transform:translateY(3%)}
+    to {clip-path:inset(0 round 0);transform:none}
+  }
+}
+@media(prefers-reduced-transparency:no-preference){
+ #chaptersRail {
+  background:linear-gradient(150deg,#fffc,#ffffff80 37%,#ffffffad 86%,#fffd);
+  -webkit-backdrop-filter:blur(13px) saturate(185%);backdrop-filter:blur(13px) saturate(185%);
+  box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #fffc,0 10px 32px #091d2d33,0 0 1px #19283c88
+ }
+ #chaptersRail .chapterLens:not(.raised) {background:linear-gradient(155deg,#fffb,#ffffff5c 53%,#fffa)}
 }

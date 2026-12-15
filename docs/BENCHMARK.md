@@ -791,3 +791,11 @@ SUMO 1.29.0，种子 20261213。非保护左转，对向两车初始中心距分
 - 面板第一次使用高度从零开始的折叠过渡时，engine-ui 在第 72 行读到空值，showcase 在第 43 行看不到直道图。改成先显示内容再渐入，不改变测试断言。`node tests/engine-ui.mjs`、`node tests/showcase.mjs --screens`、`node tests/studio.mjs`、`node tests/motion-ui.mjs`、`node tests/gap-ui.mjs` 均通过。
 - `pnpm test` 通过。最后一次 Chrome 1440、390 视口帧间隔 P95 分别为 16.8、16.7 毫秒，溢出均为 0。此项衡量主画面播放，不衡量透镜拖动。`node tests/cache-upgrade.mjs acf8c85 --faults` 混版被拒，升级前后离线探测通过。`pnpm run session` 单机 6 次断网启动、3 次重连、1203 步，摘要差异、丢指令与混版均为 0。
 - Stage 7 引擎估算 67%（4/6 项），正式验收 BLOCKED。仍缺 CARLA 实跑、三个后端同轮各至少 1000 步。Stage 3 车辆与显示 88%（7/8 项）、Stage 6 多端 86%（6/7 项）仍缺第二台实物和双机采集。没有变更仿真或阈值。
+
+## 缓存 40 产品介绍与玻璃转场
+
+- 本机 Chrome 与 Playwright WebKit 运行 `node tests/showroom.mjs` 和 `node tests/showroom.mjs --webkit`。1366 和 390 宽度下确认三维画布、取消拖动、键盘与点击定位、三个实验入口、减少动态效果和暂停游标 30 不变。Chrome 另做断网重开。另用同机自动化在 1366、1024、800、844 横屏、320 和 390 宽度复核三段按钮命中、页面宽度和暂停游标，390 下模拟触摸从决策拖回回放。
+- 首版 800 宽度车头贴近文字，桌面感知环上缘被裁，已调整模型布局与镜头。WebKit 取消拖动后曾停在距目标 3.1875 像素处，取消改为绝对坐标即时复位。WebKit 窄屏的自动点击在定位吸顶按钮时滚回首段，测试改为核对视口命中后原位触摸。首次复用章节透镜类名造成旧测试匹配两个画布，已将产品透镜单独命名。保留原章节断言。
+- `node tests/gallery-ui.mjs` 及其 `--webkit` 版本通过。两种视口均观察到色道分离，未测光学一致性。另通过 `node tests/studio.mjs`、`node tests/motion-ui.mjs`、`node tests/showcase.mjs`、`node tests/gap-ui.mjs` 与 `node tests/engine-ui.mjs`。四段参考视频未发布。新录屏只展示本机浏览器操作。
+- 首次 `pnpm test` 报日志缺 request。补完处理结果并执行 `node build-journal.cjs` 后复跑通过。1440 与 390 宽度帧间隔 P95 为 16.7 和 16.8 毫秒，横向溢出均为零。此项为原浏览器套件，未测三维展示滚动帧率。`node tests/cache-upgrade.mjs 0c215e5 --faults` 拒绝混版，旧页和新页离线探测通过。`pnpm run session` 单机 6 次断网启动、3 次重连、1203 步，摘要差异、丢指令与混版均为 0。
+- Stage 7 引擎估算 67%（4/6 项），正式验收 BLOCKED。缺 CARLA 实跑及三端同轮各至少 1000 步。Stage 3 车辆与显示 88%（7/8 项）与 Stage 6 多端 86%（6/7 项）均仍缺第二台实物与双机采集。真机 Safari 未测。未修改仿真、历史基线或阈值。
