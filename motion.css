@@ -152,3 +152,33 @@
 @media(prefers-reduced-motion:no-preference) {
   #timePreview {transition:opacity .13s,transform .24s cubic-bezier(.22,.9,.25,1.2),visibility .14s}
 }
+
+/* Let the two cameras share the same draggable seam, including on touch screens. */
+#divider {
+  position:absolute;inset:0 auto 0 58%;z-index:4;width:1px;background:#ffffff8f;
+  box-shadow:0 0 4px #1320284d;pointer-events:none
+}
+#partition {
+  position:absolute;top:51%;left:0;transform:translate(-50%,-50%);
+  width:40px;height:85px;display:grid;place-items:center;border-radius:28px;
+  pointer-events:auto;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none
+}
+#partition i {
+  display:grid;place-items:center;width:17px;height:56px;border-radius:30px;
+  background:#f9fcff9e;backdrop-filter:blur(10px) saturate(1.3);
+  box-shadow:inset 0 0 0 1px #fff9,0 1px 6px #10182044
+}
+#partition i::before {content:"";height:24px;width:3px;border-inline:1.5px solid #233039bc;border-radius:1px}
+#partition:is(:hover,:focus-visible,.dragging) i {width:27px;background:#ffffffe3;box-shadow:0 3px 16px #17263340,inset 0 1px 2px #fff}
+#divider::after {
+  content:attr(data-ratio);position:absolute;left:0;top:calc(51% - 72px);
+  white-space:nowrap;border-radius:32px;transform:translateX(-50%) scale(.85);opacity:0;
+  background:#17212bd9;color:white;font:600 12px/1.6 var(--type);
+  padding:5px 12px;font-variant-numeric:tabular-nums
+}
+#divider:has(#partition:is(:hover,.dragging,:focus-visible))::after {opacity:1;transform:translateX(-50%)}
+@media(prefers-reduced-motion:no-preference){
+  #partition i,#divider::after {transition:width .22s cubic-bezier(.23,.9,.31,1.35),opacity .18s,transform .22s,background-color .2s}
+}
+.viewModes:has(button:focus-visible) {outline:2px solid #267bae;outline-offset:3px}
+.viewModes button:focus-visible {mask-image:none!important}

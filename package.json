@@ -5,6 +5,7 @@
     "showcase": "node tests/showcase.mjs",
     "road-cases": "pnpm run build && node tests/road-cases.mjs && node tests/turn-traffic.mjs --cooperate --after-stop && node tests/turn-traffic.mjs --cooperate --clearance && node tests/turn-traffic.mjs --cooperate --parked",
     "engine-lab": "node engines/launch.mjs",
+    "gap-cases": "pnpm run build && node tests/gap-cases.mjs",
     "engine-cases": "pnpm run build && node tests/engines.mjs --cases",
     "engines": "pnpm run build && node tests/engines.mjs",
     "session": "node tests/session.mjs",

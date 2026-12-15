@@ -240,7 +240,7 @@ $('world').addEventListener('webglcontextrestored',()=>{
  }catch(err){scene=null;$('err').hidden=false;console.error(err)}
 });
 // Only the compositor reads this transient split. The playback clock owns time.
-let liveSplit=null;
+let liveSplit=null,dualShare=.58;
 function drawWorld(frame){
  if(!scene||graphicsLost)return;
  if(view==='dual'||view==='display'||liveSplit!==null){
@@ -254,7 +254,7 @@ function drawWorld(frame){
    });
    frame={...frame,actorTrails};
  }
- scene.draw(frame,view,reconstruct,liveSplit);
+ scene.draw(frame,view,reconstruct,liveSplit,dualShare);
 }
 function drawCabPreview(s){
  const g=$('cabPreview').getContext('2d'),p=s.p,ax=Math.cos(p.ang),az=Math.sin(p.ang);
@@ -285,7 +285,10 @@ function layoutCockpit(){
  const cab=$('cab'),share=liveSplit;
  cab.hidden=share===null?!['driver','dual'].includes(view):share<=0;
  $('displayTag').hidden=share===null?view!=='display'&&view!=='dual':share>.8;
- const width=share===null?(view==='dual'?.58:reconstruct?.63:1):Math.max(.58,share);
+ const width=share===null?(view==='dual'?dualShare:reconstruct?.63:1):Math.max(dualShare,share);
+ const divider=$('divider')
+ divider.hidden=view!=='dual'||share!==null
+ if(!divider.hidden)divider.style.left=(dualShare*100)+'%'
  cab.style.right=(100-width*100)+'%';
  cab.style.clipPath=share!==null&&share<width?'inset(0 '+(100-100*share/width)+'% 0 0)':'';
 }

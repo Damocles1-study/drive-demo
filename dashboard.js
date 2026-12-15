@@ -836,7 +836,13 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gain)gain.gain.setTargetAtTime(0,audio.currentTime,.02)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&panel!=='navigation')open('navigation')});
   window.updateCockpit=update;
-  const legacy=new URLSearchParams(location.search).get('lab');open(({braking:'systems',junction:'perception',journey:'audit'})[legacy]||'');
+  const legacy=new URLSearchParams(location.search).get('lab');open(({braking:'systems',junction:'perception',journey:'audit',gaps:'tests'})[legacy]||'');
+  if(legacy==='gaps'){
+    $('turnPolicy').value='gaps'
+    $('turnPolicy').dispatchEvent(new Event('change'))
+    $('engineJunction').open=true
+    requestAnimationFrame(()=>$('engineJunction').scrollIntoView({block:'start'}))
+  }
 })();
 
 // Frozen examples have their own time axis. No writes to the driving clock.

@@ -1,6 +1,6 @@
 # 接续进度 · 2026-12-15
 
-**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261215-37。原始锚点 b476d6f。交互动效改版前的本地恢复标签为 codex/pre-liquid-74ac13b。
+**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261215-38。本轮本地恢复标签 codex/pre-approach-ad77918。原始锚点 b476d6f。交互动效改版前的本地恢复标签为 codex/pre-liquid-74ac13b。
 
 ## 每次总结的百分比
 
@@ -17,9 +17,14 @@
 
 1. 按 AGENTS.md 原样记录指令，读完交接文档，检查 Git 状态和远端。可将 ~/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin 放到 PATH 前端。执行 pnpm test、pnpm run contract、pnpm run stage 1、pnpm run stage 2、pnpm run vehicle、pnpm run motion、pnpm run turns、pnpm run envelope、pnpm run turn-traffic、pnpm run amber。需要更新资源证据时运行 pnpm run lifecycle（至少 5 分钟）。改 src 后执行 node build-clock.mjs。保留原控制、历史实验与失败报告。
 2. 重跑 `pnpm run stage 4` 和 `pnpm run turn-yield`。Stage 4 达到原仿真门槛，后续可扩展弯道、遮挡恢复、横向控制与路口接管。保留[原行人失败](perception-first.json)、[上海预测退化](perception-city-first.json)及[当前最差窗口](perception-city.json)。先核对行人误差和上海种子 2435346581 步 56，再在新样本上对照。Stage 5 已完成。首次用 `pnpm run dataset-fetch`，本机已有校验通过的原始数据，用 `pnpm run stage 5`。接着执行 `pnpm run session`。按用户要求暂跳过 Stage 3 和 Stage 6 双机实测，不改原统计。若修改预缓存资源，同步提升 offline-worker.js 与 session-link.js 的版本，最后用 node build-journal.cjs 重算摘要。
-3. 优先按[本机复现](BENCHMARK.md#本机复现)执行 `pnpm run engines` 和 `pnpm run stage 7`。核实是否已有可用专用 CARLA 环境。只有真实客户端和本机独占服务端均就绪才启用 DRIVE_CARLA=1。验证世界时钟、IMU、位姿、断连和释放，保留首个失败。另跑 `pnpm run engine-cases` 验证 SUMO 路口和确认步重连。本机已补二次断网、释放回执、桥重启及非保护左转。缺 CARLA 环境时优先扩展 SUMO 非保护左转的到达间隔和遮挡，记录最近距离、接触和最差样本。保留当前三组基线。
-4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。运行 `pnpm run road-cases` 和 `pnpm run showcase`。下一步针对五米内行人缺测的 20 组接触测试轨迹保持及低速等待。停车让行需补遮挡、重新起步与多车验证。实测音画端到端时差仍需独立设备。
+3. 优先按[本机复现](BENCHMARK.md#本机复现)执行 `pnpm run engines` 和 `pnpm run stage 7`。核实是否已有可用专用 CARLA 环境。只有真实客户端和本机独占服务端均就绪才启用 DRIVE_CARLA=1。验证世界时钟、IMU、位姿、断连和释放，保留首个失败。另跑 `pnpm run engine-cases` 验证 SUMO 路口和确认步重连。本机已补二次断网、释放回执、桥重启及非保护左转。运行 `pnpm run gap-cases` 核对新增 18 组和末弯缺测实验。缺 CARLA 时优先从最小净距的 34 米减速组扩展遮挡起点与恢复延迟，记录恢复后误差和最差车对。保留原三组和缓存 38 数据。
+4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。运行 `pnpm run road-cases` 和 `pnpm run showcase`。下一步用独立的停步、变速、折返行人检验五秒外推，查明附加等待新增的四组接触，复核过期轨迹与重新观测。停车让行需补遮挡、重新起步与多车验证。实测音画端到端时差仍需独立设备。
 5. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
+
+## 缓存 38 双屏调整与缺测实验
+
+- [双屏录屏](https://damocles1-study.github.io/drive-demo/docs/images/motion.mp4)增加独立分隔线拖动，WebKit 下遮住玻璃覆盖处的底层字形。Chrome 和 Playwright WebKit 两种视口核对过比例、取消、复位和独立回放。原生 Safari 和真机触控未测。
+- [路口回放](https://damocles1-study.github.io/drive-demo/?lab=gaps)保留原三个场景，新增 9 种车距和 2 种后车行为。最小净距 1.076843 米。两秒匀速外推最差偏离 9.824 米。末弯 144 组缺测实验中，五秒外推暂未复现接触，增加起步等待却有 4 组接触。只记录独立仿真，未接管主行程。见[复现与反例](BENCHMARK.md#缓存-38-双屏调整与缺测实验)。
 
 ## 缓存 37 视角与动效
 

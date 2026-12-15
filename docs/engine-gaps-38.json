@@ -1,0 +1,805 @@
+{
+  "version": "SUMO 1.29.0",
+  "seed": 20261213,
+  "ticks": 1000,
+  "repeats": 2,
+  "dtUs": 200000,
+  "substeps": 10,
+  "contactSamples": 0,
+  "nearest": 11,
+  "worstCV": 10,
+  "cases": [
+    {
+      "gap": 18,
+      "brake": false,
+      "last": 41,
+      "entries": [
+        47,
+        65,
+        37,
+        45
+      ],
+      "exits": [
+        64,
+        73,
+        41,
+        50
+      ],
+      "arrivalMs": 1600,
+      "clearanceM": 1.173645,
+      "atMs": 10080,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.251758,
+          "cvM": 0.015871
+        },
+        {
+          "steps": 6,
+          "holdM": 16.524659,
+          "cvM": 0.052885
+        },
+        {
+          "steps": 10,
+          "holdM": 27.582104,
+          "cvM": 0.129148
+        }
+      ],
+      "sha256": "4d796103ea5a1bdc6971554b1f67de9ab6065b832282bd6c17d31e152da8a846"
+    },
+    {
+      "gap": 26,
+      "brake": false,
+      "last": 42,
+      "entries": [
+        49,
+        66,
+        37,
+        47
+      ],
+      "exits": [
+        66,
+        75,
+        41,
+        51
+      ],
+      "arrivalMs": 2000,
+      "clearanceM": 1.243246,
+      "atMs": 10300,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "50a1e12b3580ea3fe2bab2b13237e82f476e7f25852eab9e7c9cf86d7dbf2676"
+    },
+    {
+      "gap": 34,
+      "brake": false,
+      "last": 45,
+      "entries": [
+        51,
+        68,
+        37,
+        49
+      ],
+      "exits": [
+        68,
+        77,
+        41,
+        53
+      ],
+      "arrivalMs": 2400,
+      "clearanceM": 1.185592,
+      "atMs": 10840,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "4b6be1526a01a9a04b5bbbe0063de167324ffe3f90f4372cf5c64a50f09eb74b"
+    },
+    {
+      "gap": 42,
+      "brake": false,
+      "last": 48,
+      "entries": [
+        54,
+        71,
+        37,
+        52
+      ],
+      "exits": [
+        71,
+        80,
+        41,
+        56
+      ],
+      "arrivalMs": 3000,
+      "clearanceM": 1.194319,
+      "atMs": 11420,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "34337d7ab9db0cd21707315e112f344ba6e97bac39271cb45048f4e79c823097"
+    },
+    {
+      "gap": 50,
+      "brake": false,
+      "last": 51,
+      "entries": [
+        57,
+        74,
+        37,
+        55
+      ],
+      "exits": [
+        74,
+        83,
+        41,
+        59
+      ],
+      "arrivalMs": 3600,
+      "clearanceM": 1.205674,
+      "atMs": 12000,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "1d7c3d71097ccf1aa35221d2b205529280e5293ab0e2139265ef482394787528"
+    },
+    {
+      "gap": 66,
+      "brake": false,
+      "last": 56,
+      "entries": [
+        42,
+        63,
+        37,
+        61
+      ],
+      "exits": [
+        51,
+        80,
+        41,
+        65
+      ],
+      "arrivalMs": 4800,
+      "clearanceM": 1.203133,
+      "atMs": 8460,
+      "pair": [
+        0,
+        2
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "4053fcd2bed1c67047d9432571443f89596e3e1dbf6091aee4bdf167890a4129"
+    },
+    {
+      "gap": 82,
+      "brake": false,
+      "last": 62,
+      "entries": [
+        42,
+        69,
+        37,
+        67
+      ],
+      "exits": [
+        51,
+        86,
+        41,
+        71
+      ],
+      "arrivalMs": 6000,
+      "clearanceM": 1.203133,
+      "atMs": 8460,
+      "pair": [
+        0,
+        2
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "c212c6be183441e574fceaa39784bae4fff96f6beaa5b7b1994988351abf5754"
+    },
+    {
+      "gap": 98,
+      "brake": false,
+      "last": 68,
+      "entries": [
+        42,
+        55,
+        37,
+        72
+      ],
+      "exits": [
+        51,
+        63,
+        41,
+        76
+      ],
+      "arrivalMs": 7000,
+      "clearanceM": 1.203133,
+      "atMs": 8460,
+      "pair": [
+        0,
+        2
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "725640b3274e9654ea3774b41ab6903bca73ce6324d455eebed0d320b96d4300"
+    },
+    {
+      "gap": 114,
+      "brake": false,
+      "last": 74,
+      "entries": [
+        42,
+        55,
+        37,
+        78
+      ],
+      "exits": [
+        51,
+        63,
+        41,
+        82
+      ],
+      "arrivalMs": 8200,
+      "clearanceM": 1.203133,
+      "atMs": 8460,
+      "pair": [
+        0,
+        2
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 8.4,
+          "cvM": 0.0
+        },
+        {
+          "steps": 6,
+          "holdM": 16.8,
+          "cvM": 0.0
+        },
+        {
+          "steps": 10,
+          "holdM": 28.0,
+          "cvM": 0.0
+        }
+      ],
+      "sha256": "5468e34284c10c259afa309b728499a9633b48f2f706e5155bbbd6d5ca7efa4e"
+    },
+    {
+      "gap": 18,
+      "brake": true,
+      "last": 41,
+      "entries": [
+        49,
+        70,
+        37,
+        47
+      ],
+      "exits": [
+        70,
+        80,
+        41,
+        55
+      ],
+      "arrivalMs": 2000,
+      "clearanceM": 1.087898,
+      "atMs": 11300,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.131887,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.607774,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 17.738365,
+          "cvM": 9.714591
+        }
+      ],
+      "sha256": "0879ddf8fa9fbff828065c55f8c804042312c1474ca7772e5ddb2e84b9631cf9"
+    },
+    {
+      "gap": 26,
+      "brake": true,
+      "last": 42,
+      "entries": [
+        50,
+        71,
+        37,
+        48
+      ],
+      "exits": [
+        71,
+        81,
+        41,
+        56
+      ],
+      "arrivalMs": 2200,
+      "clearanceM": 1.085045,
+      "atMs": 11480,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "ea9012429aaffce06aa0ae1302a279c15c7118c678a2ea8775f2c8322aec3e65"
+    },
+    {
+      "gap": 34,
+      "brake": true,
+      "last": 45,
+      "entries": [
+        52,
+        74,
+        37,
+        50
+      ],
+      "exits": [
+        74,
+        83,
+        41,
+        58
+      ],
+      "arrivalMs": 2600,
+      "clearanceM": 1.076843,
+      "atMs": 12020,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "ff79c85861273ef74b9269b6fa93805a11b930d3ea5a80a71b30d5b77a54c616"
+    },
+    {
+      "gap": 42,
+      "brake": true,
+      "last": 48,
+      "entries": [
+        55,
+        77,
+        37,
+        53
+      ],
+      "exits": [
+        77,
+        86,
+        41,
+        61
+      ],
+      "arrivalMs": 3200,
+      "clearanceM": 1.077904,
+      "atMs": 12580,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "3f71bfd24713dc7d6e2fafdacd145f38424826dbcec129c9b1deb84166716e9b"
+    },
+    {
+      "gap": 50,
+      "brake": true,
+      "last": 51,
+      "entries": [
+        58,
+        79,
+        37,
+        56
+      ],
+      "exits": [
+        80,
+        89,
+        41,
+        64
+      ],
+      "arrivalMs": 3800,
+      "clearanceM": 1.080561,
+      "atMs": 13120,
+      "pair": [
+        0,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "d06fd7266a77e4479d2aae8a23d5ee96a3dcf7eea89da237f19dd5a5d7d451c2"
+    },
+    {
+      "gap": 66,
+      "brake": true,
+      "last": 56,
+      "entries": [
+        42,
+        64,
+        37,
+        62
+      ],
+      "exits": [
+        51,
+        85,
+        41,
+        70
+      ],
+      "arrivalMs": 5000,
+      "clearanceM": 1.082566,
+      "atMs": 14380,
+      "pair": [
+        1,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "7f4c9c4172e5c560764d6bd223a63d2921b7498af144c8eb0e038f7ecf992e35"
+    },
+    {
+      "gap": 82,
+      "brake": true,
+      "last": 62,
+      "entries": [
+        42,
+        70,
+        37,
+        68
+      ],
+      "exits": [
+        51,
+        91,
+        41,
+        76
+      ],
+      "arrivalMs": 6200,
+      "clearanceM": 1.085045,
+      "atMs": 15480,
+      "pair": [
+        1,
+        3
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "37a5a1c13aa97e65310055c34e5532d1bd107e67ca51097d4508f71906fa7718"
+    },
+    {
+      "gap": 98,
+      "brake": true,
+      "last": 68,
+      "entries": [
+        42,
+        55,
+        37,
+        73
+      ],
+      "exits": [
+        51,
+        63,
+        41,
+        81
+      ],
+      "arrivalMs": 7200,
+      "clearanceM": 1.203133,
+      "atMs": 8460,
+      "pair": [
+        0,
+        2
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "daf64a70f6d6fe120d93d402210fdf807d9dc50cb0ed0b3143bad687b85ba661"
+    },
+    {
+      "gap": 114,
+      "brake": true,
+      "last": 74,
+      "entries": [
+        42,
+        55,
+        37,
+        79
+      ],
+      "exits": [
+        51,
+        63,
+        41,
+        87
+      ],
+      "arrivalMs": 8400,
+      "clearanceM": 1.203133,
+      "atMs": 8460,
+      "pair": [
+        0,
+        2
+      ],
+      "contactSamples": 0,
+      "firstContact": null,
+      "errors": [
+        {
+          "steps": 3,
+          "holdM": 7.296,
+          "cvM": 1.104
+        },
+        {
+          "steps": 6,
+          "holdM": 12.936,
+          "cvM": 3.864
+        },
+        {
+          "steps": 10,
+          "holdM": 18.176,
+          "cvM": 9.824
+        }
+      ],
+      "sha256": "7e3faf1746e9dd918272163b9557f9a66094f2bcec07b5ce4dda0cda872ab308"
+    }
+  ]
+}

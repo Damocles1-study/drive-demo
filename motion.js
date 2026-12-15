@@ -4,7 +4,7 @@
   const rail=document.querySelector('.viewModes')
   const buttons=[...rail.querySelectorAll('button')]
   const views=buttons.map(b=>b.dataset.view)
-  const shares=[1,0,.58]
+  const shares=[1,0,dualShare]
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
   const lerp=(a,b,t)=>a+(b-a)*t
@@ -84,12 +84,21 @@
   function paint(){
     const active=selected>=0||!!drag
     lens.hidden=!active
-    if(!active)return
+    // Some WebKit backends do not blur nested backdrop layers. Explicitly
+    // hide the glyphs under the lens instead of depending on the blur radius.
+    if(!active){
+      for(const b of buttons)b.style.removeProperty('mask-image')
+      return
+    }
     const speed=clamp(v/1350,-1,1)
     const flex=reduced.matches?0:clamp(lift,0,1.12)
     const w=interpolate(x,cells.map(c=>c.width))+flex*(13+Math.abs(speed)*11)
     const h=36+flex*(14-Math.abs(speed)*5)
     const left=x-w/2
+    for(const [i,b] of buttons.entries()){
+      const start=left-cells[i].center+cells[i].width/2
+      b.style.maskImage='linear-gradient(to right,black '+start+'px,transparent '+(start+2)+'px,transparent '+(start+w-2)+'px,black '+(start+w)+'px)'
+    }
     lens.style.width=w+'px'
     lens.style.height=h+'px'
     lens.style.transform='translate3d('+left+'px,-50%,0)'
@@ -161,6 +170,7 @@
     paint()
   }
   function select(button){
+    endResize(false)
     const next=buttons.indexOf(button),old=selected
     selected=next
     if(!committing&&drag)release(false)
@@ -190,7 +200,7 @@
     else request()
   }
   rail.addEventListener('pointerdown',e=>{
-    if(drag||!e.isPrimary||e.button!==0)return
+    if(resizing||drag||!e.isPrimary||e.button!==0)return
     if(!frame)geometry()
     const pos=coordinate(e)
     const hit=nearest(pos)
@@ -276,6 +286,48 @@
       }
     }
   }
+  // A second, independent gesture changes the resting proportions of the two cameras.
+  const grip=$('partition')
+  let resizing=null
+  function divide(value){
+    const percent=clamp(Math.round(value),42,70)
+    dualShare=shares[2]=percent/100
+    grip.setAttribute('aria-valuenow',percent)
+    grip.setAttribute('aria-valuetext','驾驶席 '+percent+'%，车机 '+(100-percent)+'%')
+    $('divider').dataset.ratio=percent+' / '+(100-percent)
+    layoutCockpit()
+    if(!playback.playing)drawWorld(currentFrame())
+  }
+  function endResize(cancel){
+    if(!resizing)return
+    const {id,start}=resizing
+    resizing=null
+    if(cancel)divide(start)
+    grip.classList.remove('dragging')
+    if(grip.hasPointerCapture(id))grip.releasePointerCapture(id)
+  }
+  grip.onpointerdown=e=>{
+    if(resizing||drag||!e.isPrimary||e.button!==0)return
+    resizing={id:e.pointerId,x:e.clientX,start:dualShare*100,width:rect($('world')).width}
+    grip.setPointerCapture(e.pointerId)
+    grip.classList.add('dragging')
+  }
+  grip.onpointermove=e=>{
+    if(resizing?.id===e.pointerId)divide(resizing.start+(e.clientX-resizing.x)*100/resizing.width)
+  }
+  grip.onpointerup=e=>{if(resizing?.id===e.pointerId)endResize(false)}
+  grip.onpointercancel=grip.onlostpointercapture=e=>{if(resizing?.id===e.pointerId)endResize(true)}
+  grip.ondblclick=()=>divide(58)
+  grip.onkeydown=e=>{
+    const value={Home:58,ArrowLeft:dualShare*100-1,ArrowRight:dualShare*100+1}[e.key]
+    if(value!==undefined){e.preventDefault();divide(value)}
+  }
+  window.addEventListener('keydown',e=>{
+    if(resizing&&e.key==='Escape'){endResize(true);e.stopImmediatePropagation()}
+  },true)
+  window.addEventListener('blur',()=>endResize(true))
+  divide(58)
+
   // The preview reads the existing frame index only. Hovering must never seek.
   const scrub=$('scrub')
   const tip=document.createElement('span')

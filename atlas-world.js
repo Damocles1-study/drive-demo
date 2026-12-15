@@ -293,7 +293,7 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
  const mirrorScene=new T.Scene(),mirrorMat=new T.MeshBasicMaterial();
  const mirrorScreen=new T.Mesh(new T.PlaneGeometry(2,2),mirrorMat);mirrorScreen.geometry.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mirrorScene.add(mirrorScreen);
  let mirrorTime=-Infinity,mirrorIndex=0;
- function draw(s,view,perception,share=null){
+ function draw(s,view,perception,share=null,dualShare=.58){
   // Crop the incoming camera until there is room for its intended field of view.
   // Both cameras still read the same simulation frame, even mid-gesture.
   if(share!==null)view=share>=1?'driver':share<=0?'display':'dual';
@@ -327,8 +327,8 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
    m.position.set(a.x,a.y,a.pz);m.rotation.y=-a.ang;if(m.userData.flash)m.userData.flash.visible=Math.floor(s.t*6)%2===0;if(m.userData.legs)m.userData.legs.forEach((leg,i)=>leg.rotation.z=(i?1:-1)*.25*Math.sin(s.t*(4+Math.abs(a.speed||0)*.5)+a.id.charCodeAt(a.id.length-1)))}
   heads.forEach((head,i)=>{const q=StreetLife.signals[i],color=StreetLife.phase(s.t,q.offset).color;head.forEach((lamp,j)=>lamp.material.color.setHex(color===['红','黄','绿'][j]?[0xff4940,0xffbb32,0x42ed99][j]:0x384548))});
   puddle.visible=s.surface.includes('积水');if(puddle.visible){const spot=N.sample(N.byId[s.id],N.byId[s.id].len*(s.id==='tidal'?.51:.61));puddle.position.set(spot.x,spot.h+.08,spot.z);puddle.rotation.y=-spot.ang}
-  const seam=Math.floor(width*(share??.58));
-  const split=dual?Math.max(seam,Math.floor(width*.58)):perception?Math.floor(width*.63):width;
+  const seam=Math.floor(width*(share??dualShare));
+  const split=dual?Math.max(seam,Math.floor(width*dualShare)):perception?Math.floor(width*.63):width;
   r.setScissorTest(false);ego.visible=false;cue.visible=false;
   for(const [cam,target,lat] of [[L,left,-.25],[R,right,.25]]){
    if(!perception&&(view!=='camera'||target===right))continue;
@@ -374,7 +374,7 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
    }
    if(refresh){mirrorTime=now;mirrorIndex=(mirrorIndex+1)%3}
   }
-  if(dual)display(s,seam,Math.max(width-seam,width-Math.floor(width*.58)),height);
+  if(dual)display(s,seam,Math.max(width-seam,width-Math.floor(width*dualShare)),height);
   r.setScissorTest(false);
  }
  return {draw,renderer:r,invalidateMirrors(){mirrorTime=-Infinity;mirrorIndex=0},dispose(){

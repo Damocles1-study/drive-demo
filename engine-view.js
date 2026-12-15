@@ -36,18 +36,109 @@
   get('engineLab').addEventListener('toggle',()=>{if(get('engineLab').open)compare()})
 
   const time=get('engineTurnTime'),policy=get('turnPolicy')
+  const gapIndex=get('gapIndex')
+  let braking=true,playing=0,resumeAt=0
+  function selectGap(){
+    const sample=engineGaps.find(r=>r.gap===engineGaps[+gapIndex.value].gap&&r.brake===braking)
+    get('gapMetres').textContent=sample.gap+' m'
+    gapIndex.setAttribute('aria-valuetext',sample.gap+' 米')
+    get('gapCruise').setAttribute('aria-pressed',String(!braking))
+    get('gapBrake').setAttribute('aria-pressed',String(braking))
+    get('arrivalGap').textContent=(sample.arrivalMs/1000).toFixed(1)+' s'
+    get('bodyGap').textContent=sample.clearanceM.toFixed(3)+' m'
+    get('contactCount').textContent=sample.contactSamples+' 次'
+    const [a,b]=sample.pair
+    get('gapClosest').textContent='橙车先后进入路口，相隔 '+(sample.arrivalMs/1000).toFixed(1)+' 秒。'+
+      (sample.atMs/1000).toFixed(2)+' 秒时，蓝色'+(a?'后车':'首车')+'与橙色'+(b===2?'首车':'后车')+'最近。'
+    return sample
+  }
+  function stopClip(paused=false){
+    cancelAnimationFrame(playing)
+    playing=0
+    resumeAt=paused?Math.max(0,+time.value-sample.last):0
+    get('gapPlay').textContent=paused?'继续播放':'播放遮挡片段'
+  }
+  function transform([x,z,ang]){
+    return 'translate('+x+' '+z+') rotate('+ang*180/Math.PI+')'
+  }
+  function drawFleet(cars){
+    const fleet=get('turnFleet')
+    cars.forEach((car,i)=>fleet.children[i].setAttribute('transform',transform(car)))
+  }
+  function drawPrediction(measured,target,delta){
+    const [x,z,angle,v]=measured
+    const [tx,tz]=target
+    const px=x+v*.2*delta*Math.cos(angle),pz=z+v*.2*delta*Math.sin(angle)
+    get('gapGhost').setAttribute('transform',transform([px,pz,angle]))
+    get('gapLine').setAttribute('d','M'+px+' '+pz+'L'+tx+' '+tz)
+    return {cv:Math.hypot(tx-px,tz-pz),hold:Math.hypot(tx-x,tz-z)}
+  }
+  function showError(tick){
+    const mark=get('gapMark'),delta=tick-sample.last
+    const measured=sample.clip[sample.last-engineTurn.first][3]
+    const shown=delta>0&&delta<=10
+    mark.style.display=shown?'':'none'
+    if(!shown){
+      get('gapReadout').textContent=delta<=0?'仍可见 · 第 '+sample.last+' 步是遮挡前的最后一次观测。':'已恢复观测 · 点击下方的时间点回看缺测误差。'
+      return
+    }
+    const estimate=drawPrediction(measured,sample.clip[tick-engineTurn.first][3],delta)
+    const exact=sample.errors.find(e=>e.steps===delta)
+    const cv=exact?.cvM??estimate.cv
+    const hold=exact?.holdM??estimate.hold
+    get('gapReadout').textContent='缺测 '+(delta*.2).toFixed(1)+' 秒　匀速外推误差 '+cv.toFixed(2)+' m\n保持原位置的误差 '+hold.toFixed(2)+' m'
+  }
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+  let sample=null
+  get('gapPlay').onclick=()=>{
+    if(playing){stopClip(true);showTurn();return}
+    const start=performance.now()-resumeAt*200
+    get('gapPlay').textContent='暂停片段'
+    const play=now=>{
+      const pos=Math.min(10,Math.max(0,(now-start)/200))
+      const step=sample.last+Math.floor(pos)
+      if(+time.value!==step){time.value=step;showTurn()}
+      if(pos>=10){stopClip();return}
+      // Smooth only the plot. Scores and time controls use the measured ticks.
+      if(!reducedMotion.matches){
+        const first=sample.last-engineTurn.first
+        const index=step-engineTurn.first,alpha=pos-Math.floor(pos)
+        const cars=sample.clip[index].map((car,i)=>car.map((v,k)=>{
+          const change=sample.clip[index+1][i][k]-v
+          return v+alpha*(k===2?Math.atan2(Math.sin(change),Math.cos(change)):change)
+        }))
+        drawFleet(cars)
+        get('gapMark').style.display=pos>0?'':'none'
+        drawPrediction(sample.clip[first][3],cars[3],pos)
+      }
+      playing=requestAnimationFrame(play)
+    }
+    playing=requestAnimationFrame(play)
+  }
+  get('gapNearest').onclick=()=>{
+    const closest=engineGaps.reduce((a,b)=>a.clearanceM<b.clearanceM?a:b)
+    gapIndex.value=engineGaps.findIndex(r=>r.gap===closest.gap)
+    braking=closest.brake
+    policy.onchange()
+    time.value=Math.round(closest.atMs/200)
+    showTurn()
+  }
+  gapIndex.oninput=()=>policy.onchange()
+  get('gapCruise').onclick=()=>{braking=false;policy.onchange()}
+  get('gapBrake').onclick=()=>{braking=true;policy.onchange()}
+  get('engineJunction').addEventListener('toggle',()=>{if(!get('engineJunction').open)stopClip()})
+  new MutationObserver(()=>{if(get('tests').hidden)stopClip()}).observe(get('tests'),{attributes:true,attributeFilter:['hidden']})
   function showTurn(){
     const tick=Number(time.value)
     const clip=policy.value==='original'?engineTurn.clip:engineYield[policy.value==='yield'?1:0]
-    const [left,through,cars]=clip[tick-engineTurn.first]
+    const [left,through,cars]=sample?['g','G',sample.clip[tick-engineTurn.first]]:clip[tick-engineTurn.first]
+    if(sample)showError(tick)
     const light={g:['让行绿灯','#247558'],G:['绿灯','#247558'],y:['黄灯','#c77c08'],r:['红灯','#bc4035']}
     for(const [lamp,label,name,code] of [['turnLight','turnLeft','左转',left],['throughLight','turnThrough','直行',through]]){
       get(label).textContent=name+' · '+light[code][0]
       get(lamp).setAttribute('fill',light[code][1])
     }
-    cars.forEach(([x,z,ang],i)=>{
-      get('turnFleet').children[i].setAttribute('transform','translate('+x+' '+z+') rotate('+ang*180/Math.PI+')')
-    })
+    drawFleet(cars)
     get('turnInfo').textContent=engineTurn.version+' · 第 '+tick+' 步 · '+(tick*.2).toFixed(1)+' 秒\n'+
       '左转车速　首车 '+cars[0][3].toFixed(2)+' m/s　后车 '+cars[1][3].toFixed(2)+' m/s'
     for(const button of document.querySelectorAll('[data-turn-step]'))
@@ -55,6 +146,23 @@
     time.setAttribute('aria-valuetext',get('turnInfo').textContent)
   }
   policy.onchange=()=>{
+    stopClip()
+    const gaps=policy.value==='gaps'
+    get('gapControls').hidden=get('gapResult').hidden=!gaps
+    get('gapMark').style.display='none'
+    get('junctionPlot').setAttribute('viewBox',gaps?'-23 -15 50 22':'-23 -15 40 22')
+    sample=gaps?selectGap():null
+    if(gaps){
+      time.value=sample.last+10
+      get('turnPolicyNote').textContent='如果对向后车消失两秒，它会在哪里？切换后车行为，比较同一段缺测的两种估计。'
+      document.querySelectorAll('[data-turn-step]').forEach((button,i)=>{
+        const {steps}=sample.errors[i]
+        button.dataset.turnStep=sample.last+steps
+        button.textContent='缺测 '+(steps*.2).toFixed(1)+' s'
+      })
+      showTurn()
+      return
+    }
     const yielding=policy.value==='yield'
     if(yielding&&Number(time.value)>77)time.value='51'
     get('turnPolicyNote').textContent=yielding?
@@ -68,9 +176,9 @@
     }
     showTurn()
   }
-  time.oninput=showTurn
+  time.oninput=()=>{stopClip();showTurn()}
   for(const button of document.querySelectorAll('[data-turn-step]')){
-    button.onclick=()=>{time.value=button.dataset.turnStep;showTurn()}
+    button.onclick=()=>{stopClip();time.value=button.dataset.turnStep;showTurn()}
   }
   policy.onchange()
 

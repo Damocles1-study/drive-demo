@@ -4,12 +4,14 @@ import {core,config,read} from './fixture.mjs'
 import {fixedRoutes} from './routes.mjs'
 import {createAudit,searchTurn,auditFootprint,oppositeOverlap,holdShifts,integrate} from '../dist/replay.mjs'
 
+import {pedestrianMemory} from './turn-memory.mjs'
 import {giveWay} from './turn-yield.mjs'
 const clips=process.argv.includes('--clips')?[]:null
 const mode=['cooperate','yield','walk'].find(name=>process.argv.includes('--'+name))??'original'
 const parked=process.argv.includes('--parked')
 const clearance=process.argv.includes('--clearance')
-const extended=process.argv.includes('--after-stop')||clearance||parked
+const memory=process.argv.includes('--memory')
+const extended=memory||process.argv.includes('--after-stop')||clearance||parked
 if(extended)assert.equal(mode,'cooperate')
 const guarded=mode==='yield'||mode==='cooperate'
 const {createRelay}=core(),route={...fixedRoutes()[0],continuous:true}
@@ -63,6 +65,8 @@ function replay(r,best,width,grip,hold,challenge){
   const trace=[]
   const target='对向车'+s.life.users.length+'·1'
   let tracked,hiddenSteps=0
+  const estimate=challenge?.retention?pedestrianMemory(challenge.retention):null
+  let predictions=0,extraWait=0
   function sample(stage){
     const tick=start+samples.length,p=r.Trip.pose(s),actors=s.actors.concat(s.life.outside)
     assert.ok(Math.abs(s.t*5-tick)<1e-7)
@@ -139,7 +143,14 @@ function replay(r,best,width,grip,hold,challenge){
         hiddenSteps++
         return false
       }):s.actors
-      const event=giveWay(path,i,visible,width,up,down)
+      const predicted=estimate?.(visible,samples.length)??[]
+      predictions+=predicted.length
+      // Test a bounded pause only at rest. A moving vehicle must still integrate braking.
+      const pose=path[i-1].state
+      const holdStart=challenge?.pause&&extraWait<5&&pose.v===0&&path[i].distance>path[i-1].distance&&
+        predicted.some(a=>Math.hypot(a.x-pose.x,a.pz-pose.z)<=6)
+      if(holdStart)extraWait++
+      const event=holdStart?{action:'wait',id:'缺测起步等待'}:giveWay(path,i,visible.concat(predicted),width,up,down)
       if(event){
         const tick=start+samples.length
         interventions.push({tick,...event,direction:path[i].direction})
@@ -201,7 +212,7 @@ function replay(r,best,width,grip,hold,challenge){
       return {hold,action:a.action,target:a.target,first,atStop,last:tracked}
     }
     const report=audit.report()
-    return {hold,stoppedAt,...(challenge.type==='car'?{atStop,last:tracked}:{}),departed:s.life.users.at(-1).arrivals>1,hiddenSteps,timeout:waits>100,
+    return {hold,stoppedAt,...(estimate?{predictions,extraWait}:{}),...(challenge.type==='car'?{atStop,last:tracked}:{}),departed:s.life.users.at(-1).arrivals>1,hiddenSteps,timeout:waits>100,
       contact:report.findings[0]??null,jumps:report.jumps.length,rejected:s.life.rejected-r.state.life.rejected}
   }
   assert.equal(s.km,r.state.km)
@@ -247,6 +258,17 @@ function fork(row){
   const before=structuredClone(s)
   if(extended){
     const cases=[{type:'car',delay:20},{type:'ped',offset:-3,phase:11},{type:'ped',offset:5,phase:10}]
+    if(memory){
+      const rows=[]
+      for(const user of cases.slice(1))for(const hold of [0,5]){
+        const sample={...user,blind:true}
+        const trials=[{},{retention:10},{retention:25},{retention:25,pause:true}].map(test=>
+          replay(r,best,width,grip,hold,{...sample,...test}))
+        rows.push({user,hold,trials})
+      }
+      assert.deepEqual(s,before)
+      return {body,drive,weather,rows}
+    }
     if(clearance||parked)cases.length=1
     const trials=cases.flatMap(user=>[0,5].map(hold=>({user,...replay(r,best,width,grip,hold,{...user,blind:user.type==='ped'})})))
     assert.deepEqual(s,before)
@@ -270,7 +292,30 @@ function fork(row){
   return {body,drive,weather,tick:inside.tick,runs,challenges}
 }
 assert.equal(source.rows[0].inside.tick,3502)
-if(extended){
+if(memory){
+  const baseline=JSON.parse(read('docs/turn-after-35.json')).rows
+  const samples=source.rows.flatMap((sample,i)=>{
+    const {body,drive,weather,rows}=fork(sample)
+    const original=baseline[i]
+    assert.deepEqual([body,drive,weather],[original.body,original.drive,original.weather])
+    return rows.map(({user,hold,trials})=>{
+      assert.deepEqual({user,...trials[0]},original.trials.find(t=>t.user.offset===user.offset&&t.hold===hold))
+      return {body,drive,weather,offset:user.offset,hold,trials}
+    })
+  })
+  assert.equal(samples.length,144)
+  const summary=['blind','2s','5s','5s+wait'].map((name,i)=>{
+    const count=fn=>samples.filter(s=>fn(s.trials[i],s.trials[0])).length
+    return {name,contacts:count(t=>t.contact),newContacts:count((t,old)=>t.contact&&!old.contact),
+      timeout:count(t=>t.timeout),jumps:count(t=>t.jumps),rejected:count(t=>t.rejected),
+      predicted:count(t=>t.predictions),waited:count(t=>t.extraWait)}
+  })
+  assert.equal(summary[0].contacts,20)
+  console.error(summary)
+  const report={summary,samples}
+  if(process.argv.includes('--collect'))console.log(JSON.stringify(report))
+  else assert.deepEqual(report,JSON.parse(read('docs/turn-memory-38.json')))
+}else if(extended){
   const rows=source.rows.map(fork),all=rows.flatMap(r=>r.trials)
   const car=all.filter(t=>t.user.type==='car'),ped=all.filter(t=>t.user.type==='ped')
   assert.equal(car.length,72)

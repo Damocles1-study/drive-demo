@@ -127,3 +127,7 @@ if '--save-run' in sys.argv:
         f.write(json.dumps(report,indent=2)+'\n')
 else:
     assert sample.read_text() == script
+
+if '--gaps' in sys.argv:
+    from engine_gaps import sweep
+    sweep(Permissive, interpolate, overlap, frames, '--collect' in sys.argv)

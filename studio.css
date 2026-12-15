@@ -312,3 +312,34 @@ body:has(#lab.focused) {overflow:hidden}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {transition:none!important;scroll-behavior:auto!important}
 }
+
+/* Opposing traffic. The error readout stays in place while the timeline moves. */
+#engineJunction #turnPolicy {max-width:100%;min-width:0}
+#engineJunction>label {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#gapControls {margin:12px 0}
+.gapModes,.gapActions,#gapControls label,#gapRange,.gapMetrics {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.gapModes {background:#efeee9;padding:4px;border-radius:30px;margin:12px 0}
+#gapControls .gapModes button {border:0;border-radius:25px;flex:1;background:transparent;color:var(--subtle);padding:8px 0}
+#gapControls .gapModes button[aria-pressed=true] {color:var(--ink);font-weight:600}
+#gapRange {font-size:12px;color:var(--subtle)}
+#gapIndex {margin:0;width:100%;accent-color:var(--clay);display:block;height:26px}
+#gapReadout {min-height:3.6em;white-space:pre-line;color:var(--ink);font-weight:550}
+.gapActions {justify-content:start;flex-wrap:wrap;margin:10px 0}
+#gapResult #gapPlay {background:var(--ink);color:white}
+.gapMetrics {padding:13px 9px;border-block:1px solid var(--rule);font-size:12px;color:var(--subtle)}
+.gapMetrics b {display:block;color:var(--ink);font-size:15px}
+#gapMetres,#gapResult {font-variant-numeric:tabular-nums}
+#engineJunction {scroll-margin-top:52px}
+#engineJunction #gapResult small {font-weight:400;letter-spacing:normal;color:var(--subtle);line-height:1.75}
+#engineJunction #gapReadout {font-size:13px;letter-spacing:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+#engineJunction .actionrow button {border:none;border-radius:22px;flex:1;padding:8px 1px}
+#engineJunction .actionrow button[aria-pressed=true] {background:#315851}
+#gapResult .gapActions button {border-radius:24px;padding:9px 13px}
+.gapModes {position:relative;isolation:isolate}
+.gapModes::before {content:"";position:absolute;inset:4px 50% 4px 4px;background:#fff;box-shadow:0 1px 5px #3727141a;border-radius:25px;z-index:-1}
+.gapModes:has(#gapBrake[aria-pressed=true])::before {transform:translateX(100%)}
+@media(prefers-reduced-motion:no-preference) {
+  .gapModes::before {transition:transform .36s cubic-bezier(.22,.85,.27,1.06)}
+  #engineJunction button {transition:background-color .25s,color .2s,scale .18s}
+  #engineJunction button:active {scale:.96}
+}
