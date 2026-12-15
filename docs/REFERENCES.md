@@ -27,3 +27,7 @@ U.S. Department of Transportation Federal Highway Administration. (2016). [Next 
 
 - 本机使用 [Eclipse SUMO 1.29.0](https://pypi.org/project/eclipse-sumo/1.29.0/) 和 [TraCI](https://sumo.dlr.de/docs/TraCI/Vehicle_Value_Retrieval.html)，按车头中点转换位置。版本见 [requirements.txt](../engines/requirements.txt)。路网和车流由本项目生成，未随页面分发软件包。
 - CARLA 适配器目标为 [Python API 0.9.16](https://pypi.org/project/carla/0.9.16/)。参照 [同步时钟](https://carla.readthedocs.io/en/latest/adv_synchrony_timestep/)、[传感器字段](https://carla.readthedocs.io/en/latest/ref_sensors/)及 [API 说明](https://carla.readthedocs.io/en/latest/python_api/)。运行条件见[官方安装说明](https://carla.readthedocs.io/en/latest/start_quickstart/)。本项目未分发 CARLA 服务端、地图或模型资产。
+
+## 驾驶台视觉参考
+
+2026-12-15 查阅 [Apple 中国大陆 Mac 页面](https://www.apple.com.cn/mac/)的分类导航和主次操作，以及 [Anthropic 首页](https://www.anthropic.com/)的标题、留白和内容分组。页面采用本地系统字体。日落标志、山路图形与界面图标由本项目用 SVG 和 Canvas 绘制，未引入远程字体、品牌图片或网页依赖。

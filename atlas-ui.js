@@ -115,7 +115,7 @@ function loading(busy){
  $('clock').hidden=busy;
  $('buildStatus').hidden=!busy;
  $('scrub').max=busy?1000:frames.length-1;
- $('scrub').value=0;
+ $('scrub').value=0;paintProgress();
  $('scrub').title=busy?'预演完成后按所选比例定位':'拖动以暂停并定位';
 }
 function build({continuing=false,play=false,overflowUs=0,fork,position,prepare,config=cfg()}={}){
@@ -189,7 +189,7 @@ function jump(i,phaseUs=0){
  pause();
  if(pendingTrip){
    pendingTrip.position={tick:i,phaseUs};pendingTrip.sought=true;pendingTrip.overflowUs=0;
-   $('scrub').value=0;
+   $('scrub').value=0;paintProgress();
  }else playback.seek(i,phaseUs);
  scene?.invalidateMirrors();draw();
 }
@@ -280,8 +280,12 @@ function drawCabPreview(s){
 }
 $('openDisplay').onclick=()=>document.querySelector('[data-view="display"]').click();
 let lastRules,choiceKey;
+function paintProgress(){
+ const scrub=$('scrub');
+ scrub.style.setProperty('--played',(100*scrub.value/Math.max(1,scrub.max))+'%');
+}
 function draw(render=true){
- const cursor=playback.cursor,s=currentFrame(cursor);updateCacheDetail();if(render)drawWorld(s);if(!$('navigation').hidden)map(s);if(!pendingTrip)$('scrub').value=playback.tick;
+ const cursor=playback.cursor,s=currentFrame(cursor);updateCacheDetail();if(render)drawWorld(s);if(!$('navigation').hidden)map(s);if(!pendingTrip&&+$('scrub').value!==playback.tick){$('scrub').value=playback.tick;paintProgress()}
  ObservationView.update(s);
  window.updateCockpit?.(s);
  TrackingView.update(s);
@@ -354,6 +358,7 @@ function start(overflowUs=0){
 $('play').onclick=()=>{if(willPlay()){pause();draw()}else start()};
 $('home').onclick=()=>jump(0);
 $('scrub').oninput=()=>{
+ paintProgress();
  if(!pendingTrip)return jump(+$('scrub').value);
  pause();
  const ratio=+$('scrub').value/+$('scrub').max;

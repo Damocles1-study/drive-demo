@@ -1,8 +1,58 @@
 (() => {
   let panel='navigation',completed=0,failures=0,audio=null,osc=null,gain=null,audible=false;
   const panels=[...document.querySelectorAll('[data-panel]')];
+  const lab=$('lab'),focus=$('focusScene'),menu=document.querySelector('.extraViews')
+  function focusMode(on){
+    lab.classList.toggle('focused',on)
+    focus.setAttribute('aria-pressed',on)
+    focus.title=on?'退出专注模式 (Esc)':'专注模式'
+    focus.setAttribute('aria-label',focus.title)
+    if(on)focus.focus({preventScroll:true})
+  }
+  focus.onclick=()=>focusMode(!lab.classList.contains('focused'))
+  document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||document.querySelector('dialog[open]'))return
+    if(list.classList.contains('unfolded')&&!lab.classList.contains('focused')){
+      showPanels(false)
+      more.focus()
+    }else if(menu.open){
+      menu.open=false
+      menu.querySelector('summary').focus()
+    }else if(lab.classList.contains('focused')){
+      focusMode(false)
+      focus.focus()
+    }else return
+    e.stopImmediatePropagation()
+  },true)
+  const list=$('panelList'),more=$('allPanels')
+  function showPanels(expanded){
+    more.setAttribute('aria-expanded',expanded)
+    list.classList.toggle('unfolded',expanded)
+    const active=list.querySelector('[aria-pressed=true]')
+    if(!expanded&&active&&list.scrollWidth>list.clientWidth)
+      list.scrollLeft=active.offsetLeft-(list.clientWidth-active.offsetWidth)/2
+  }
+  more.onclick=()=>showPanels(!list.classList.contains('unfolded'))
+  $('overview').onclick=()=>open('')
+  for(const b of panels){
+    const close=document.createElement('button')
+    close.className='closePanel'
+    close.setAttribute('aria-label','收起面板')
+    close.textContent='×'
+    close.onclick=()=>{
+      $('overview').click()
+      $('overview').focus({preventScroll:true})
+      document.querySelector('.dashNav').scrollIntoView({block:'nearest'})
+    }
+    $(b.dataset.panel).querySelector('.paneltitle').append(close)
+  }
   function open(id){
+    if(lab.classList.contains('focused'))focusMode(false)
+    $('overview').setAttribute('aria-pressed',!id)
     panel=id;document.querySelector('.board').classList.toggle('wideScene',!id);for(const b of panels){const active=b.dataset.panel===id;b.setAttribute('aria-pressed',active);$(b.dataset.panel).hidden=!active}
+    showPanels(false)
+    if(id!=='navigation'&&$('navigation').classList.contains('expandedMap'))expandMap()
     draw();
   }
   panels.forEach(b=>b.onclick=()=>{
@@ -780,7 +830,7 @@
     },()=>{stopTests();$('testStatus').textContent='测试进程中断，可重新运行'});
   };
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&gain)gain.gain.setTargetAtTime(0,audio.currentTime,.02)});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel!=='navigation')open('navigation')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&panel!=='navigation')open('navigation')});
   window.updateCockpit=update;
   const legacy=new URLSearchParams(location.search).get('lab');open(({braking:'systems',junction:'perception',journey:'audit'})[legacy]||'');
 })();

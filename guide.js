@@ -18,7 +18,7 @@
     if(step===0)$('tourTip').textContent=steps[0][2]
   })
   document.addEventListener('itinerarychange',leave)
-  document.querySelectorAll('[data-panel],[data-app]').forEach(b=>b.addEventListener('click',leave))
+  document.querySelectorAll('#overview,[data-panel],[data-app]').forEach(b=>b.addEventListener('click',leave))
   async function visit(i){
     pause()
     const [panel,title,tip]=steps[i]

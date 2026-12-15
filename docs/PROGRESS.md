@@ -1,6 +1,6 @@
-# 接续进度 · 2026-12-14
+# 接续进度 · 2026-12-15
 
-**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261214-35。原始锚点 b476d6f。本轮恢复标签 codex/pre-showcase-2bec726。
+**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261215-36。原始锚点 b476d6f。界面改版前的提交为 c2d7df9。
 
 ## 每次总结的百分比
 
@@ -21,7 +21,12 @@
 4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。运行 `pnpm run road-cases` 和 `pnpm run showcase`。下一步针对五米内行人缺测的 20 组接触测试轨迹保持及低速等待。停车让行需补遮挡、重新起步与多车验证。实测音画端到端时差仍需独立设备。
 5. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
 
-## 本轮导览与仿真
+## 缓存 36 驾驶台与排版
+
+- [驾驶台](https://damocles1-study.github.io/drive-demo/)保留直接播放和原导览。新增专注模式、可收起的实验面板和窄屏全菜单。排版和图形见 [studio.css](../studio.css) 与 [horizon.js](../horizon.js)。[复测](BENCHMARK.md#缓存-36-驾驶台与排版)使用同机 Chrome，未增加设备或引擎证据。
+- 后续可用真实触屏设备验证 Safari 横竖屏、字体回退和系统字号放大。原算法和阶段任务继续按上面的顺序推进。
+
+## 缓存 35 导览与仿真
 
 - [仓库介绍](../README.md)和[快速体验](https://damocles1-study.github.io/drive-demo/?demo=1)展示弯道、感知和实采反例。原地址正常播放。截图用 `node tests/showcase.mjs --screens` 生成，普通验证不会写截图。
 - [缓存 35 实验](BENCHMARK.md#缓存-35-导览与单机复核)保留了重连时编号错误的复现方法。三种 SUMO 路口、服务重启和旧请求隔离通过，不增加实际后端数。启动固定本机端口可用 `DRIVE_PORT=8765 pnpm run engine-lab`。

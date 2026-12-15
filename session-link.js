@@ -20,7 +20,7 @@
   navigator.serviceWorker?.ready.then(()=>{
     get('installNote').textContent='离线资源已就绪。可从浏览器菜单安装或添加到主屏幕。离线使用本地路网，在线影像需联网。'
   })
-  const version='drive-mainland-20261214-35'
+  const version='drive-mainland-20261215-36'
   let peer,wire,host=false,session='',digest='',log=[],accepted=0,ack=0
   let attempt='',retryTimer,lossTimer,connectTimer,retries=0
   let connections=[],resends=0

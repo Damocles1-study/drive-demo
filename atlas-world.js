@@ -18,7 +18,7 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
  const projected=new T.Vector3();
  function detections(s,eye,w,h){
   overlay.hidden=canvas.dataset.detect!=='on';if(overlay.hidden)return;
-  const id=ObservationView.focus(s),used=[];
+  const id=ObservationView.focus(s),used=[],captions=[];
   const missing=s.motorTracks.filter(t=>t.phase==='predict'&&t.key===id)
     .map(t=>({id:t.key,x:t.px,y:t.y+1,z:t.pz,prediction:t}));
   const points=[...missing,...s.tracks.map(a=>({id:a.trackKey||a.id,x:a.x,y:a.y+1,z:a.pz,actor:a})),...(s.sight?.faces||[]).map(f=>({id:f.id,x:f.x,y:2.4,z:f.z,face:f}))];
@@ -35,7 +35,17 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
    if(used.some(p=>Math.abs(p.x-x)<85&&Math.abs(p.y-y)<32))continue;
    used.push({x,y});const el=boxes[n++];el.hidden=false;el.dataset.id=q.id;el.dataset.focus=q.id===id;el.dataset.face=!!q.face;el.dataset.phase=q.prediction?'predict':(s.motorTracks.find(t=>t.key===q.actor?.trackKey)?.phase||'');
    el.style.cssText='left:'+(x-bw/2)+'px;top:'+(y-bh/2)+'px;width:'+bw+'px;height:'+bh+'px';
+   // Shift the caption inside its own view without moving the detection box.
    el.firstChild.textContent=(q.prediction?q.prediction.key+' 推测位置':q.actor?.trackKey?q.actor.trackKey+' '+(el.dataset.phase==='match'?'重新匹配':q.actor.id):q.face?'立面 '+q.id:q.id)+' '+Math.round(range)+' m';
+   // Reserve a row before painting. Avoid layout reads during WebGL playback.
+   const left=x-bw/2,top=y-bh/2;
+   const width=Math.min(w-8,10+el.firstChild.textContent.replace(/[^\x00-\x7f]/g,'XX').length*7);
+   const labelX=Math.max(4,Math.min(left,w-width-4));
+   let labelY=Math.max(4,top-21);
+   while(labelY>=26&&captions.some(p=>p.x<labelX+width&&labelX<p.end&&Math.abs(p.y-labelY)<22))labelY-=22;
+   captions.push({x:labelX,end:labelX+width,y:labelY});
+   el.firstChild.style.cssText='left:'+(labelX-left-1)+'px;top:'+(labelY-top-1)+'px;max-width:'+width+'px';
+
   }
   for(;n<boxes.length;n++)boxes[n].hidden=true;
  }
