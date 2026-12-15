@@ -31,3 +31,7 @@ U.S. Department of Transportation Federal Highway Administration. (2016). [Next 
 ## 驾驶台视觉参考
 
 2026-12-15 查阅 [Apple 中国大陆 Mac 页面](https://www.apple.com.cn/mac/)的分类导航和主次操作，以及 [Anthropic 首页](https://www.anthropic.com/)的标题、留白和内容分组。页面采用本地系统字体。日落标志、山路图形与界面图标由本项目用 SVG 和 Canvas 绘制，未引入远程字体、品牌图片或网页依赖。
+
+## 视角选择与过渡
+
+2026-12-15 参阅 Apple Developer 的 [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)、[Get to know the new design system](https://developer.apple.com/videos/play/wwdc2025/356/) 和 [Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/)。参考触碰时的形变与光线变化、从操作源展开菜单、松手时继承手势速度。网页使用本项目的 CSS、SVG 和弹簧近似，未嵌入原生组件或苹果演示素材。

@@ -239,9 +239,11 @@ $('world').addEventListener('webglcontextrestored',()=>{
    $('err').hidden=true;
  }catch(err){scene=null;$('err').hidden=false;console.error(err)}
 });
+// Only the compositor reads this transient split. The playback clock owns time.
+let liveSplit=null;
 function drawWorld(frame){
  if(!scene||graphicsLost)return;
- if(view==='dual'||view==='display'){
+ if(view==='dual'||view==='display'||liveSplit!==null){
    const actorTrails=frame.actors.filter(a=>a.type!=='cone').slice(0,24).map(a=>{
      const points=[a];
      for(let i=playback.tick-1;i>=0&&i>=playback.tick-15;i--){
@@ -252,7 +254,7 @@ function drawWorld(frame){
    });
    frame={...frame,actorTrails};
  }
- scene.draw(frame,view,reconstruct);
+ scene.draw(frame,view,reconstruct,liveSplit);
 }
 function drawCabPreview(s){
  const g=$('cabPreview').getContext('2d'),p=s.p,ax=Math.cos(p.ang),az=Math.sin(p.ang);
@@ -279,6 +281,14 @@ function drawCabPreview(s){
  g.fillStyle='#e5f2ee';g.fillRect(93,78,14,19);
 }
 $('openDisplay').onclick=()=>document.querySelector('[data-view="display"]').click();
+function layoutCockpit(){
+ const cab=$('cab'),share=liveSplit;
+ cab.hidden=share===null?!['driver','dual'].includes(view):share<=0;
+ $('displayTag').hidden=share===null?view!=='display'&&view!=='dual':share>.8;
+ const width=share===null?(view==='dual'?.58:reconstruct?.63:1):Math.max(.58,share);
+ cab.style.right=(100-width*100)+'%';
+ cab.style.clipPath=share!==null&&share<width?'inset(0 '+(100-100*share/width)+'% 0 0)':'';
+}
 let lastRules,choiceKey;
 function paintProgress(){
  const scrub=$('scrub');
@@ -290,9 +300,9 @@ function draw(render=true){
  window.updateCockpit?.(s);
  TrackingView.update(s);
  $('runTag').textContent='种子 '+s.cfg.seed+($('runTag').dataset.engine==='local'?' · 同步预演':'');
- $('cab').hidden=!['driver','dual'].includes(view);$('cab').style.right=view==='dual'?'42%':reconstruct?'37%':'0';
+ layoutCockpit();
  if(!$('cab').hidden)drawCabPreview(s);
- $('displayTag').hidden=view!=='display'&&view!=='dual';
+
  $('cabSpeed').textContent=Math.round(s.v*3.6);$('cabGear').textContent=s.gear;$('cabMode').textContent=s.mode;
  $('sensorState').textContent=fields.sensor[1][s.cfg.sensor];
  $('trackState').textContent=(s.sight?.faces.length||0)+' 栋建筑 · '+s.tracks.length+' 个交通目标';
@@ -387,8 +397,8 @@ mapCanvas.onpointerup=e=>{
  for(const m of marks){const d=Math.hypot(m.x-x,m.z-z);if(d<radius){closest=m;radius=d}}
  if(closest)ObservationView.choose(closest.id);
 };
-$('vision').onclick=()=>{if(view==='dual')document.querySelector('[data-view="driver"]').click();reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
-document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{view=b.dataset.view;scene?.invalidateMirrors();if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
+$('vision').onclick=()=>{if(view==='dual')document.querySelector('[data-view="driver"]').click();window.driveMotion?.reset();reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
+document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{window.driveMotion?.select(b);view=b.dataset.view;scene?.invalidateMirrors();if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
 $('world').addEventListener('orbit',()=>{if(['chase','detail','inside'].includes(view))draw()});for(const key of Object.keys(fields))$(key).onchange=()=>{
  const resume=willPlay();$('preset').value='custom';
  mapCenter=null;build({play:resume})

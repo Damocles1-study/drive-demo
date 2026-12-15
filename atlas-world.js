@@ -42,7 +42,8 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
    const width=Math.min(w-8,10+el.firstChild.textContent.replace(/[^\x00-\x7f]/g,'XX').length*7);
    const labelX=Math.max(4,Math.min(left,w-width-4));
    let labelY=Math.max(4,top-21);
-   while(labelY>=26&&captions.some(p=>p.x<labelX+width&&labelX<p.end&&Math.abs(p.y-labelY)<22))labelY-=22;
+   if(labelY<99)labelY=Math.max(99,Math.min(h-22,y+bh/2+2));
+   while(labelY>=121&&captions.some(p=>p.x<labelX+width&&labelX<p.end&&Math.abs(p.y-labelY)<22))labelY-=22;
    captions.push({x:labelX,end:labelX+width,y:labelY});
    el.firstChild.style.cssText='left:'+(labelX-left-1)+'px;top:'+(labelY-top-1)+'px;max-width:'+width+'px';
 
@@ -292,7 +293,10 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
  const mirrorScene=new T.Scene(),mirrorMat=new T.MeshBasicMaterial();
  const mirrorScreen=new T.Mesh(new T.PlaneGeometry(2,2),mirrorMat);mirrorScreen.geometry.attributes.uv.array.set([1,1,0,1,1,0,0,0]);mirrorScene.add(mirrorScreen);
  let mirrorTime=-Infinity,mirrorIndex=0;
- function draw(s,view,perception){
+ function draw(s,view,perception,share=null){
+  // Crop the incoming camera until there is room for its intended field of view.
+  // Both cameras still read the same simulation frame, even mid-gesture.
+  if(share!==null)view=share>=1?'driver':share<=0?'display':'dual';
   const dual=view==='dual';if(dual)view='driver';overlay.style.left='0px';
   const width=canvas.clientWidth,height=canvas.clientHeight;const size=r.getSize(new T.Vector2());if(size.x!==width||size.y!==height)r.setSize(width,height,false);
   const p=s.p,an=p.ang,dx=Math.cos(an),dz=Math.sin(an),wet=['storm','drizzle'].includes(s.cfg.weather),night=s.cfg.weather==='night'||s.cfg.period==='late',fog=s.cfg.weather==='fog';
@@ -323,7 +327,8 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
    m.position.set(a.x,a.y,a.pz);m.rotation.y=-a.ang;if(m.userData.flash)m.userData.flash.visible=Math.floor(s.t*6)%2===0;if(m.userData.legs)m.userData.legs.forEach((leg,i)=>leg.rotation.z=(i?1:-1)*.25*Math.sin(s.t*(4+Math.abs(a.speed||0)*.5)+a.id.charCodeAt(a.id.length-1)))}
   heads.forEach((head,i)=>{const q=StreetLife.signals[i],color=StreetLife.phase(s.t,q.offset).color;head.forEach((lamp,j)=>lamp.material.color.setHex(color===['红','黄','绿'][j]?[0xff4940,0xffbb32,0x42ed99][j]:0x384548))});
   puddle.visible=s.surface.includes('积水');if(puddle.visible){const spot=N.sample(N.byId[s.id],N.byId[s.id].len*(s.id==='tidal'?.51:.61));puddle.position.set(spot.x,spot.h+.08,spot.z);puddle.rotation.y=-spot.ang}
-  const split=dual?Math.floor(width*.58):perception?Math.floor(width*.63):width;
+  const seam=Math.floor(width*(share??.58));
+  const split=dual?Math.max(seam,Math.floor(width*.58)):perception?Math.floor(width*.63):width;
   r.setScissorTest(false);ego.visible=false;cue.visible=false;
   for(const [cam,target,lat] of [[L,left,-.25],[R,right,.25]]){
    if(!perception&&(view!=='camera'||target===right))continue;
@@ -333,7 +338,7 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
   ego.visible=['chase','detail','inside','driver'].includes(view);vehicle.update(s,view==='inside'||view==='driver',view==='driver');hood.visible=view==='driver';cam.aspect=split/height;cam.fov=view==='driver'?67:52;cam.updateProjectionMatrix();
   if(view==='display'){display(s,0,width,height)}else if(view==='camera'){cameraImage.uniforms.glare.value=s.cfg.weather==='glare'?1:0;r.render(flat,ortho)}
   else{focusCue(s);if(view==='driver')cam.position.set(p.x+dx*.2+dz*.33,p.h+1.34,p.z+dz*.2-dx*.33);else {const close=view==='detail'||view==='inside',dist=close?5.4:11.5,angle=an+orbit+(close?.73:0);cam.position.set(p.x-dist*Math.cos(angle),p.h+(view==='inside'?3.8:close?2.1:5.1),p.z-dist*Math.sin(angle))}const aim=view==='driver'?32:view==='chase'?4.2:0;const yaw=view==='driver'&&canvas.dataset.look==='right'?1.38:0;cam.lookAt(p.x+Math.cos(an+yaw)*aim,p.h+(aim?1.05:.88)+(view==='driver'?aim*Math.sin(s.pitch||0):0),p.z+Math.sin(an+yaw)*aim);r.render(scene,cam)}
-  annotate(s,view,split,height);if(view!=='display')detections(s,view==='camera'?L:cam,split,height);
+  annotate(s,view,split,height);if(view!=='display'&&!dual)detections(s,view==='camera'?L:cam,split,height);
   if(perception){const w=width-split;r.setScissor(split,0,w,height);r.setViewport(split,0,w,height);
    let hitCount=0;
    for(const hit of s.sight?.rays||[])if(SceneSensing.catalog.has(hit.id)){
@@ -364,12 +369,12 @@ function makeAtlasWorld(canvas,reuse,onTerrainLoad){
      eye.lookAt(eye.position.x-20*dx-side*dz*3,p.h+.9,eye.position.z-20*dz+side*dx*3);
      r.render(scene,eye);r.setRenderTarget(null);r.setScissorTest(true);
     }
-    const w=Math.round(split*(side===0?.17:.14)),h=Math.round(w*(side===0?.32:.52)),x=side===0?split*.52:side<0?3:split-w-3,y=Math.round(height*(side===0?.77:.33));
+    const w=Math.round(split*(side===0?.17:.14)),h=Math.round(w*(side===0?.32:.52)),x=side===0?split*.52:side<0?3:split-w-3,y=side===0?Math.min(height-h-69,Math.round(height*.77)):Math.round(height*.33);
     r.setScissor(x,y,w,h);r.setViewport(x,y,w,h);mirrorMat.map=rt.texture;r.render(mirrorScene,ortho);
    }
    if(refresh){mirrorTime=now;mirrorIndex=(mirrorIndex+1)%3}
   }
-  if(dual)display(s,split,width-split,height);
+  if(dual)display(s,seam,Math.max(width-seam,width-Math.floor(width*.58)),height);
   r.setScissorTest(false);
  }
  return {draw,renderer:r,invalidateMirrors(){mirrorTime=-Infinity;mirrorIndex=0},dispose(){

@@ -3,11 +3,13 @@
   const panels=[...document.querySelectorAll('[data-panel]')];
   const lab=$('lab'),focus=$('focusScene'),menu=document.querySelector('.extraViews')
   function focusMode(on){
+    const move=window.driveMotion?.measure();
     lab.classList.toggle('focused',on)
     focus.setAttribute('aria-pressed',on)
     focus.title=on?'退出专注模式 (Esc)':'专注模式'
     focus.setAttribute('aria-label',focus.title)
     if(on)focus.focus({preventScroll:true})
+    move?.()
   }
   focus.onclick=()=>focusMode(!lab.classList.contains('focused'))
   document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
@@ -49,10 +51,12 @@
   }
   function open(id){
     if(lab.classList.contains('focused'))focusMode(false)
+    const move=window.driveMotion?.measure(panel,id);
     $('overview').setAttribute('aria-pressed',!id)
     panel=id;document.querySelector('.board').classList.toggle('wideScene',!id);for(const b of panels){const active=b.dataset.panel===id;b.setAttribute('aria-pressed',active);$(b.dataset.panel).hidden=!active}
     showPanels(false)
     if(id!=='navigation'&&$('navigation').classList.contains('expandedMap'))expandMap()
+    move?.()
     draw();
   }
   panels.forEach(b=>b.onclick=()=>{

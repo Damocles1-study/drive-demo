@@ -1,0 +1,154 @@
+/* Keep glass confined to interactive surfaces. The road supplies its color. */
+.world {transform-origin:0 0}
+#lab .world .vehicleBoxes {isolation:isolate}
+.world .sceneBar {
+  --glass:linear-gradient(135deg,#ffffff8c,#f7f9fc55 48%,#fff9),#f3f5f766;
+  --rim:inset 0 1px 1px #fffe,inset 0 -1px 1px #fff8,0 1px 2px #141f3124,0 5px 18px #15233717;
+  height:66px;margin-bottom:-66px;padding:8px 15px 0;background:none;pointer-events:none
+}
+.sceneBar :is(.simInfo,.viewModes,.viewActions) {
+  pointer-events:auto;border-radius:99px;background:var(--glass);box-shadow:var(--rim);
+  -webkit-backdrop-filter:saturate(1.55) blur(17px);backdrop-filter:saturate(1.55) blur(17px)
+}
+.sceneBar .simInfo {justify-self:start;padding:0 16px;height:38px;color:#243134}
+#fpsReadout:not(:empty) {border-color:#28343535}
+.sceneBar .viewActions {padding:3px;gap:0}
+.viewActions #focusScene,.viewActions summary {border-radius:50px;color:#242c30}
+.sceneBar .viewActions :is(summary:hover,button:hover) {background:#fff8}
+.viewActions #focusScene[aria-pressed=true] {color:white;background:#20292e}
+.viewActions .extraViews .toolsMenu {
+  top:calc(100% + 8px);right:0;min-width:244px;border-radius:22px;
+  background:#fffc;border:1px solid #fffd;box-shadow:0 10px 42px #12213744;
+  -webkit-backdrop-filter:saturate(1.5) blur(24px);backdrop-filter:saturate(1.5) blur(24px);
+  transform-origin:85% 0
+}
+.viewActions .toolsMenu button {border-radius:15px}
+.sceneBar .viewModes {
+  position:relative;isolation:isolate;padding:4px;gap:0;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  background:linear-gradient(110deg,#ffffff80,#ffffff30 48%,#ffffff70),#e3e9eb66
+}
+.sceneBar .viewModes button,.ink>span {
+  display:inline-flex;flex:none;align-items:center;justify-content:center;gap:7px;border-radius:40px;
+  font:550 14px/1.4 var(--type);white-space:nowrap;color:#222d32;padding:0 17px;min-height:36px
+}
+.sceneBar .viewModes button {cursor:pointer}
+.sceneBar .viewModes button[aria-pressed=true],
+.sceneBar .viewModes button[aria-pressed=true]:hover {background:none;box-shadow:none;cursor:grab}
+.sceneBar .viewModes button:hover {background:#fff4}
+.sceneBar .viewModes.gripped,.sceneBar .viewModes.gripped button {cursor:grabbing}
+.sceneBar .viewModes.gripped button {background:none}
+.viewModes button:focus-visible {outline-offset:4px}
+.ink>span {position:absolute;top:0;padding:0;color:#141e23;font-weight:650}
+.ink {position:absolute;top:50%;height:36px;left:0}
+.lens {
+  --lift:0;--shine:50%;
+  position:absolute;top:50%;left:0;pointer-events:none;z-index:1;
+  border-radius:100px;isolation:isolate;
+  background:linear-gradient(160deg,#ffffff91,#f6faff14 56%,#fff6),rgb(255 255 255 / calc(.78 - .65 * var(--lift)));
+  -webkit-backdrop-filter:blur(8px) saturate(155%);backdrop-filter:blur(8px) saturate(155%);
+  box-shadow:0 1px 3px #0d202c2b,0 calc(2px + var(--lift)*7px) calc(6px + var(--lift)*15px) #1a2d412b,
+    inset 0 1px 1px white,inset 0 -1px 1px #ffffffba;
+}
+.lens::before,.lens::after {position:absolute;inset:0;content:"";border-radius:inherit;pointer-events:none}
+.lens::before {
+  background:radial-gradient(ellipse 50% 44% at var(--shine) 0%,white,#ffffff08 98%),
+     radial-gradient(ellipse 66% 34% at calc(100% - var(--shine)) 103%,#fff,#fff0);
+  opacity:calc(.4 + var(--lift)*.58)
+}
+.lens::after {
+  background:conic-gradient(from 150deg,#fff,#fff9,#6b82934a,#fff 33%,#fff8,#fff,#8f9ea866,#fff);
+  padding:calc(.75px + var(--lift)*1.25px);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+.optical {position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.lens.raised .optical {filter:url(#rimOptics)}
+.lens.raised::before {box-shadow:inset 4px 0 5px #fff9,inset -4px 0 6px #d3eafa99,inset 0 -3px 4px #435c732b}
+.lens.raised .ink>span {color:#132d3b}
+.board .world #world {height:calc(var(--player-height) + 60px)}
+#lab.focused .world {grid-template-rows:0 minmax(220px,1fr) auto}
+#lab.focused .sceneBar {margin:0}
+#lab .world .viewport #frameLabel,#lab .world #displayTag,#lab .world #displayTag[hidden]+#levelBadge {
+  top:69px;bottom:auto;left:16px;border-radius:10px;background:#14212daf;backdrop-filter:blur(9px);pointer-events:none
+}
+#lab .world #displayTag,#lab .world #displayTag[hidden]+#levelBadge {right:16px;left:auto}
+#lab .world #frameLabel {max-width:38%}
+#panelList button::after {transform-origin:left}
+@container(max-width:870px) {
+  .sceneBar .viewModes button,.ink>span {padding-inline:12px;font-size:13px}
+  .ink>span {padding:0}
+}
+@container(max-width:710px) {
+  .world .sceneBar {padding-inline:11px}
+  .ink .glyph {display:none}
+  .viewActions {position:relative}
+}
+@container(max-width:380px) {
+  .sceneBar .viewModes button,.ink>span {font-size:12px;padding-inline:8px}
+  .ink>span {padding:0}
+  .sceneBar .viewActions {padding:2px}
+  .sceneBar .viewActions :is(summary,#focusScene) {width:32px}
+}
+@container(max-width:335px) {
+  .sceneBar .viewModes button {padding-inline:7px}
+  .sceneBar {padding-inline:7px!important}
+}
+@media(max-width:760px){
+  .world .sceneBar {padding-inline:11px}
+  #lab .world .viewport #frameLabel {left:9px}
+  #lab .world #displayTag,#lab .world #displayTag[hidden]+#levelBadge {right:9px}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active) {
+  .sceneBar :is(.simInfo,.viewModes,.viewActions),.viewActions .extraViews .toolsMenu {background:#e3e6e7;backdrop-filter:none}
+  .lens {background:white;outline:1px solid currentColor}
+  .lens .optical {filter:none!important}
+}
+
+/* Motion starts at the control that initiated it. */
+@media(prefers-reduced-motion:no-preference) {
+  .extraViews[open] .toolsMenu {animation:growMenu .31s cubic-bezier(.17,.9,.26,1.13)}
+  @keyframes growMenu {
+    from {opacity:.2;transform:translateY(-10px) scale(.55,.36);border-radius:50px;filter:blur(4px)}
+    to {opacity:1;transform:none;filter:none}
+  }
+
+  #guide::backdrop,#planner::backdrop {
+    transition:background-color .28s,backdrop-filter .28s
+  }
+  #guide:not([open])::backdrop,#planner:not([open])::backdrop {background:transparent;backdrop-filter:none;pointer-events:none}
+  @starting-style {
+    #guide[open]::backdrop,#planner[open]::backdrop {background:transparent;backdrop-filter:none}
+  }
+  .instrumentPanel details[open]>:not(summary),#guide section:not([hidden]),#tourPanel:not([hidden]) {animation:readIn .29s cubic-bezier(.22,.8,.25,1)}
+  @keyframes readIn {from {opacity:0;transform:translateY(10px)}}
+  #guide details::details-content,
+  #projectLog::details-content {
+    interpolate-size:allow-keywords;
+    height:0;opacity:0;overflow:clip;
+    transition:height .28s cubic-bezier(.18,.76,.24,1),opacity .24s,content-visibility .28s allow-discrete
+  }
+  #guide details[open]::details-content,
+  #projectLog[open]::details-content {height:auto;opacity:1}
+  .mast :is(button,a),.tripbar button,.transport button,.pipeline button,.viewActions :is(button,summary),.instrumentPanel button {
+    transition:background-color .17s,color .17s,box-shadow .17s,scale .28s cubic-bezier(.19,.91,.29,1.48)
+  }
+  :is(.mast,.tripbar,.transport,.viewActions,.instrumentPanel) :is(button,a,summary):active {scale:.94;transition-duration:.09s}
+  .pipeline button:active {scale:.975}
+  #scrub::-webkit-slider-thumb {transition:transform .27s cubic-bezier(.22,.94,.32,1.5),box-shadow .26s}
+  #scrub:hover::-webkit-slider-thumb {transform:scale(1.19)}
+  #scrub:active::-webkit-slider-thumb {transform:scale(2.15,1.6);background:#fffd;box-shadow:0 2px 6px #3e201c44,inset 0 0 2px #fff,inset 0 -1px 2px #c7a49a}
+}
+.world .transport {position:relative}
+#timePreview {
+  position:absolute;pointer-events:none;z-index:3;white-space:nowrap;
+  background:#18232bd6;backdrop-filter:blur(14px);color:white;
+  padding:6px 13px;font:550 13px/1.6 var(--type);font-variant-numeric:tabular-nums;
+  border-radius:24px;box-shadow:inset 0 1px 1px #fff7,0 3px 12px #1019202e;
+  transform-origin:center bottom;transform:translate(-50%,-85%) scale(.72);
+  visibility:hidden;opacity:0
+}
+#timePreview.visible {visibility:visible;opacity:1;transform:translate(-50%,-100%)}
+@media(prefers-reduced-motion:no-preference) {
+  #timePreview {transition:opacity .13s,transform .24s cubic-bezier(.22,.9,.25,1.2),visibility .14s}
+}

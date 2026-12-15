@@ -1,6 +1,6 @@
 # 接续进度 · 2026-12-15
 
-**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261215-36。原始锚点 b476d6f。界面改版前的提交为 c2d7df9。
+**Stage 7 引擎 · 估算完成 67%（4/6 项）。正式验收 BLOCKED。** 尚缺 CARLA 实跑与三个后端同轮各至少 1000 步的证据。按用户要求跳过多设备实测，Stage 6 多端 86%（6/7 项）、Stage 3 车辆与显示 88%（7/8 项）仍缺第二台实物和双机采集，均未正式通过。Stage 0、1、2、4、5 已在各自范围通过。 [GitHub Pages](https://damocles1-study.github.io/drive-demo/) 缓存 drive-mainland-20261215-37。原始锚点 b476d6f。交互动效改版前的本地恢复标签为 codex/pre-liquid-74ac13b。
 
 ## 每次总结的百分比
 
@@ -20,6 +20,11 @@
 3. 优先按[本机复现](BENCHMARK.md#本机复现)执行 `pnpm run engines` 和 `pnpm run stage 7`。核实是否已有可用专用 CARLA 环境。只有真实客户端和本机独占服务端均就绪才启用 DRIVE_CARLA=1。验证世界时钟、IMU、位姿、断连和释放，保留首个失败。另跑 `pnpm run engine-cases` 验证 SUMO 路口和确认步重连。本机已补二次断网、释放回执、桥重启及非保护左转。缺 CARLA 环境时优先扩展 SUMO 非保护左转的到达间隔和遮挡，记录最近距离、接触和最差样本。保留当前三组基线。
 4. `pnpm run turn-yield` 包含原 turn-traffic、3 组新增复算和示例核对。保留原接触、跳变和 6 次双方等待超时。运行 `pnpm run road-cases` 和 `pnpm run showcase`。下一步针对五米内行人缺测的 20 组接触测试轨迹保持及低速等待。停车让行需补遮挡、重新起步与多车验证。实测音画端到端时差仍需独立设备。
 5. dist 不发布。维护 docs、明文日志、缓存版本和 Pages 线上核对。
+
+## 缓存 37 视角与动效
+
+- [交互录屏](https://damocles1-study.github.io/drive-demo/docs/images/motion.mp4)展示拖动预览、松手选定、面板切换与观察工具。实验说明见[动效验证](BENCHMARK.md#缓存-37-视角与动效)。用 `node tests/motion-ui.mjs` 复测。
+- 真实手机和 Safari 仍需验证滤镜、触控、减少透明度和高刷新率表现。浏览器触控模拟未改变设备数，原引擎验收条件不变。
 
 ## 缓存 36 驾驶台与排版
 
