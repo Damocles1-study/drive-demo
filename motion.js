@@ -19,6 +19,7 @@
     ink.append(label)
   }
   rail.append(lens)
+  const glass=glassSurface(rail,buttons,lens)
 
   function rimMap(){
     const map=document.createElement('canvas')
@@ -69,6 +70,7 @@
       return {center:left+width/2,width}
     })
     ink.style.width=rail.offsetWidth+'px'
+    glass.prepare()
     if(!drag)x=cells[Math.max(0,selected)].center
     paint()
   }
@@ -92,8 +94,8 @@
     }
     const speed=clamp(v/1350,-1,1)
     const flex=reduced.matches?0:clamp(lift,0,1.12)
-    const w=interpolate(x,cells.map(c=>c.width))+flex*(13+Math.abs(speed)*11)
-    const h=36+flex*(14-Math.abs(speed)*5)
+    const w=interpolate(x,cells.map(c=>c.width))+flex*(18+Math.abs(speed)*13)
+    const h=36+flex*(24-Math.abs(speed)*6)
     const left=x-w/2
     for(const [i,b] of buttons.entries()){
       const start=left-cells[i].center+cells[i].width/2
@@ -107,6 +109,7 @@
     lens.style.setProperty('--lift',flex)
     lens.style.setProperty('--shine',clamp(light-.23*speed,.04,.96)*100+'%')
     lens.classList.toggle('raised',flex>.14)
+    glass.paint(x,w,h,flex)
   }
   function composite(value){
     if(liveSplit===value)return

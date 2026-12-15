@@ -35,3 +35,9 @@ U.S. Department of Transportation Federal Highway Administration. (2016). [Next 
 ## 视角选择与过渡
 
 2026-12-15 参阅 Apple Developer 的 [Meet Liquid Glass](https://developer.apple.com/videos/play/wwdc2025/219/)、[Get to know the new design system](https://developer.apple.com/videos/play/wwdc2025/356/) 和 [Animate with springs](https://developer.apple.com/videos/play/wwdc2023/10158/)。参考触碰时的形变与光线变化、从操作源展开菜单、松手时继承手势速度。网页使用本项目的 CSS、SVG 和弹簧近似，未嵌入原生组件或苹果演示素材。
+
+## 四章导览与边缘色散
+
+2026-12-15。参阅 [Apple iPhone Air 产品页](https://www.apple.com/iphone-air/)中由主视觉、亮点到局部操作的组织方式，[Anthropic 首页](https://www.anthropic.com/)的短标题和分组方式，以及 [Apple 对 Liquid Glass 的讲解](https://developer.apple.com/videos/play/wwdc2025/219/)。用户提供的静态截图用于判断跨图标时的透镜轮廓、字形和边缘色散，未打包进网站。
+
+[四幅导览插画](../art/)为本项目使用 imagegen 生成的原创概念图，经 WebP 压缩后本地加载。插画描述驾驶、感知、决策、验证的主题。人物、汽车、城市及光点均属艺术表现，传感器数据和仿真结果另见实验页。

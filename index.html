@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#f8f7f3"><link rel="apple-touch-icon" href="drive-192.png"><title>止线 · 自动驾驶仿真与算法实验室</title><meta name="description" content="用三维驾驶回放解释速度决策，试验感知延迟，用实采轨迹复核预测误差。浏览器可直接体验。"><link rel="stylesheet" href="cockpit.css"><link rel="stylesheet" href="journey.css"><link rel="stylesheet" href="atlas.css?v=urban-4">
-<script defer src="vendor/three.min.js"></script><script defer src="vendor/leaflet.js"></script><script defer src="street-kit.js"></script><script defer src="shanghai-data.js"></script><script defer src="mainland-roads.js"></script><script defer src="route-planner.js"></script><script defer src="network.js"></script><script defer src="district.js"></script><script defer src="drive-checks.js"></script><script defer src="roadside.js"></script><script defer src="street-life.js"></script><script defer src="vehicle-detail.js"></script><script defer src="traffic-encounters.js"></script><script defer src="scene-sensing.js"></script><script defer src="motor-tracking.js"></script><script defer src="observation-view.js"></script><script defer src="tracking-view.js"></script><script defer src="itinerary.js"></script><script defer src="imagery.js"></script><script defer src="atlas-world.js"></script><script defer src="navigation-tiles.js"></script><script defer src="snapshot.js"></script><script defer src="simulation-run.js"></script><script defer src="playback.js"></script><script defer src="chunks.js"></script><script defer src="lanes.js"></script><script defer src="atlas-ui.js"></script><script defer src="algorithm-view.js"></script><script defer src="book-lab.js"></script><script defer src="vehicle.js"></script><script defer src="engine.js"></script><script defer src="engine-samples.js"></script><script defer src="engine-turn.js"></script><script defer src="engine-yield.js"></script><script defer src="engine-gaps.js"></script><script defer src="engine-view.js"></script><script defer src="turn-examples.js"></script><script defer src="perception.js"></script><script defer src="perception-lab.js"></script><script defer src="perception-view.js"></script><script defer src="recorded-scores.js"></script><script defer src="recorded-view.js"></script><script defer src="dashboard.js"></script><script defer src="project-journal.js"></script><script defer src="planner-ui.js"></script><script defer src="session-link.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="mainland.css"><link rel="stylesheet" href="studio.css"><script defer src="horizon.js"></script><link rel="stylesheet" href="motion.css"><script defer src="motion.js"></script><script defer src="guide.js"></script></head>
+<script defer src="vendor/three.min.js"></script><script defer src="vendor/leaflet.js"></script><script defer src="street-kit.js"></script><script defer src="shanghai-data.js"></script><script defer src="mainland-roads.js"></script><script defer src="route-planner.js"></script><script defer src="network.js"></script><script defer src="district.js"></script><script defer src="drive-checks.js"></script><script defer src="roadside.js"></script><script defer src="street-life.js"></script><script defer src="vehicle-detail.js"></script><script defer src="traffic-encounters.js"></script><script defer src="scene-sensing.js"></script><script defer src="motor-tracking.js"></script><script defer src="observation-view.js"></script><script defer src="tracking-view.js"></script><script defer src="itinerary.js"></script><script defer src="imagery.js"></script><script defer src="atlas-world.js"></script><script defer src="navigation-tiles.js"></script><script defer src="snapshot.js"></script><script defer src="simulation-run.js"></script><script defer src="playback.js"></script><script defer src="chunks.js"></script><script defer src="lanes.js"></script><script defer src="atlas-ui.js"></script><script defer src="algorithm-view.js"></script><script defer src="book-lab.js"></script><script defer src="vehicle.js"></script><script defer src="engine.js"></script><script defer src="engine-samples.js"></script><script defer src="engine-turn.js"></script><script defer src="engine-yield.js"></script><script defer src="engine-gaps.js"></script><script defer src="engine-view.js"></script><script defer src="turn-examples.js"></script><script defer src="perception.js"></script><script defer src="perception-lab.js"></script><script defer src="perception-view.js"></script><script defer src="recorded-scores.js"></script><script defer src="recorded-view.js"></script><script defer src="dashboard.js"></script><script defer src="project-journal.js"></script><script defer src="planner-ui.js"></script><script defer src="session-link.js"></script><link rel="stylesheet" href="vendor/leaflet.css"><link rel="stylesheet" href="console.css"><link rel="stylesheet" href="mainland.css"><link rel="stylesheet" href="studio.css"><script defer src="horizon.js"></script><link rel="stylesheet" href="motion.css"><script defer src="glass.js"></script><script defer src="motion.js"></script><script defer src="guide.js"></script><link rel="stylesheet" href="gallery.css"><script defer src="gallery.js"></script></head>
 <body><main class="consoleFrame" id="lab"><header class="mast">
   <div class="wordmark">
     <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
@@ -15,11 +15,49 @@
     <button id="tourStart" aria-pressed="false">快速体验 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
   </nav>
 </header>
-<div class="pageHead">
+<section id="gallery" aria-label="止线实验导览" aria-roledescription="轮播" hidden>
+  <div class="verses" aria-live="polite" aria-atomic="true">
+    <article>
+      <img alt="" src="art/road.webp" fetchpriority="high">
+      <div class="folio">01 <i></i> 驾驶模拟</div>
+      <h2>行止之间<span>。</span></h2>
+      <p>在驾驶席与车机视角之间滑动，<br>看一辆车如何读懂前路。</p>
+      <button>进入驾驶台</button>
+    </article>
+    <article inert>
+      <img alt="" src="art/sight.webp" fetchpriority="low">
+      <div class="folio">02 <i></i> 环境感知</div>
+      <h2>看见之前<span>。</span></h2>
+      <p>视线被遮住，路上的人仍在移动。<br>让观测晚到片刻，看预测怎样偏离。</p>
+      <button>观察感知延迟</button>
+    </article>
+    <article inert>
+      <img alt="" src="art/plan.webp" fetchpriority="low">
+      <div class="folio">03 <i></i> 驾驶决策</div>
+      <h2>入弯之前<span>。</span></h2>
+      <p>前路尚直，车已减速。<br>逐帧拆开限速、曲率与跟车距离。</p>
+      <button>查看决策依据</button>
+    </article>
+    <article inert>
+      <img alt="" src="art/test.webp" fetchpriority="low">
+      <div class="folio">04 <i></i> 路口验证</div>
+      <h2>消失两秒<span>。</span></h2>
+      <p>对向来车短暂消失。如果它开始减速，<br>两秒后，预测和现实相差多远？</p>
+      <button>回放遮挡实验</button>
+    </article>
+  </div>
+  <div id="chaptersRail" role="group" aria-label="选择章节，可左右拖动" title="拖动透镜或画面切换章节">
+    <button aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 11q10-4 20 0M2 12q9 0 9 10m2 0q0-10 9-10M12 12h.01"/></svg>驾驶</button>
+    <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 8V4q0-2 2-2h4M16 2h4q2 0 2 2v4m0 8v4q0 2-2 2h-4m-8 0H4q-2 0-2-2v-4M3 12Q12 1 21 12Q12 23 3 12ZM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z"/></svg>感知</button>
+    <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 3 3 7m4-4 4 4M7 3v6c0 5 5 4 5 9v4M17 3l-4 4m4-4 4 4m-4-4v6q0 3-3 4"/></svg>决策</button>
+    <button aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2 3 5v6q0 7 9 11 9-4 9-11V5ZM8 12l3 3 5-6"/></svg>验证</button>
+    <div class="chapterLens" aria-hidden="true"></div>
+  </div>
+</section>
+<div class="pageHead" id="desk">
 <div class="intro">
   <canvas id="horizon" width="1920" height="360" aria-hidden="true"></canvas>
-  <h1>大陆道路驾驶台<span aria-hidden="true">。</span></h1>
-  <p>在行与止之间，读懂自动驾驶的每一次判断。</p>
+  <h1>模拟驾驶台</h1><button id="backArt" title="回到实验导览">实验导览 <svg class="glyph" viewBox="0 0 24 24"><path d="M4 13l8-8 8 8M12 5v16"/></svg></button>
 </div>
 <div class="dashNav">
   <nav id="panelList" aria-label="驾驶台面板">
@@ -127,7 +165,7 @@
 <small>固定样本的独立复算，未接管主驾驶。对向半幅仍有重叠，路权未知。</small>
 </details>
 <div id="hardware"></div><div id="energyTrace"><small>近 20 秒 · 电池输出 / 回收</small><canvas id="powerChart" aria-label="正值为输出，负值为回收"></canvas></div><h3>制动距离试算</h3><label>响应延迟 <input id="latency" type="range" min="0" max="1.5" step=".1" value=".4"></label><p id="brakingDistance"></p><p id="closeRange"></p></aside>
-<aside id="tests" class="instrumentPanel" hidden><div class="paneltitle"><b>随机行程测试</b></div>
+<aside id="tests" class="instrumentPanel" hidden><div class="paneltitle"><b>自动测试</b></div>
 <details id="engineLab"><summary>引擎对照 · 断线后如何续算</summary>
 <p>从第 415 步的仿真记录出发，浏览器独立计算接下来 10 秒。对照同一条指令序列，查看切换模型后的速度差。实验不控制主行程。</p>
 <label>对照样本<select id="engineKind"><option value="sumo">SUMO · 四车跟驰</option><option value="python">Python · 弯道单车</option></select></label>
@@ -270,6 +308,7 @@
 <section id="guideSteps">
 <p>用同一段行程，观察车辆看到了什么、为什么减速，以及预测会在哪些情况下失准。</p>
 <ol>
+<li><b>切换实验导览</b>在首页横滑插画，或拖动画面下方的玻璃透镜，选择驾驶、感知、决策或验证。点画面中的箭头进入实验。驾驶台上方的“实验导览”可返回插画。插画用于导览，实验数据见各面板。</li>
 <li><b>先看一段驾驶</b>按住视角选择条左右拖动可预览布局，松手选定。键盘可用左右方向键切换。双屏时，拖动分隔线可调节左右画面大小，双击或按 Home 复位。点画面上方的四角图标进入专注模式，再点一次或按 Esc 退出。画面下方可暂停、拖动时间轴或切换倍速。选“双屏联动”，左侧看驾驶席，右侧看规划路线和识别标注。</li>
 <li><b>停在决策变化的一帧</b>打开“算法剖面”，点“下一次决策变化”。对照当前最低限速和实际车速。调整舒适横向加速度后，灰线保留原车速。</li>
 <li><b>做一次独立实验</b>在“感知识别”展开“感知闭环”，点“首次减速”。换场景，比较延迟、候选速度和接触次数。</li>

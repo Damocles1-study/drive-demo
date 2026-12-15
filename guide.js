@@ -59,14 +59,16 @@
     pane.scrollTop=0
     $('tourStep').focus({preventScroll:true})
     if(matchMedia('(max-width:760px)').matches)pane.scrollIntoView({block:'start'})
+    else if(!$('gallery').hidden)$('desk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
     else if(document.querySelector('.board').getBoundingClientRect().top<0)$('lab').scrollIntoView()
   }
   function finish(){
     leave()
     const current=document.querySelector('[data-panel][aria-pressed=true]')
     current?.click()
-    $('lab').scrollIntoView()
-    $('tourStart').focus({preventScroll:true})
+    const compact=$('gallery').hidden
+    $(compact?'lab':'desk').scrollIntoView()
+    $(compact?'tourStart':'overview').focus({preventScroll:true})
   }
   $('tourNext').onclick=()=>step===steps.length-1?finish():visit(step+1)
   $('tourPrev').onclick=()=>visit(step-1)

@@ -1,8 +1,10 @@
 # 止线 · 自动驾驶仿真与算法实验室
 
-**[开始三步体验](https://damocles1-study.github.io/drive-demo/?demo=1)**　·　[完整驾驶台](https://damocles1-study.github.io/drive-demo/)　·　[验证记录](docs/BENCHMARK.md)　·　[架构说明](docs/ARCHITECTURE.md)
+**[打开实验导览](https://damocles1-study.github.io/drive-demo/)**　·　[直接进入驾驶台](https://damocles1-study.github.io/drive-demo/?lab=drive)　·　[开始三步体验](https://damocles1-study.github.io/drive-demo/?demo=1)　·　[验证记录](docs/BENCHMARK.md)　·　[架构说明](docs/ARCHITECTURE.md)
 
-在线地址　<https://damocles1-study.github.io/drive-demo/>
+[![止线实验导览，山路与落日下的驾驶模拟](docs/images/gallery.jpg)](https://damocles1-study.github.io/drive-demo/)
+
+[观看约 16 秒的窄屏操作录屏](https://damocles1-study.github.io/drive-demo/docs/images/gallery.mp4)　按住插画下方的玻璃透镜，慢慢拖过两个图标的交界，看边缘的字形和光色如何变化。也可以横滑整幅画，或用方向键切换。选择驾驶、感知、决策或验证，再点画面中的箭头进入实验。插画只作导览。
 
 车还没到路口，为什么已经开始减速？行人被遮挡后，预测还能信多久？**止线**把三维驾驶、算法中间结果和行驶记录放在同一条时间轴上。你可以暂停一帧、调整参数、复算同一段路，再用独立实验和实采轨迹检验判断。
 

@@ -782,3 +782,12 @@ SUMO 1.29.0，种子 20261213。非保护左转，对向两车初始中心距分
 缓存 38 下 `pnpm test`、`pnpm run stage 1`、motion-ui、studio、engine-ui、context、showcase 均通过。Stage 1 核对 3862 步、7 个消费者，差异、时钟回退和重播漂移均为 0。用 `node tests/cache-upgrade.mjs ad77918 --faults` 确认混版被拒，原缓存保留，升级后旧页面与新页面均可离线使用。
 
 [驾驶台两次记录](cockpit-38.json)保留并行测试期间的主画面帧间隔 P95 66.6 毫秒，超过 50 毫秒门槛。停下其他测试后依次执行 `node tests/cockpit.mjs` 与 `node tests/browser.mjs`，驾驶台与两种视口分别测得 16.7、16.7、16.7 毫秒。负载差异尚未做受控归因。Stage 3 车辆与显示仍按历史单机口径估算 88%（7/8 项），Stage 6 多端估算 86%（6/7 项），均缺第二台实物及双机采集。
+
+## 缓存 39 四章导览与透镜
+
+2026-12-15，改版前提交 acf8c85，缓存 drive-mainland-20261215-39 共 69 项。参见[首页截图](images/gallery.jpg)和[约 16 秒的操作录屏](images/gallery.mp4)。录屏来自本机 Chrome 390 × 844 窗口，圆点标示自动化指针。插画为概念图，透镜使用网页近似。未在实物 iPhone 上测量。
+
+- `node tests/gallery-ui.mjs` 与 `node tests/gallery-ui.mjs --webkit` 在 1440 和 390 宽度核对四张插画解码、拖动中点色差采样、取消、横滑、四个实际入口、返回、键盘、减少动态效果以及暂停时行程游标不变。Chrome 另测离线重开和模拟触控。像素断言只检查色彩分离是否可见，不代表与原生玻璃的光学一致程度。首次检查 800 宽度出现 1027 像素页面宽度，限定画幅宽度后在 Chrome 和 WebKit 均复核为 800。拖动时改为整页平移，点选时标题先退场，避免新旧字形重叠。
+- 面板第一次使用高度从零开始的折叠过渡时，engine-ui 在第 72 行读到空值，showcase 在第 43 行看不到直道图。改成先显示内容再渐入，不改变测试断言。`node tests/engine-ui.mjs`、`node tests/showcase.mjs --screens`、`node tests/studio.mjs`、`node tests/motion-ui.mjs`、`node tests/gap-ui.mjs` 均通过。
+- `pnpm test` 通过。最后一次 Chrome 1440、390 视口帧间隔 P95 分别为 16.8、16.7 毫秒，溢出均为 0。此项衡量主画面播放，不衡量透镜拖动。`node tests/cache-upgrade.mjs acf8c85 --faults` 混版被拒，升级前后离线探测通过。`pnpm run session` 单机 6 次断网启动、3 次重连、1203 步，摘要差异、丢指令与混版均为 0。
+- Stage 7 引擎估算 67%（4/6 项），正式验收 BLOCKED。仍缺 CARLA 实跑、三个后端同轮各至少 1000 步。Stage 3 车辆与显示 88%（7/8 项）、Stage 6 多端 86%（6/7 项）仍缺第二台实物和双机采集。没有变更仿真或阈值。
