@@ -67,19 +67,19 @@
     drag={id:e.pointerId,x,y,px:e.clientX,py:e.clientY}
     lens.setPointerCapture(e.pointerId)
   }
-  lens.onpointermove=e=>{
+  addEventListener('pointermove',e=>{
     if(drag?.id!==e.pointerId)return
     move(drag.x+(e.clientX-drag.px)/field.clientWidth,drag.y+(e.clientY-drag.py)/field.clientHeight)
-  }
+  },true)
   function stop(cancel){
     if(!drag)return
     const start=drag;drag=null
     if(cancel)move(start.x,start.y)
     if(lens.hasPointerCapture(start.id))lens.releasePointerCapture(start.id)
   }
-  lens.onpointerup=e=>{if(e.pointerId===drag?.id)stop(false)}
-  lens.onpointercancel=lens.onlostpointercapture=e=>{if(e.pointerId===drag?.id)stop(true)}
-  addEventListener('blur',()=>stop(true))
+  for(const type of ['pointerup','pointercancel'])
+    addEventListener(type,e=>{if(e.pointerId===drag?.id)stop(false)},true)
+  addEventListener('blur',()=>stop(false))
   addEventListener('keydown',e=>{if(drag&&e.key==='Escape')stop(true)})
   lens.onkeydown=e=>{
     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]

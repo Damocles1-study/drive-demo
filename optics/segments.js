@@ -1,11 +1,11 @@
 // Equal-width text buttons. Native click handlers still receive the choice.
 ;(function(global){
   'use strict'
-  global.GlassSegments=function(root,{accent='#c63a19',onChange}={}){
+  global.GlassSegments=function(root,{accent='#c63a19',onChange,allowEmpty=false}={}){
     const buttons=[...root.querySelectorAll(':scope > button')]
     if(buttons.length<2)throw Error('GlassSegments 需要至少两个文字按钮')
     const abort=new AbortController()
-    const listen=(el,type,fn)=>el.addEventListener(type,fn,{signal:abort.signal})
+    const listen=(el,type,fn,capture=false)=>el.addEventListener(type,fn,{signal:abort.signal,capture})
     const reduce=matchMedia('(prefers-reduced-motion:reduce)')
     const simple=matchMedia('(prefers-reduced-transparency:reduce), (forced-colors:active)')
     const initial=buttons.map(b=>b.getAttribute('aria-pressed'))
@@ -13,13 +13,15 @@
     const g=atlas.getContext('2d',{willReadFrequently:true})
     root.classList.add('lg-segments')
     layer.setAttribute('aria-hidden','true')
+    layer.hidden=true // A closed panel has no geometry yet. Avoid a default 300px canvas.
     root.append(layer)
-    let index=Math.max(0,initial.indexOf('true')),x=index,grip=null,velocity=0,lift=0
+    let index=Math.max(allowEmpty?-1:0,initial.indexOf('true')),x=Math.max(0,index),grip=null,velocity=0,lift=0
     let source,pitch,height,origin,raf=0,previous=0
     const limit=v=>Math.max(0,Math.min(buttons.length-1,v))
     function measure(){
       if(!root.clientWidth)return
-      pitch=buttons[0].getBoundingClientRect().width
+      pitch=parseFloat(getComputedStyle(buttons[0]).width)
+      if(!pitch)return
       height=buttons[0].offsetHeight
       origin=buttons[0].offsetLeft+pitch/2
       atlas.width=2*(root.clientWidth+80);atlas.height=2*(height+40)
@@ -35,7 +37,7 @@
     }
     function paint(){
       if(!source)return
-      layer.hidden=simple.matches
+      layer.hidden=simple.matches||(!grip&&index<0)
       if(layer.hidden)return
       const width=pitch+lift*(pitch*.26+Math.min(12,Math.abs(velocity))),h=height+16*lift
       layer.style.width=width+'px';layer.style.height=h+'px'
@@ -49,7 +51,7 @@
       raf=0
       const dt=Math.max(.001,Math.min(.032,(time-previous)/1000))
       previous=time
-      const goal=grip?grip.at:index
+      const goal=grip?grip.at:Math.max(0,index)
       const pressed=grip||Math.abs(x-goal)>.08?1:0
       if(reduce.matches){x=goal;lift=velocity=0}
       else{
@@ -65,22 +67,27 @@
       paint()
     }
     function select(i){
-      if(!Number.isInteger(i)||!buttons[i])throw RangeError('选择项超出范围')
+      if(!Number.isInteger(i)||i<(allowEmpty?-1:0)||i>=buttons.length)throw RangeError('选择项超出范围')
       const changed=i!==index
       index=i
       buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
       request()
-      if(changed)onChange?.(i,buttons[i])
+      if(changed&&i>=0)onChange?.(i,buttons[i])
     }
-    const position=e=>limit((e.clientX-root.getBoundingClientRect().left-origin)/pitch)
+    const position=e=>{
+      const r=root.getBoundingClientRect()
+      return limit(((e.clientX-r.left)*root.offsetWidth/r.width-root.clientLeft-origin)/pitch)
+    }
     listen(root,'pointerdown',e=>{
-      if(!e.isPrimary||e.button||grip||!pitch)return
+      if(!e.isPrimary||e.button||grip)return
+      if(!pitch)measure()
+      if(!pitch)return
       grip={id:e.pointerId,at:position(e)}
       root.setPointerCapture(e.pointerId);request()
     })
-    listen(root,'pointermove',e=>{
+    listen(window,'pointermove',e=>{
       if(grip?.id===e.pointerId){grip.at=position(e);request()}
-    })
+    },true)
     function release(commit){
       if(!grip)return
       const {at,id}=grip;grip=null
@@ -88,9 +95,14 @@
       if(commit)buttons[Math.round(at)].click()
       request()
     }
-    for(const type of ['pointerup','pointercancel','lostpointercapture']){
-      listen(root,type,e=>{if(grip?.id===e.pointerId)release(type==='pointerup')})
+    // Touch capture may transfer between the child button and the rail.
+    // Only end the gesture on an actual up/cancel event for this pointer.
+    for(const type of ['pointerup','pointercancel']){
+      listen(window,type,e=>{if(grip?.id===e.pointerId)release(type==='pointerup')},true)
     }
+    listen(root,'click',e=>{
+      if(e.detail>0){e.preventDefault();e.stopImmediatePropagation()}
+    },true)
     buttons.forEach((b,i)=>{
       listen(b,'click',()=>select(i))
       listen(b,'keydown',e=>{

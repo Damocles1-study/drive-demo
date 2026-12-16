@@ -35,10 +35,10 @@
 .features button:hover {background:rgb(var(--light));color:#141312}
 .productSteps {
   position:absolute;bottom:7%;left:50%;display:flex;transform:translateX(-50%);padding:5px;border-radius:50px;
-  background:#ffffff15;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  background:#ffffff15;backdrop-filter:blur(7px) saturate(155%);-webkit-backdrop-filter:blur(7px) saturate(155%);
   box-shadow:inset 0 1px 1px #fffa,inset 0 -1px 1px #fff5,0 8px 20px #0002
 }
-.productSteps {touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.productSteps {touch-action:pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .productSteps button {position:relative;z-index:2;width:90px;letter-spacing:.08em;cursor:grab}
 .productSteps .productLens:not(.refracting) {
   background:linear-gradient(165deg,#fffa,#fff3 58%,#fff6),rgb(var(--light) / .82);

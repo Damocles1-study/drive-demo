@@ -84,11 +84,14 @@
     if(!preview)return;
     dialog.close();activateRoute({...preview,imagery:$('satellite').checked});
   };
-  $('lookRight').onclick=()=>{
-    const cv=$('world'),on=cv.dataset.look!=='right';
-    cv.dataset.look=on?'right':'';document.querySelector('[data-view="driver"]').click();
-    $('lookRight').textContent=on?'看正前方':'看副驾';$('cab').classList.toggle('lookRight',on);draw();
-  };
+  for(const button of document.querySelectorAll('#seatModes button')){
+    button.onclick=()=>{
+      const right=button.id==='lookRight';
+      $('world').dataset.look=right?'right':'';
+      $('cab').classList.toggle('lookRight',right);
+      selectView(document.querySelector('[data-view="driver"]'));
+    };
+  }
   const log=$('projectLog'),date=$('journalDate'),topic=$('journalTopic'),entries=$('journalEntries');
   const prev=$('journalPrev'),next=$('journalNext');
   const days=new Map();
@@ -170,7 +173,7 @@
     if(log.open&&days.size){
       date.selectedIndex=0;
       showDay();
-      if(log.getBoundingClientRect().top>innerHeight/3)log.scrollIntoView({behavior:'instant'});
+      // Keep the summary under the finger. Native page scrolling owns the expansion.
     }
   });
 })();

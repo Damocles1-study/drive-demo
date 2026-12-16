@@ -101,22 +101,22 @@
     dock.setPointerCapture(e.pointerId)
     request()
   }
-  dock.onpointermove=e=>{
+  addEventListener('pointermove',e=>{
     if(grip?.id!==e.pointerId||(!grip.moved&&Math.abs(e.clientX-grip.start)<4))return
     grip.moved=true
     seek(position(e),'instant')
     request()
-  }
+  },true)
   function finish(e){
     if(!grip||e.pointerId!==undefined&&grip.id!==e.pointerId)return
     const {id,previous}=grip
     grip=null
     if(dock.hasPointerCapture(id))dock.releasePointerCapture(id)
     if(e.type==='pointerup')seek(Math.round(position(e)))
-    else seek(previous,'instant')
+    else if(e.key==='Escape')seek(previous,'instant')
     request()
   }
-  dock.onpointerup=dock.onpointercancel=dock.onlostpointercapture=finish
+  for(const type of ['pointerup','pointercancel'])addEventListener(type,finish,true)
   addEventListener('blur',finish)
   addEventListener('keydown',e=>{if(grip&&e.key==='Escape')finish(e)})
 

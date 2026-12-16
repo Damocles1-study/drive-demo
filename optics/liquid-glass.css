@@ -17,15 +17,16 @@
 
 .lg-segments {
   display:flex;position:relative;isolation:isolate;gap:0;box-sizing:border-box;
-  touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
+  touch-action:pinch-zoom;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
   padding:5px;background:#cbccd052;border-radius:60px;box-shadow:inset 0 1px 2px #15263712;
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
 }
 .lg-segments>button {
-  min-width:0;flex:1 1 0;display:flex;align-items:center;justify-content:center;
+  box-sizing:border-box;min-width:0;flex:1 1 0;display:flex;align-items:center;justify-content:center;
   border:none;border-radius:60px;min-height:40px;white-space:nowrap;
   font:500 14px system-ui,sans-serif;background:none;color:#252628;cursor:grab
 }
+.lg-segments>canvas[hidden]{display:none}
 .lg-segments>button:active{cursor:grabbing}
 .lg-segments>button:focus-visible{outline:2px solid #2172b5;outline-offset:5px}
 .lg-segments>canvas {

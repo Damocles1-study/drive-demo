@@ -401,7 +401,22 @@ mapCanvas.onpointerup=e=>{
  if(closest)ObservationView.choose(closest.id);
 };
 $('vision').onclick=()=>{if(view==='dual')document.querySelector('[data-view="driver"]').click();window.driveMotion?.reset();reconstruct=!reconstruct;$('vision').setAttribute('aria-pressed',reconstruct);$('vision').textContent=reconstruct?'收起重建':'打开环境重建';draw()};
-document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.view===view);b.onclick=()=>{window.driveMotion?.select(b);view=b.dataset.view;scene?.invalidateMirrors();if(reconstruct&&['dual','display'].includes(view)){reconstruct=false;$('vision').setAttribute('aria-pressed','false');$('vision').textContent='打开环境重建'}document.querySelector('.extraViews').open=false;document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}});
+function selectView(button){
+ window.driveMotion?.select(button);
+ view=button.dataset.view;
+ scene?.invalidateMirrors();
+ if(reconstruct&&['dual','display'].includes(view)){
+   reconstruct=false;
+   $('vision').setAttribute('aria-pressed','false');
+   $('vision').textContent='打开环境重建';
+ }
+ document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===button));
+ draw();
+}
+document.querySelectorAll('[data-view]').forEach(b=>{
+ b.setAttribute('aria-pressed',b.dataset.view===view);
+ b.onclick=()=>selectView(b);
+});
 $('world').addEventListener('orbit',()=>{if(['chase','detail','inside'].includes(view))draw()});for(const key of Object.keys(fields))$(key).onchange=()=>{
  const resume=willPlay();$('preset').value='custom';
  mapCenter=null;build({play:resume})

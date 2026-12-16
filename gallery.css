@@ -125,7 +125,7 @@
   #desk #panelList:not(.unfolded) button .glyph {display:block}
   #desk #allPanels {margin-top:6px}
 }
-#chaptersRail {z-index:3}
+#chaptersRail {z-index:3;touch-action:pinch-zoom}
 #lab .instrumentPanel {--tone:#9c4323;--tint:#f7eee6;font-variant-numeric:tabular-nums}
 #lab :is(#perception,#navigation,#config) {--tone:#176168;--tint:#e7f2f0}
 #lab :is(#algorithm,#audit,#bookLab) {--tone:#355948;--tint:#ebf0e8}
@@ -253,4 +253,19 @@
   box-shadow:inset 0 1px 1px #fff,inset 0 -1px 1px #fffc,0 10px 32px #091d2d33,0 0 1px #19283c88
  }
  #chaptersRail .chapterLens:not(.raised) {background:linear-gradient(155deg,#fffb,#ffffff5c 53%,#fffa)}
+}
+
+/* Scrolling text and artwork remain visible through the floating surfaces. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ @media not (prefers-reduced-transparency:reduce){
+  #chaptersRail {
+    background:linear-gradient(155deg,#ffffffc9,#ffffff66 51%,#fffa);
+    backdrop-filter:blur(6px) saturate(170%);-webkit-backdrop-filter:blur(6px) saturate(170%)
+  }
+  #lab .board .instrumentPanel:not(.expandedMap) .paneltitle {
+    background:linear-gradient(155deg,#fffefbe8,#faf9f6bc);
+    box-shadow:inset 0 1px 1px #fff,0 4px 14px #20283608;
+    -webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)
+  }
+ }
 }

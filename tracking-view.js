@@ -87,7 +87,7 @@ const TrackingView = (() => {
     const coords=(corner?[[772.8338533030452,-687.7028486883064],[801.74,-701.43],[785.77,-731.28]]:[[-896.64,135.09],[-781.04,132.47]]).map(Routes.geo);
     const routeSteps=corner?[{name:'广东路',coords:coords.slice(0,2)},{name:'平望街',coords:coords.slice(1)}]:[{name:'延安中路',coords}];
     el('motion').value='path';el('weather').value='soft';el('period').value='day';el('sensor').value='fusion';el('trip').value='auto';
-    if(el('world').dataset.look==='right')el('lookRight').click();
+    if(el('world').dataset.look==='right')el('lookAhead').click();
     if(el('world').dataset.detect!=='on')el('boxes').click();
     document.querySelector('[data-view="driver"]').click();
     activateRoute({source:'上海离线街图',start:coords[0],end:coords.at(-1),steps:routeSteps,trackingLesson:kind},0,false,1,0,{

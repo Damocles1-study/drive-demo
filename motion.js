@@ -215,7 +215,7 @@
     if(selected<0)x=drag.base
     request()
   })
-  rail.addEventListener('pointermove',e=>{
+  window.addEventListener('pointermove',e=>{
     if(!drag||drag.id!==e.pointerId)return
     const pos=coordinate(e)
     const delta=pos-drag.start
@@ -228,11 +228,11 @@
     drag.time=now;x=next
     light=clamp(.5+(pos-x)/cells[nearest(x)].width,.05,.95)
     request()
-  })
-  rail.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)release(true)})
-  for(const name of ['lostpointercapture','pointercancel'])rail.addEventListener(name,e=>{
-    if(drag?.id===e.pointerId)release(false)
-  })
+  },true)
+  // A capture handoff is not a cancellation. Continue tracking by pointerId.
+  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+    if(drag?.id===e.pointerId)release(type==='pointerup')
+  },true)
   window.addEventListener('blur',()=>release(false))
   // Pointer releases already activate exactly one real button. Retain keyboard/AT clicks.
   rail.addEventListener('click',e=>{
@@ -315,11 +315,12 @@
     grip.setPointerCapture(e.pointerId)
     grip.classList.add('dragging')
   }
-  grip.onpointermove=e=>{
+  window.addEventListener('pointermove',e=>{
     if(resizing?.id===e.pointerId)divide(resizing.start+(e.clientX-resizing.x)*100/resizing.width)
-  }
-  grip.onpointerup=e=>{if(resizing?.id===e.pointerId)endResize(false)}
-  grip.onpointercancel=grip.onlostpointercapture=e=>{if(resizing?.id===e.pointerId)endResize(true)}
+  },true)
+  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+    if(resizing?.id===e.pointerId)endResize(type==='pointercancel')
+  },true)
   grip.ondblclick=()=>divide(58)
   grip.onkeydown=e=>{
     const value={Home:58,ArrowLeft:dualShare*100-1,ArrowRight:dualShare*100+1}[e.key]
@@ -384,4 +385,55 @@
     dialog.addEventListener('close',()=>animations.get(dialog)?.cancel())
   }
   window.driveMotion={select,reset,measure}
+})()
+
+// Use the existing camera and seat handlers for touch, keyboard and scripted changes.
+;(()=>{
+  const camera=$('cameraModes')
+  const cameras=GlassSegments(camera,{accent:'#ad3616',allowEmpty:true})
+  const seats=GlassSegments($('seatModes'),{accent:'#00666a'})
+  const range=GlassSegments($('mapModes'),{accent:'#00666a'})
+  new MutationObserver(()=>range.select($('map').dataset.zoom==='near'?0:1))
+    .observe($('map'),{attributes:true,attributeFilter:['data-zoom']})
+  const options=[...camera.querySelectorAll('button')]
+  const menu=camera.closest('details')
+  menu.addEventListener('toggle',()=>{
+    if(menu.open){cameras.refresh();seats.refresh()}
+  })
+  new MutationObserver(()=>{
+    cameras.select(options.findIndex(b=>b.getAttribute('aria-pressed')==='true'))
+  }).observe(document.querySelector('.viewModes'),{subtree:true,attributes:true,attributeFilter:['aria-pressed']})
+})()
+
+// Hold feedback never fires an action. The native click remains the only activation.
+;(()=>{
+  let held,id
+  function clear(){
+    if(!held)return
+    held.classList.remove('glassHeld')
+    held.style.removeProperty('--press-x')
+    held.style.removeProperty('--press-y')
+    held=null
+  }
+  function light(e){
+    if(!held||id!==e.pointerId)return
+    const r=held.getBoundingClientRect()
+    held.style.setProperty('--press-x',Math.max(0,Math.min(r.width,e.clientX-r.x))+'px')
+    held.style.setProperty('--press-y',Math.max(0,Math.min(r.height,e.clientY-r.y))+'px')
+  }
+  addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return
+    clear()
+    const b=e.target.closest('button:enabled,summary')
+    if(!b||b.closest('.lg-segments,.viewModes,#chaptersRail,.productSteps'))return
+    held=b;id=e.pointerId
+    light(e)
+    held.classList.add('glassHeld')
+  },true)
+  addEventListener('pointermove',light,true)
+  for(const name of ['pointerup','pointercancel'])addEventListener(name,e=>{
+    if(id===e.pointerId)clear()
+  },true)
+  addEventListener('blur',clear)
+  addEventListener('pagehide',clear)
 })()

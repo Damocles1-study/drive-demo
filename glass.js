@@ -65,11 +65,11 @@ function glassSurface(rail,buttons,lens,stacked=false){
         for(const path of icon.querySelectorAll('path'))g.stroke(new Path2D(path.getAttribute('d')))
         g.restore()
       }
-      g.fillStyle=stacked?'#b52e14':'#1a1e22'
+      g.fillStyle=product?'#1a1e22':'#ac3213'
       g.fillText(text,stacked?mid-width/2:start+size+gap,stacked?65:51)
     }
     textures=product?['#ffd6bb','#a1eeea','#ffd6bb'].map(tone=>texture(null,tone)):
-      images.length?images.map(img=>texture(img,'#fffcf9')):[texture(null,'#e4ebef')]
+      images.length?images.map(img=>texture(img,'#fffcf9')):[texture(null,'#ffead8')]
   }
   let last=null
   function paint(center,width,height,lift,chapter=0){

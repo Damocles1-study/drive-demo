@@ -25,7 +25,7 @@
 .viewActions .toolsMenu button {border-radius:15px}
 .sceneBar .viewModes {
   position:relative;isolation:isolate;padding:4px;gap:0;
-  touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   background:linear-gradient(110deg,#ffffff80,#ffffff30 48%,#ffffff70),#e3e9eb66
 }
 .sceneBar .viewModes button,.ink>span {
@@ -115,14 +115,12 @@
   }
   .instrumentPanel details[open]>:not(summary),#guide section:not([hidden]),#tourPanel:not([hidden]) {animation:readIn .29s cubic-bezier(.22,.8,.25,1)}
   @keyframes readIn {from {opacity:0;transform:translateY(10px)}}
-  #guide details::details-content,
-  #projectLog::details-content {
+  #guide details::details-content {
     interpolate-size:allow-keywords;
     height:0;opacity:0;overflow:clip;
     transition:height .28s cubic-bezier(.18,.76,.24,1),opacity .24s,content-visibility .28s allow-discrete
   }
-  #guide details[open]::details-content,
-  #projectLog[open]::details-content {height:auto;opacity:1}
+  #guide details[open]::details-content {height:auto;opacity:1}
   .mast :is(button,a),.tripbar button,.transport button,.pipeline button,.viewActions :is(button,summary),.instrumentPanel button {
     transition:background-color .17s,color .17s,box-shadow .17s,scale .28s cubic-bezier(.19,.91,.29,1.48)
   }
@@ -182,4 +180,89 @@
 :is(.lens,.chapterLens,.productLens).refracting::before {display:none}
 #lab :is(.lens,.chapterLens,.productLens).refracting {
   background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
+}
+
+/* Keep the popover outside its trigger's backdrop root so it can see the road. */
+.sceneBar .viewActions {position:relative;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sceneBar .viewActions::before {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:var(--glass);box-shadow:var(--rim);
+  -webkit-backdrop-filter:saturate(155%) blur(5px);backdrop-filter:saturate(155%) blur(5px)
+}
+.viewActions #focusScene,.viewActions summary {position:relative}
+.viewActions .extraViews {position:static}
+.viewActions .extraViews .toolsMenu {
+  grid-template-columns:minmax(0,1fr);gap:11px;padding:13px;
+  width:min(310px,calc(100vw - 54px));min-width:0;border-radius:26px;
+  background:linear-gradient(145deg,#ffffffcd,#f4f8fba1 55%,#fff9);
+  box-shadow:inset 0 1px 1px white,inset 0 -1px 3px #fff9,0 14px 36px #10213838;
+  -webkit-backdrop-filter:blur(13px) saturate(160%);backdrop-filter:blur(13px) saturate(160%)
+}
+.toolsMenu .lg-segments {background:#30455717;backdrop-filter:none;-webkit-backdrop-filter:none}
+.sceneBar .toolsMenu .lg-segments button {
+  background:none;scale:1;padding:0;color:#182b33;font:550 14px var(--type);min-height:40px
+}
+.toolsMenu #vision {
+  display:flex;justify-content:center;align-items:center;gap:8px;
+  border-radius:24px;background:#ffffff85;min-height:42px;box-shadow:inset 0 1px 1px #fff
+}
+.toolsMenu #vision::before {content:"";width:8px;height:8px;border-radius:50%;background:#687379}
+.toolsMenu #vision[aria-pressed=true] {background:#d5fff1df;color:#045b49}
+.toolsMenu #vision[aria-pressed=true]::before {background:#008566;box-shadow:0 0 8px #00b28d}
+.viewActions:has([data-view][aria-pressed=true],#vision[aria-pressed=true],#lookRight[aria-pressed=true]) summary,
+.viewActions .extraViews[open] summary {background:#ffede1;color:#ab3618}
+.viewModes .ink>span {color:#ac3213}
+.viewModes .lens:not(.raised) {background:linear-gradient(155deg,#fff,#ffead9db 63%,#fff8eeec);box-shadow:0 2px 6px #52240835,inset 0 0 0 1px #fff}
+.viewModes .lens.raised .ink>span {color:#a42c09}
+.viewModes .lens.refracting .spectrum,.lg-segments>canvas {opacity:.91}
+.sceneBar :is(.simInfo,.viewModes) {
+  background:linear-gradient(140deg,#ffffffbc,#f5faff70 48%,#f6f9ff9e);
+  -webkit-backdrop-filter:blur(5px) saturate(155%);backdrop-filter:blur(5px) saturate(155%)
+}
+#lab :is(button,summary) {-webkit-touch-callout:none}
+#lab :is(button,summary,#focusScene).glassHeld {
+  background-image:radial-gradient(ellipse farthest-side at var(--press-x) var(--press-y),#fff9, #fff3 55%,#9ad4ff38);
+  box-shadow:inset 0 1px 2px #fff,inset 0 0 0 1px #fff9,0 3px 13px #18334a38,0 0 0 3px #ecf9ff85;
+  filter:brightness(1.13) saturate(1.24)
+}
+#lab .viewActions :is(#focusScene,summary).glassHeld {
+  background-color:#effaffb8;color:#005475;
+  box-shadow:inset 0 0 0 1.5px white,inset 0 -3px 7px #60bfdc55,0 3px 12px #00556855,0 0 0 4px #effbff99
+}
+@media(prefers-reduced-motion:no-preference){
+  #lab .viewActions :is(#focusScene,summary).glassHeld {scale:1.12}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  .sceneBar :is(.viewModes,.simInfo),.viewActions .extraViews .toolsMenu,
+  .sceneBar .viewActions::before {background:Canvas;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .sceneBar .toolsMenu .lg-segments button[aria-pressed=true],.viewModes .lens:not(.raised) {
+    background:Highlight;color:HighlightText;outline:2px solid currentColor
+  }
+  .viewModes .lens .ink>span {color:HighlightText}
+}
+.observationBar label,.observationBar select {min-width:0;width:100%}
+#projectLog {touch-action:pan-y pinch-zoom;overflow:visible}
+#projectLog .journalBack {display:inline-block;padding:14px 0;color:var(--clay)}
+@media(max-width:760px){
+  #projectLog select {font-size:16px}
+  #projectLog>summary {padding:10px 0}
+}
+/* WebKit includes a long native option in the grid's scrollable width. */
+.journalTools label {display:flex;flex-direction:column;overflow:clip}
+.journalTools select {max-width:100%}
+#focusScene[aria-pressed=false] path:last-child,
+#focusScene[aria-pressed=true] path:first-child {display:none}
+#mapModes {flex:0 0 104px;padding:3px;background:#dfe9ea9e}
+#lab #mapModes button {min-height:34px;padding:0;border:none;border-radius:24px;background:transparent;color:#1e373a;font-size:13px}
+#lab :is(.instrumentPanel,.observationBar,.transport,.tripbar,.journalTools) select:focus {
+  box-shadow:0 0 0 3px #13828d2b,inset 0 1px 1px #fff;
+  background-color:#f5ffff;color:#075762
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+  #lab #mapModes button[aria-pressed=true] {background:Highlight;color:HighlightText;outline:1px solid currentColor}
+}
+@media(prefers-reduced-motion:no-preference){
+  #lab .instrumentPanel input[type=range]:active::-webkit-slider-thumb {
+    transform:scale(1.6);filter:brightness(1.3) drop-shadow(0 1px 3px #14354760)
+  }
 }

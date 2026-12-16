@@ -131,7 +131,7 @@
     vLift=22
     request()
   }
-  gallery.onpointermove=e=>{
+  window.addEventListener('pointermove',e=>{
     if(e.pointerId!==drag?.id)return
     glass.follow(e)
     drag.light=clamp((e.clientX-drag.start)*.32,-26,26)
@@ -150,9 +150,10 @@
     speed=speed*.45+.55*clamp(1000*(next-pos)/Math.max(6,now-drag.time),-9,9)
     pos=next;drag.time=now
     request()
-  }
-  gallery.onpointerup=e=>{if(e.pointerId===drag?.id)release(true)}
-  gallery.onpointercancel=gallery.onlostpointercapture=e=>{if(e.pointerId===drag?.id)release(false)}
+  },true)
+  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
+    if(e.pointerId===drag?.id)release(type==='pointerup')
+  },true)
   window.addEventListener('blur',()=>release(false))
   window.addEventListener('keydown',e=>{if(drag&&e.key==='Escape'){release(false);e.stopImmediatePropagation()}},true)
   buttons.forEach((b,i)=>{
