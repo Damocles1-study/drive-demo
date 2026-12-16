@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小接入示例</title>
+<link rel="stylesheet" href="liquid-glass.css">
+<style>
+body{font:16px system-ui;background:#f4f3f0;margin:8vh auto;width:min(92%,800px)}
+main{position:relative}
+#art{display:block;width:100%;height:auto}
+#glass{position:absolute;left:25%;top:25%;width:50%;height:50%}
+input{width:100%;margin:22px 0}
+</style>
+<h1>移动玻璃</h1>
+<main>
+  <canvas id="art" width="1200" height="600"></canvas>
+  <div id="glass"></div>
+</main>
+<label>透镜位置 <input type="range" value="25" min="0" max="50" step=".1"></label>
+<script src="liquid-glass.js"></script>
+<script>
+const art=document.querySelector('#art'),el=document.querySelector('#glass')
+const ctx=art.getContext('2d')
+ctx.fillStyle='#efe3cb';ctx.fillRect(0,0,1200,600)
+ctx.fillStyle='#ff5725';ctx.beginPath();ctx.arc(820,240,215,0,2*Math.PI);ctx.fill()
+ctx.fillStyle='#202020';ctx.font='bold 300px system-ui';ctx.fillText('Glass',180,390)
+const lens=LiquidGlass.mount(el,{source:art,ior:1.48,bevel:26,depth:24,light:315})
+document.querySelector('input').oninput=e=>{
+  el.style.left=e.target.value+'%'
+  lens.update()
+}
+</script>
+</html>

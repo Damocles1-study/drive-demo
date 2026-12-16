@@ -26,7 +26,7 @@
     lens.style.transform='translate3d('+(x-w/2)+'px,-50%,0)'
     lens.style.setProperty('--lift',lift)
     lens.classList.toggle('raised',lift>.14)
-    glass.paint(x,w,h,lift)
+    glass.paint(x,w,h,lift,Math.round(progress))
     steps.forEach((el,i)=>{
       const start=(progress-i)*pitch+(pitch-w)/2
       el.style.maskImage=lens.classList.contains('refracting')?

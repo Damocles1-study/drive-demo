@@ -799,3 +799,10 @@ SUMO 1.29.0，种子 20261213。非保护左转，对向两车初始中心距分
 - `node tests/gallery-ui.mjs` 及其 `--webkit` 版本通过。两种视口均观察到色道分离，未测光学一致性。另通过 `node tests/studio.mjs`、`node tests/motion-ui.mjs`、`node tests/showcase.mjs`、`node tests/gap-ui.mjs` 与 `node tests/engine-ui.mjs`。四段参考视频未发布。新录屏只展示本机浏览器操作。
 - 首次 `pnpm test` 报日志缺 request。补完处理结果并执行 `node build-journal.cjs` 后复跑通过。1440 与 390 宽度帧间隔 P95 为 16.7 和 16.8 毫秒，横向溢出均为零。此项为原浏览器套件，未测三维展示滚动帧率。`node tests/cache-upgrade.mjs 0c215e5 --faults` 拒绝混版，旧页和新页离线探测通过。`pnpm run session` 单机 6 次断网启动、3 次重连、1203 步，摘要差异、丢指令与混版均为 0。
 - Stage 7 引擎估算 67%（4/6 项），正式验收 BLOCKED。缺 CARLA 实跑及三端同轮各至少 1000 步。Stage 3 车辆与显示 88%（7/8 项）与 Stage 6 多端 86%（6/7 项）均仍缺第二台实物与双机采集。真机 Safari 未测。未修改仿真、历史基线或阈值。
+
+## 缓存 41 液态玻璃
+
+- `node tests/optics.mjs` 与 `node tests/optics.mjs --webkit` 在本机 Chrome 和 Playwright WebKit 的 1280 与 390 宽度验证六项设置产生画面变化、取消恢复原像素、切换与拖动底图、无偏移对照、最小示例及卸载。Chrome 加载主站后在断网状态访问示例。设置 GLASS_DIR 为独立副本目录再执行两条命令，验证直接用 file 协议打开，两端通过。
+- 首次 Chrome 取消后位置一致，406 × 185 画布上 28 个通道相差 1。统一使用读回模式后原像素断言通过。WebKit 鼠标点击未使按钮获得键盘焦点，改为拖动中从窗口接收 Escape。窄屏导览曾放大插画下方的白色边界，调整纹理底部覆盖并按弧线的位置切换图源。未放宽历史阈值。
+- `node tests/gallery-ui.mjs`、`node tests/showroom.mjs` 及各自的 `--webkit` 版本、`node tests/motion-ui.mjs`、`pnpm test` 通过。首次完整回归中原主画面 1440、390 宽度帧间隔 P95 均为 16.7 毫秒，无横向溢出。此项未测透镜帧率。`node tests/cache-upgrade.mjs 7ebc1f4 --faults` 拒绝混版，升级离线探测通过。`pnpm run session` 单机 6 次断网启动、3 次重连、1203 步，摘要差异、丢指令与混版均为零。上版发布的展示录屏分段读取并与 2635881 字节原件逐字节核对相同。
+- Stage 7 引擎估算 67%（4/6 项），正式验收 BLOCKED，仍缺 CARLA 实跑和三个后端同轮各至少 1000 步。Stage 3 车辆与显示 88%（7/8 项）及 Stage 6 多端 86%（6/7 项）仍需第二台实物与双机采集。移动 Safari 的高刷新和系统辅助显示未实测。

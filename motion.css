@@ -50,17 +50,10 @@
   box-shadow:0 1px 3px #0d202c2b,0 calc(2px + var(--lift)*7px) calc(6px + var(--lift)*15px) #1a2d412b,
     inset 0 1px 1px white,inset 0 -1px 1px #ffffffba;
 }
-:is(.lens,.chapterLens,.productLens)::before,:is(.lens,.chapterLens,.productLens)::after {position:absolute;inset:0;content:"";border-radius:inherit;pointer-events:none}
 :is(.lens,.chapterLens,.productLens)::before {
-  background:radial-gradient(ellipse 50% 44% at var(--shine) 0%,white,#ffffff08 98%),
-     radial-gradient(ellipse 66% 34% at calc(100% - var(--shine)) 103%,#fff,#fff0);
-  opacity:calc(.4 + var(--lift)*.58)
-}
-:is(.lens,.chapterLens,.productLens)::after {
-  background:conic-gradient(from 150deg,#fff,#fff9,#6b82934a,#fff 33%,#fff8,#fff,#8f9ea866,#fff);
-  padding:calc(.75px + var(--lift)*1.25px);
-  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
-  mask-composite:exclude;
+  position:absolute;inset:0;content:"";border-radius:inherit;pointer-events:none;
+  background:conic-gradient(from var(--light-angle,325deg),white,transparent 21%,transparent 37%,#ffffff70 51%,transparent 69%,transparent 78%,white);
+  padding:1.5px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude
 }
 .optical {position:absolute;inset:0;border-radius:inherit;overflow:hidden}
 :is(.lens,.chapterLens,.productLens).raised .optical {filter:url(#rimOptics)}
@@ -183,36 +176,10 @@
 .viewModes:has(button:focus-visible) {outline:2px solid #267bae;outline-offset:3px}
 .viewModes button:focus-visible {mask-image:none!important}
 
-.spectrum {display:none;width:100%;height:100%;position:absolute;inset:0;border-radius:inherit}
-.refracting .spectrum {display:block}
+.spectrum {display:none;width:100%;height:100%;position:absolute;inset:0}
+.refracting .spectrum {display:block;filter:drop-shadow(0 1px 1px #09132845) drop-shadow(0 8px 9px #1415263d)}
 .refracting .optical {visibility:hidden}
-:is(.lens,.chapterLens,.productLens).raised {
-  background:linear-gradient(175deg,#ffffffb5,#fff2 43%,#fff5);
-  box-shadow:0 1px 2px #2c263d4f,0 12px 20px -5px #17132245,inset 0 3px 4px #fffe,inset 0 -2px 3px #fff;
-}
-:is(.lens,.chapterLens,.productLens).raised::before {
-  z-index:2;box-shadow:inset 0 0 0 1px #fff9,inset 0 2px 4px white,inset 0 -4px 6px #fffc;
-  background:radial-gradient(ellipse 36% 26% at var(--shine) 0%,white,transparent),
-    radial-gradient(ellipse 28% 24% at calc(100% - var(--shine)) 100%,#fffe,transparent)
-}
-:is(.lens,.chapterLens,.productLens).raised::after {
-  z-index:3;
-  background:conic-gradient(from 75deg,#c5d1ff77,#ffba7988,#fff 10%,#8eb4c855 20%,white 33%,#93c2ed88,#ffcf77aa,#fff 50%,#9ca1bf66 60%,white 71%,#e0c8ee88,#fffa 92%,#c5d1ff77)
-}
-
-/* The raised lens has a clear centre, an inner falloff and two glints. */
-:is(.chapterLens,.lens,.productLens).raised.refracting {
-  background:linear-gradient(178deg,#ffffff72,#fff2 40%,#ffffff05 66%,#ffffff73);
-  backdrop-filter:saturate(1.6) blur(2px);-webkit-backdrop-filter:saturate(1.6) blur(2px);
-  box-shadow:0 9px 14px -5px #00132b44,0 1px 2px #15253466
-}
-:is(.chapterLens,.lens,.productLens).raised.refracting::before {
-  box-shadow:inset 0 0 1px 1px #fff,inset 0 6px 6px -3px #1b243a52,inset 0 -4px 6px -3px #fff,
-    inset 6px 0 6px -5px #dcecff,inset -6px 0 6px -5px #ffebda;
-  background:radial-gradient(ellipse 42% 15% at var(--shine) 1%,white,transparent),
-    radial-gradient(ellipse 34% 12% at calc(100% - var(--shine)) 99%,white,transparent)
-}
-:is(.chapterLens,.lens,.productLens).raised.refracting::after {
-  padding:1.4px;
-  background:conic-gradient(from 30deg,#fff,#d9efffaa,#7d97b477 19%,#fffb,#fff,#fff8dcaa,#6598c788 67%,#fff,#fff9,#fff)
+:is(.lens,.chapterLens,.productLens).refracting::before {display:none}
+#lab :is(.lens,.chapterLens,.productLens).refracting {
+  background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
 }

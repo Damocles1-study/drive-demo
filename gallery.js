@@ -12,10 +12,14 @@
   const query=new URLSearchParams(location.search)
   gallery.hidden=guidedEntry||query.has('lab')||query.has('engines')
   let settling=false,index=0,pos=0,speed=0,lift=0,vLift=0,drag=null,frame=0,last=0,step=0,origin=0
+  let arcRadius=1,arcOffset=0,arcRise=0
   function prepare(){
     if(!rail.offsetWidth)return
     step=buttons[1].offsetLeft-buttons[0].offsetLeft
     origin=buttons[0].offsetLeft+buttons[0].offsetWidth/2
+    arcRadius=Math.hypot(gallery.clientWidth,gallery.clientHeight)*1.64/Math.SQRT2
+    arcOffset=gallery.clientWidth*.16+rail.offsetWidth/2
+    arcRise=gallery.clientHeight*1.07-rail.offsetTop-rail.offsetHeight/2
     glass.prepare(plates)
     paint()
   }
@@ -29,13 +33,15 @@
     lens.style.setProperty('--lift',flex)
     lens.style.setProperty('--shine',clamp(50-speed*5+(drag?.light||0),8,92)+'%')
     lens.classList.toggle('raised',flex>.14)
-    glass.paint(x,w,h,flex,limit(Math.round(pos)))
     const preview=(drag?.moved||settling)&&!reduced.matches
+    const progress=limit(pos),part=progress%1
+    const covered=part*arcRadius>Math.hypot(x-arcOffset,arcRise)
+    glass.paint(x,w,h,flex,preview?Math.floor(progress)+Number(covered):index)
     for(let i=0;i<buttons.length;i++){
       const b=buttons[i]
       if(preview){
         // Hold the horizon still and reveal the next print through an arc.
-        const progress=limit(pos),offset=i-progress,part=progress%1
+        const offset=i-progress
         const incoming=i===Math.ceil(progress)&&part>0
         const sheet=articles[i]
         sheet.style.opacity=Math.abs(offset)<1?1:0
@@ -127,6 +133,7 @@
   }
   gallery.onpointermove=e=>{
     if(e.pointerId!==drag?.id)return
+    glass.follow(e)
     drag.light=clamp((e.clientX-drag.start)*.32,-26,26)
     const delta=e.clientX-drag.start
     if(!drag.moved&&Math.abs(delta)<4)return
