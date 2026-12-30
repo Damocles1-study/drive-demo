@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN" data-glass-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>液态玻璃 · 控件体验</title>
+  <link rel="stylesheet" href="materials.css">
+  <script src="material-demo.js" defer></script>
+  <script src="glass-light.js" defer></script>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#e8e8ec;color:#17181b}
+    a{color:inherit}
+    .frame{max-width:1080px;margin:auto;background:#f7f7f9;min-height:100vh}
+    .intro{padding:36px clamp(20px,5vw,56px) 22px}
+    .intro h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.04em;margin:0 0 8px}
+    .intro p{margin:0;color:#555b64;line-height:1.6}
+    .intro a{display:inline-block;margin-top:12px;font-size:14px}
+    .scene{min-height:1200px;position:relative;overflow:clip;background:linear-gradient(160deg,#b2dbf5 0%,#f7c0ae 35%,#df7f76 68%,#363d6f 100%);transition:background .35s ease}
+    body[data-scene="dusk"] .scene{background:linear-gradient(160deg,#1b2a55,#6b5e9a 42%,#e59083 72%,#402f58)}
+    body[data-scene="sea"] .scene{background:linear-gradient(160deg,#a4e4dd,#409cb0 45%,#20567e 76%,#123552)}
+    .scene:before,.scene:after{content:"";position:absolute;pointer-events:none;border-radius:50%}
+    .scene:before{width:52vw;height:52vw;max-width:540px;max-height:540px;top:100px;right:-10%;background:radial-gradient(circle at 35% 30%,#fff8,#ffffff08 65%);box-shadow:inset 2px 2px 20px #fff5}
+    .scene:after{width:140%;height:460px;left:-20%;top:620px;background:linear-gradient(145deg,#ffffff33,#102b5533);transform:rotate(-12deg)}
+    .nav{position:sticky;top:12px;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px clamp(16px,4vw,40px);flex-wrap:wrap}
+    .nav .lg-toolbar{max-width:100%}
+    .content{position:relative;z-index:1;padding:110px clamp(24px,6vw,72px) max(110px,calc(100vh - 150px));color:#fff;text-shadow:0 2px 18px #1e345966}
+    .content .eyebrow{font-size:13px;letter-spacing:.18em;font-weight:700}
+    .content h2{font-size:clamp(48px,10vw,110px);letter-spacing:-.065em;line-height:1;margin:16px 0}
+    .content p{font-size:18px;max-width:430px;line-height:1.6}
+    .content .card{margin-top:clamp(100px,35vh,380px);max-width:420px;padding:28px;border-radius:24px;background:#fff;color:#252932;text-shadow:none;box-shadow:0 18px 50px #14233c30}
+    @media(max-width:560px){.nav{justify-content:center}.lg-control{padding:0 11px}.content{padding-top:80px}}
+    @media(prefers-reduced-motion:reduce){.scene{transition:none}}
+    body[data-scene="sun"] .content,body[data-scene="sea"] .content{color:#102d42;text-shadow:none}
+    @media(max-width:380px) {
+      .nav{padding-inline:8px;gap:6px}
+      .lg-control{padding-inline:9px}
+    }
+    @media (forced-colors:active) {
+      .scene,.content,.card{color:CanvasText;background:Canvas;text-shadow:none}
+    }
+  </style>
+</head>
+<body data-scene="sun">
+  <main class="frame">
+    <header class="intro">
+      <h1>液态玻璃 · 控件体验</h1>
+      <p>切换背景，按住选中的按钮。向下滚动，看看颜色经过工具栏时发生了什么。</p>
+      <a href="index.html">← 光学实验室</a>　<a href="iphone-study.html">试试浮动底栏 →</a>
+    </header>
+    <section class="scene" aria-label="动态背景上的玻璃控件">
+      <nav class="nav" aria-label="场景与外观">
+        <div id="rail" class="lg-material lg-toolbar" role="group" aria-label="背景场景">
+          <button class="lg-control" data-scene="sun" aria-pressed="true">日光</button>
+          <button class="lg-control" data-scene="dusk" aria-pressed="false">暮色</button>
+          <button class="lg-control" data-scene="sea" aria-pressed="false">海洋</button>
+        </div>
+        <div class="lg-material lg-toolbar" role="group" aria-label="玻璃外观">
+          <button class="lg-control" id="theme" aria-pressed="false">深色</button>
+        </div>
+      </nav>
+      <div class="content">
+        <div class="eyebrow">MATERIAL STUDY / 02</div>
+        <h2 id="title">日光</h2>
+        <p>看左上角的按钮。换到深色，再把白色卡片滚到它下方，比较文字和边缘的清晰度。</p>
+        <article class="card">
+          <h3>背景经过这里</h3>
+          <p>正文写在白色表面上，滚动到这里时，比较工具栏里外的字。开启降低透明度后，浏览器可能会改用不透明的底色。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

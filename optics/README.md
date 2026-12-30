@@ -1,8 +1,24 @@
 # 液态玻璃样式
 
-双击 [index.html](index.html) 就能调效果。把玻璃拖过「折射」两个字，再换到网格，观察直线在边缘的弯曲。按方向键微调，Shift 加速，Esc 取消拖动，回车居中。「复制当前参数」会得到 JSON。浏览器禁用剪贴板时，直接复制下方选中的文本。
+**[在线调参](https://damocles1-study.github.io/drive-demo/optics/index.html)** · [试试工具栏](https://damocles1-study.github.io/drive-demo/optics/controls.html) · [浮动底栏](https://damocles1-study.github.io/drive-demo/optics/iphone-study.html) · [下载止线源码 ZIP](https://codeload.github.com/Damocles1-study/drive-demo/zip/refs/heads/main)
+
+这里可以单独调试止线用的透镜，也可以试一个带背景虚化的工具栏。一个让线条在玻璃边缘弯曲，另一个让滚动的背景透过按钮。
+
+[![把透镜拖到「夜光」右侧，厚度 36 px，光源 65°](../docs/images/optics-lens.png)](https://damocles1-study.github.io/drive-demo/optics/index.html)
+
+图中是「夜色」底图。切回「日落」，把玻璃拖过「折射」两个字，再换到网格，观察直线在边缘的弯曲。按方向键微调，Shift 加速，Esc 取消拖动，回车居中。「复制当前参数」会得到 JSON。浏览器禁用剪贴板时，直接复制下方选中的文本。
 
 这是按视觉原理独立实现的网页组件。无需安装软件、联网、引入框架或使用 Apple SDK。网页效果与苹果原生控件的光学、动画和性能一致性未经验证。
+
+## 把白色卡片滚到按钮下方
+
+[![选择暮色背景和深色工具栏，按住选中项观察指针高光](../docs/images/optics-controls.png)](https://damocles1-study.github.io/drive-demo/optics/controls.html)
+
+在[控件体验](https://damocles1-study.github.io/drive-demo/optics/controls.html)选「暮色」，点「深色」。向下滚动，比较白色卡片经过按钮内外时的清晰度。也可以用左右方向键切换场景。
+
+在[浮动底栏](https://damocles1-study.github.io/drive-demo/optics/iphone-study.html)里滚动内容，观察底栏收起。点「探索」「收藏」会换标题和选中位置。这里演示的是浏览器里的导航交互，不存储收藏，也没有原生手机应用依赖。
+
+两张图均来自桌面 Chrome。下载后进入 `optics/`，双击 `index.html`、`controls.html` 或 `iphone-study.html` 即可体验。在这些实验中，止线第 42 版离线清单只覆盖原有透镜实验和最小示例。要离线展示工具栏和底栏，请保留下载的本地文件。
 
 ## 带到新项目
 
@@ -10,9 +26,10 @@
 |---|---|---|
 |图片、海报、图表上的放大透镜|liquid-glass.css 和 liquid-glass.js|[minimal.html](minimal.html) 包含完整可运行代码|
 |文字分段选择器|以上两份文件，加 segments.js|[index.html](index.html) 右上方的三项选择|
+|有背景虚化的按钮和工具栏|materials.css，可选 glass-light.js|[工具栏](controls.html)与[底栏](iphone-study.html)共用 [material-demo.js](material-demo.js) 处理交互|
 |整套可调实验室|复制整个文件夹|[demo.js](demo.js) 包含手势、底图绘制和复制参数|
 
-保留文件名。以下都是经典脚本，在元素之后加载，或用 defer 按顺序引入。框架项目可以把文件放到静态目录，在挂载后调用，在卸载时执行 destroy()。
+保留文件名。以下都是经典脚本，在元素之后加载，或用 defer 按顺序引入。框架项目可以把文件放到静态目录，在挂载后调用透镜或分段选择器，在卸载时执行 destroy()。material-demo.js 只绑定两个演示页的按钮，移植工具栏时按自己的页面结构处理交互。
 
 ## 一张图片上的玻璃
 
@@ -61,6 +78,14 @@
 只使用等宽、单行纯文字按钮，至少两个，避免禁用项和嵌套图标。按方向键、Home 或 End 切换，拖动中按 Esc 取消。选择变化时触发 onChange。tabs.select(1) 从零开始计数，修改文字或加载字体后执行 tabs.refresh()。数量变化时先 tabs.destroy() 再重新挂载。调用方负责切换业务内容。传入 allowEmpty:true 时，若所有按钮都未选中，初始隐藏透镜。调用 tabs.select(-1) 可清空选择，此时不触发 onChange。
 
 选择条保留双指缩放，单指从条内开始拖动时允许上下偏移。请在条外留出页面滚动区域。指针捕获转移时继续跟踪同一指针，真正取消时分段选择器不提交，实验室的自由透镜停在最后位置。Esc 主动撤销本次拖动。
+
+## 让背景透过按钮
+
+引入 [materials.css](materials.css)，给工具栏加 `lg-material lg-toolbar`，给按钮加 `lg-control`。用 `aria-pressed` 标出选中项。设置根元素的 `data-glass-theme` 为 `light` 或 `dark` 可以覆盖系统明暗设置。
+
+滑动选中层是可选的。布局完成后为工具栏加 `lg-sliding`，将 `--indicator-x` 和 `--indicator-width` 设为选中按钮的布局偏移和宽度，切换或缩放后重新测量。底栏收起时父元素会缩放，直接拿屏幕坐标定位会出现偏差，示例用 `offsetLeft` 和 `offsetWidth` 避开这个问题。
+
+[glass-light.js](glass-light.js) 只根据指针的位置移动高光，使用 `defer` 加载。背景虚化交给 CSS `backdrop-filter`，浏览器不支持时显示不透明底色。开启减少动态效果会停用跟随高光和切换动画。强制颜色下改用系统选中色。
 
 ## 调参顺序
 

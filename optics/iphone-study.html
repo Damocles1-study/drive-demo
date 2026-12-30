@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN" data-glass-theme="light">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>液态玻璃 · 浮动底栏实验</title>
+    <link rel="stylesheet" href="materials.css">
+    <script src="material-demo.js" defer></script>
+    <script src="glass-light.js" defer></script>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 22% 18%, #4c566d, #171d2a 55%, #0e1420);
+            color: #eef2f7;
+            font-family: system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: grid;
+            place-items: center
+        }
+
+        .stage {
+            display: flex;
+            align-items: center;
+            gap: 48px;
+            padding: 20px
+        }
+
+        .intro {
+            width: 190px
+        }
+
+        .intro small {
+            letter-spacing: .18em;
+            color: #abbad2
+        }
+
+        .intro h1 {
+            font-size: 26px;
+            line-height: 1.15;
+            letter-spacing: -.04em
+        }
+
+        .intro p {
+            font-size: 13px;
+            line-height: 1.6;
+            color: #c5cedb
+        }
+
+        .intro a {
+            color: #d8e9ff;
+            font-size: 13px
+        }
+
+        .sample {
+            width: min(360px, calc(100vw - 40px));
+            height: clamp(360px, calc(100vh - 40px), 680px);
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, .42);
+            background: #b9d5df;
+            box-shadow: 0 25px 70px #05091480, 0 2px 8px #05091470
+        }
+
+        .feed {
+            height: 100%;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scroll-padding-bottom: 120px;
+            padding: 18px 20px 120px;
+            background: radial-gradient(circle at 80% 22%, #f3c3a8 0, transparent 36%), radial-gradient(circle at 10% 60%, #78b8c5 0, transparent 45%), linear-gradient(155deg, #c5dae4, #91b7c5 50%, #516b8a);
+            color: #132d3d
+        }
+
+        .return a {
+            color: inherit;
+            display: inline-block;
+            padding-block: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .04em
+        }
+
+        .eyebrow {
+            margin: 42px 0 6px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: .17em
+        }
+
+        .feed h2 {
+            font-size: 38px;
+            letter-spacing: -.06em;
+            line-height: 1;
+            margin: 0 0 8px
+        }
+
+        .lead {
+            font-size: 13px;
+            line-height: 1.5;
+            max-width: 240px
+        }
+
+        .card {
+            margin-top: 22px;
+            padding: 20px;
+            border-radius: 24px;
+            background: #f7faf9;
+            color: #193645;
+            box-shadow: 0 8px 26px #1c465026
+        }
+
+        .card strong {
+            font-size: 20px;
+            letter-spacing: -.03em
+        }
+
+        .card p {
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 0
+        }
+
+        .art {
+            height: 140px;
+            border-radius: 17px;
+            margin-bottom: 16px;
+            background: radial-gradient(circle at 65% 30%, #ffd9bc 0 13%, transparent 14%), linear-gradient(145deg, #84bbbe, #617eae 60%, #dfadab)
+        }
+
+        .bar {
+            position: absolute;
+            bottom: 18px;
+            left: 16px;
+            right: 16px;
+            transition: transform .3s cubic-bezier(.2, .8, .2, 1)
+        }
+
+        .sample.scrolled .bar {
+            transform: translateY(7px) scale(.96)
+        }
+
+        #rail {
+            display: flex;
+            width: 100%;
+            gap: 0
+        }
+
+        #rail .lg-control {
+            flex: 1;
+            min-width: 0;
+            min-height: 52px;
+            padding: 4px 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-size: 11px
+        }
+
+        #rail .icon {
+            font-size: 19px;
+            line-height: 1
+        }
+
+        .theme {
+            position: absolute;
+            right: 18px;
+            top: 22px
+        }
+
+        .theme button {
+            min-width: 44px;
+            padding: 0 12px
+        }
+
+        @media(max-width:620px) {
+            .intro {
+                display: none
+            }
+
+            .stage {
+                padding: 10px
+            }
+
+            .sample {
+                width: min(400px, calc(100vw - 20px));
+                height: max(320px, calc(100vh - 20px));
+                height: clamp(320px, calc(100dvh - 20px), 840px)
+            }
+        }
+
+        .feed:focus-visible { outline: 2px solid currentColor; outline-offset: -4px }
+
+        @media(prefers-reduced-motion:reduce) {
+            .bar {
+                transition: none
+            }
+
+            .sample.scrolled .bar {
+                transform: none
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="stage">
+        <aside class="intro"><small>MATERIAL STUDY / 03</small>
+            <h1>浮在内容之上</h1>
+            <p>在右侧滚动，观察底栏如何收起。试试切换标签、按住选中项，或在键盘上按左右方向键。</p><a href="controls.html">← 返回控件体验</a>
+        </aside>
+        <section class="sample" aria-label="窄屏导航演示">
+            <div class="feed" id="feed" tabindex="0" role="region" aria-label="可滚动的演示内容">
+                <div class="return"><a href="controls.html">← 控件体验</a></div>
+                <div class="eyebrow">NAVIGATION</div>
+                <h2 id="title">今天</h2>
+                <p class="lead" id="lead">向下滚动，看底部导航如何收起。</p>
+                <article class="card">
+                    <div class="art" aria-hidden="true"></div><strong>光与空间</strong>
+                    <p>滚动内容，让不同颜色经过导航栏下方。边缘、阴影与透明度共同定义层次。</p>
+                </article>
+                <article class="card"><strong>缓慢一点</strong>
+                    <p>按住当前标签，感受选中层的轻微形变。切换标签，观察它如何回到稳定状态。</p>
+                </article>
+                <article class="card"><strong>回到顶部</strong>
+                    <p>向上滚动，留意导航栏的宽度。开启减少动态效果后，底栏会保持静止。</p>
+                </article>
+            </div>
+            <div class="theme lg-material"><button class="lg-control" id="theme" type="button" aria-pressed="false"
+                    aria-label="切换深色材质">◐</button></div>
+            <nav class="bar" aria-label="示例导航">
+                <div class="lg-material lg-toolbar" id="rail" role="group" aria-label="切换示例"><button class="lg-control"
+                        type="button" data-title="今天" data-lead="向下滚动，看底部导航如何收起。" aria-pressed="true"><span class="icon"
+                            aria-hidden="true">✦</span>今天</button><button class="lg-control" type="button"
+                        data-title="探索" data-lead="切换右上角的明暗按钮，再向下滚动。" aria-pressed="false"><span class="icon"
+                            aria-hidden="true">◇</span>探索</button><button class="lg-control" type="button"
+                        data-title="收藏" data-lead="这里只演示选中效果，不会保存收藏记录。" aria-pressed="false"><span class="icon"
+                            aria-hidden="true">♥</span>收藏</button></div>
+            </nav>
+        </section>
+    </main>
+</body>
+</html>

@@ -816,3 +816,11 @@ SUMO 1.29.0，种子 20261213。非保护左转，对向两车初始中心距分
 - 首测专注模式退出键的选中样式覆盖了长按亮点，修正优先级并增加收起图标。导航面板首次打开时默认 300px 画布导致 1440 宽度下溢出 30px，改为尺寸就绪才显示。执行 `node tests/studio.mjs` 复测 8 组尺寸通过。`node tests/motion-ui.mjs` 复测拖动预览、主动取消、键盘、播放和减少动效。分别用 Chrome 与加 `--webkit` 的 Playwright WebKit 执行 tests 下的 gallery-ui.mjs、showroom.mjs、gap-ui.mjs、optics.mjs，通过双宽度回归。独立副本以 GLASS_DIR 指定目录，两端本机直接打开通过。
 - `pnpm test` 通过。1440 与 390 宽度帧间隔 P95 均为 16.7ms，横向溢出均为 0，未测真机拖动帧率。`node tests/cache-upgrade.mjs 8b60765 --faults` 拒绝混版，旧页及新页离线探测通过。`pnpm run session` 单机 6 次断网启动、3 次重连、1203 步，摘要差异、丢指令与混版均为 0。
 - Stage 7 引擎估算完成 67%（4/6 项），正式验收 BLOCKED，缺 CARLA 实跑及三端同轮各至少 1000 步。Stage 3 车辆与显示 88%（7/8 项）和 Stage 6 多端 86%（6/7 项）仍缺第二台实物与双机采集。
+
+## 独立控件实验
+
+2026-12-30。两页独立示例从源码目录直接打开，也在本机 `/drive-demo/` 子路径加载。新增页面不进入驾驶台离线清单。
+
+- 运行 `node tests/optics-controls.mjs`。Chrome 视口宽 1160、820、390、320 像素。切换场景及明暗，检查左右方向键、选中位置、页面刷新、正文滚过工具栏与下滑收起底栏。模拟减少动态效果和强制颜色后，检查底栏不再缩放、滑动指示层隐藏。窄屏使用浏览器模拟触控。
+- 运行 `node tests/optics.mjs` 和 `node tests/glass-touch.mjs`。原调参页的六项控制、拖动撤销、最小示例以及驾驶台触控回归通过。
+- 运行 `node tests/cache-upgrade.mjs` 与 `node tests/cache-repair.mjs`。第 42 版 77 项文件通过校验。隔离浏览器内模拟损坏两项及丢失整套离线文件，分别修复 2 项和 77 项，断网重载后仍可回放。两页独立示例的网页链接需要联网。
