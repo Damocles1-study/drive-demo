@@ -47,7 +47,7 @@
 
 |实验|已复现的结果|证据|
 |---|---|---|
-|路网与交通|72 趟上海仿真，153 个路口、122 次跨段。指定模式下未检出接触、红灯越线或瞬移|[场景与逐趟记录](docs/BENCHMARK.md#stage-2-集成验收)|
+|路网与交通|72 趟上海仿真覆盖 153 个路口、114 次跨段。另 2 趟合成远区仿真跨段 8 次。指定模式下未检出接触、红灯越线或瞬移|[场景与逐趟记录](docs/BENCHMARK.md#stage-2-集成验收)|
 |独立感知闭环|48 个直道场景。3,062 个预测窗口中，两秒平均终点误差为 1.663 m，匀速为 1.863 m|[真值隔离和失败样例](docs/BENCHMARK.md#stage-4-感知闭环)|
 |实采轨迹评测|NGSIM 120 个片段，按路段划分训练、验证和测试组。40 段测试中，标定模型平均终点误差为 1.820 m，匀速为 2.016 m，仍有 18 段误差增大|[数据来源与配对规则](docs/BENCHMARK.md#stage-5-数据评测)|
 |断线恢复|终止 SUMO 子进程，回退到最后确认步，重连后 50 步与独立连续运行一致。另测重放中断和 Python 桥重启|[故障与复算记录](docs/BENCHMARK.md#缓存-35-导览与单机复核)|
@@ -109,7 +109,9 @@ node tests/optics-controls.mjs
 pnpm run stage 4
 ```
 
-[实采评测准备](docs/BENCHMARK.md#stage-5-数据评测) · [本机 Python 与 SUMO](docs/BENCHMARK.md#本机复现) · [架构说明](docs/ARCHITECTURE.md) · [数据契约](docs/DATA_CONTRACT.md) · [算法说明](docs/ALGORITHM_SPEC.md)
+浏览器里可以直接看[已保存的逐段误差](recorded-scores.js)。要从原始轨迹复算，请先按[实采评测准备](docs/BENCHMARK.md#stage-5-数据评测)联网执行 `pnpm run dataset-fetch`，核对来源和摘要后再运行 `pnpm run stage 5`。源码 ZIP 不包含 NGSIM 原始文件。
+
+[本机 Python 与 SUMO](docs/BENCHMARK.md#本机复现) · [架构说明](docs/ARCHITECTURE.md) · [数据契约](docs/DATA_CONTRACT.md) · [算法说明](docs/ALGORITHM_SPEC.md)
 
 ## 验收边界与来源
 
